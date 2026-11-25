@@ -46,5 +46,6 @@ class IncidentReportsController extends ChangeNotifier {
 
   void openTab(PersonnelTab tab) => _tabs.open(tab);
 
-  Future<void> reviewReport() => _pages.open(AppRoutes.reportDetail);
+  Future<void> reviewReport(IncidentReport report) =>
+      _pages.open(AppRoutes.reportDetail, arguments: report.reference);
 }

@@ -1,0 +1,46 @@
+import 'package:flutter/widgets.dart';
+
+import '../../app/app_routes.dart';
+import '../../shared/utils/page_opener.dart';
+import '../../shared/utils/personnel_tabs.dart';
+import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../models/incident_report.dart';
+import '../models/report_details.dart';
+import '../models/sample_personnel_data.dart';
+
+/// Provides one report's information and handles the screen's actions.
+///
+/// It shows static sample data, and no action changes the report yet.
+///
+/// NOT PROTECTED: real authentication must guard this page before release,
+/// because it shows a person's contact details.
+class ReportDetailController {
+  ReportDetailController(this._navigator, this.details)
+    : _pages = PageOpener(_navigator),
+      _tabs = PersonnelTabs(_navigator);
+
+  final NavigatorState _navigator;
+  final PageOpener _pages;
+  final PersonnelTabs _tabs;
+
+  final ReportDetails details;
+
+  late final IncidentReport report = sampleReports.firstWhere(
+    (report) => report.reference == details.reference,
+  );
+
+  void goBack() => _navigator.maybePop();
+
+  void openTab(PersonnelTab tab) => _tabs.open(tab);
+
+  Future<void> reviewEvidence() => _pages.open(AppRoutes.evidenceReview);
+
+  Future<void> requestInformation() =>
+      _pages.open(AppRoutes.requestInformation);
+
+  Future<void> rejectReport() => _pages.open(AppRoutes.rejectReport);
+
+  Future<void> verifyReport() => _pages.open(AppRoutes.verifyReport);
+
+  Future<void> viewHistory() => _pages.open(AppRoutes.incidentHistory);
+}

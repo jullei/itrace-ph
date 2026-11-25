@@ -9,6 +9,11 @@ abstract final class AppRoutes {
   static const String personnelNotifications = '/personnel-notifications';
   static const String incidentReports = '/incident-reports';
   static const String reportDetail = '/report-detail';
+  static const String evidenceReview = '/evidence-review';
+  static const String requestInformation = '/request-information';
+  static const String rejectReport = '/reject-report';
+  static const String verifyReport = '/verify-report';
+  static const String incidentHistory = '/incident-history';
   static const String incidentRecords = '/incident-records';
   static const String relatedIncidents = '/related-incidents';
   static const String evidenceAccess = '/evidence-access';

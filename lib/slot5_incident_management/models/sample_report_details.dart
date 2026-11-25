@@ -1,0 +1,16 @@
+import 'report_details.dart';
+
+/// STATIC SAMPLE DATA copied from Figma, for frontend demonstration only.
+///
+/// The person and contact details are not real. Figma gives details only for
+/// ITP-2026-0124, so the other sample reports have none.
+const Map<String, ReportDetails> sampleReportDetails = {
+  'ITP-2026-0124': ReportDetails(
+    reference: 'ITP-2026-0124',
+    incidentLabel: 'Nov 21, 2026, 8:15 PM · Facebook Marketplace, Quezon City',
+    reporterEmail: 'gabrielle.lim@email.com',
+    reporterPhone: '+63 917 123 4567',
+    reporterNote: 'Reporting User · Verified email',
+    evidenceLabels: ['Chat screenshot', 'Payment receipt', 'Seller profile'],
+  ),
+};
