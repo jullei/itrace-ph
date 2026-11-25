@@ -1,0 +1,80 @@
+import '../../shared/models/report_status.dart';
+import 'dashboard_summary.dart';
+import 'incident_report.dart';
+
+// STATIC SAMPLE DATA copied from Figma, for frontend demonstration only.
+// The officer, counts and reports below are not real or live.
+
+/// SAMPLE officer. Not a logged-in user.
+const Officer sampleOfficer = Officer(name: 'Officer J. Reyes', initials: 'JR');
+
+/// SAMPLE counts. Fixed numbers, not calculated from [sampleReports].
+const List<StatusCount> sampleStatusCounts = [
+  StatusCount(status: ReportStatus.newReport, label: 'New reports', count: 2),
+  StatusCount(
+    status: ReportStatus.needsInformation,
+    label: 'Needs information',
+    count: 2,
+  ),
+  StatusCount(
+    status: ReportStatus.underReview,
+    label: 'Under review',
+    count: 1,
+  ),
+  StatusCount(status: ReportStatus.verified, label: 'Verified', count: 5),
+  StatusCount(status: ReportStatus.resolved, label: 'Resolved', count: 1),
+  StatusCount(status: ReportStatus.rejected, label: 'Rejected', count: 1),
+];
+
+/// SAMPLE reports, newest first.
+const List<IncidentReport> sampleReports = [
+  IncidentReport(
+    reference: 'ITP-2026-0124',
+    status: ReportStatus.newReport,
+    title: 'Online selling scam',
+    category: 'Online selling scam',
+    dateLabel: 'Nov 21, 2026',
+    reporterName: 'Gabrielle Lim',
+    description:
+        'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
+        'right after payment and stopped replying.',
+    fileCount: 4,
+    priority: 'High',
+  ),
+  IncidentReport(
+    reference: 'ITP-2026-0123',
+    status: ReportStatus.needsInformation,
+    title: 'Phishing link',
+    category: 'Phishing',
+    dateLabel: 'Nov 20, 2026',
+    reporterName: 'Marco Dela Cruz',
+    description:
+        'Received an SMS saying my bank account was locked and clicked the '
+        'link. Entered my login details.',
+    fileCount: 2,
+  ),
+  IncidentReport(
+    reference: 'ITP-2026-0122',
+    status: ReportStatus.verified,
+    title: 'Identity theft',
+    category: 'Identity theft',
+    dateLabel: 'Nov 19, 2026',
+    reporterName: 'Ana Reyes',
+    description:
+        'Someone opened a loan app account using my name and government ID.',
+    fileCount: 3,
+    priority: 'High',
+  ),
+  IncidentReport(
+    reference: 'ITP-2026-0121',
+    status: ReportStatus.verified,
+    title: 'Investment scam',
+    category: 'Investment scam',
+    dateLabel: 'Nov 18, 2026',
+    reporterName: 'Paolo Santos',
+    description:
+        'Invited into a crypto group promising 30% weekly returns. Lost '
+        '₱25,000.',
+    fileCount: 5,
+  ),
+];

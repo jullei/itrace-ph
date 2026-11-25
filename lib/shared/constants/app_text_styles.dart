@@ -143,4 +143,33 @@ abstract final class AppTextStyles {
     height: 13 / 11,
     letterSpacing: 0,
   );
+
+  // Personnel screens.
+  static const TextStyle avatar = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    height: 18 / 15,
+    letterSpacing: 0,
+  );
+  static const TextStyle itemTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    height: 17 / 14,
+    letterSpacing: 0,
+  );
+  static const TextStyle meta = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    height: 16.8 / 12,
+    letterSpacing: 0,
+  );
+  static const TextStyle actionLink = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 15 / 12,
+    letterSpacing: 0,
+  );
 }

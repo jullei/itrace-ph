@@ -13,6 +13,7 @@ import 'package:itraceph/slot1_public_access/views/widgets/login_options.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/login_segments.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/warning_banner.dart';
+import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 
 final Finder fields = find.byType(EditableText);
 final Finder logInButton = find.widgetWithText(FilledButton, 'Log in');
@@ -21,7 +22,7 @@ final Finder reportingSegment = find.descendant(
   of: find.byType(LoginSegments),
   matching: find.text('Reporting User'),
 );
-final Finder dashboard = find.widgetWithText(AppBar, 'Personnel Dashboard');
+final Finder dashboard = find.byType(PersonnelDashboardView);
 
 EditableText editable(WidgetTester tester, int index) =>
     tester.widget<EditableText>(fields.at(index));
@@ -220,14 +221,14 @@ void main() {
     expect(find.byType(PersonnelLoginView), findsOneWidget);
   });
 
-  testWidgets('Log in opens the dashboard placeholder once', (tester) async {
+  testWidgets('Log in opens the dashboard once', (tester) async {
     await openLogin(tester);
     await tester.tap(logInButton);
     await tester.tap(logInButton, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(dashboard, findsOneWidget);
 
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(PersonnelLoginView), findsOneWidget);
   });

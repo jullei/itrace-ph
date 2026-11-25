@@ -22,6 +22,10 @@ abstract final class AppColors {
   static const Color statusNewBackground = Color(0xFFFFEBD9);
   static const Color statusNewText = Color(0xFFA3460A);
 
+  // "Needs information" status. No color style name in Figma.
+  static const Color statusInfoBackground = Color(0xFFE3EEFB);
+  static const Color statusInfoText = Color(0xFF1F4E8C);
+
   // Roles used by the theme.
   static const Color primary = burgundy;
   static const Color background = mistWhite;
