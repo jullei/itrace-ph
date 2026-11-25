@@ -1,123 +1,114 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
-import '../../../shared/constants/app_text_styles.dart';
+import '../../../shared/constants/personnel_sizes.dart';
+import '../../../shared/constants/personnel_text_styles.dart';
 import '../../../shared/widgets/status_pill.dart';
 import '../../models/incident_report.dart';
 import 'shadow_card.dart';
 
-/// Card in the Reports and Records lists. Only its action link is tappable.
+/// Report card for the Incident Reports and Incident Records lists.
+///
+/// The whole card is one button. Its action label is only text.
 class ReportListCard extends StatelessWidget {
   const ReportListCard({
     super.key,
     required this.report,
-    required this.onAction,
+    required this.onTap,
     this.actionLabel = 'Review Report',
     this.incidentNumber,
   });
 
-  static const SizedBox _gap = SizedBox(height: 4.22);
-
   final IncidentReport report;
-  final VoidCallback onAction;
+  final VoidCallback onTap;
   final String actionLabel;
 
-  /// Shown after the reference, for reports that became incidents.
+  /// Shown before the reference, for reports that became incidents.
   final String? incidentNumber;
+
+  /// Numbers and date. Non-breaking spaces keep the date on one line.
+  String get _identifiers => [
+    ?incidentNumber,
+    report.reference,
+    report.dateLabel.replaceAll(' ', '\u00A0'),
+  ].join(' · ');
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle captionStyle = AppTextStyles.caption.copyWith(
+    final TextStyle metaStyle = PersonnelTextStyles.meta.copyWith(
       color: AppColors.textMuted,
     );
 
-    return ShadowCard(
-      // Figma padding 12.66 + border 1.055.
-      padding: 13.715,
-      radius: 16.88,
-      border: const BorderSide(color: AppColors.softGrey, width: 1.055),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Wrap moves the status to a new line if it does not fit.
-          Wrap(
-            spacing: 6.33,
-            runSpacing: 4.22,
-            children: [
-              _CategoryPill(label: report.category),
-              StatusPill(status: report.status),
-            ],
-          ),
-          _gap,
-          Text(
-            report.title,
-            style: AppTextStyles.bodyStrong.copyWith(color: AppColors.textDark),
-          ),
-          _gap,
-          Text(
-            report.description,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
-          ),
-          _gap,
-          Text(
-            [
-              report.reference,
-              ?incidentNumber,
-              report.dateLabel,
-              report.reporterName,
-            ].join(' · '),
-            style: captionStyle,
-          ),
-          const SizedBox(height: 8.44),
-          Row(
-            children: [
-              Image.asset(
-                'assets/icons/files.png',
-                width: 12,
-                height: 12,
-                excludeFromSemantics: true,
-              ),
-              const SizedBox(width: 4),
-              Expanded(child: Text(report.filesLabel, style: captionStyle)),
-              const SizedBox(width: 8),
-              Semantics(
-                button: true,
-                child: InkWell(
-                  onTap: onAction,
-                  child: Text(
-                    actionLabel,
-                    style: AppTextStyles.tag.copyWith(
-                      color: AppColors.burgundy,
-                    ),
+    return Semantics(
+      container: true,
+      button: true,
+      child: ShadowCard(
+        padding: PersonnelSizes.cardPadding,
+        radius: PersonnelSizes.cardRadius,
+        border: const BorderSide(color: AppColors.softGrey),
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Wrap moves the status to a new line if it does not fit.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: PersonnelSizes.space8,
+              runSpacing: PersonnelSizes.space4,
+              children: [
+                Text(
+                  report.title,
+                  style: PersonnelTextStyles.cardTitle.copyWith(
+                    color: AppColors.textDark,
                   ),
                 ),
+                StatusPill(status: report.status),
+              ],
+            ),
+            const SizedBox(height: PersonnelSizes.space4),
+            Text(
+              _identifiers,
+              style: PersonnelTextStyles.identifier.copyWith(
+                color: AppColors.textDark,
               ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CategoryPill extends StatelessWidget {
-  const _CategoryPill({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9.495, vertical: 4.22),
-      decoration: const ShapeDecoration(
-        color: AppColors.paleBlush,
-        shape: StadiumBorder(),
-      ),
-      child: Text(
-        label,
-        style: AppTextStyles.tag.copyWith(color: AppColors.deepBurgundy),
+            ),
+            const SizedBox(height: PersonnelSizes.space2),
+            Text(
+              '${report.category} · ${report.reporterName}',
+              style: metaStyle,
+            ),
+            const SizedBox(height: PersonnelSizes.space6),
+            // Wrap moves the action to a new line if it does not fit.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: PersonnelSizes.space8,
+              runSpacing: PersonnelSizes.space4,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      'assets/icons/files.png',
+                      width: 12,
+                      height: 12,
+                      excludeFromSemantics: true,
+                    ),
+                    const SizedBox(width: PersonnelSizes.space4),
+                    Flexible(child: Text(report.filesLabel, style: metaStyle)),
+                  ],
+                ),
+                Text(
+                  actionLabel,
+                  style: PersonnelTextStyles.action.copyWith(
+                    color: AppColors.burgundy,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

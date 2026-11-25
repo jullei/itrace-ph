@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
+import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../controllers/incident_records_controller.dart';
 import '../models/incident_record.dart';
@@ -67,7 +68,7 @@ class _IncidentRecordsViewState extends State<IncidentRecordsView> {
                 hint: 'Search INC-, ITP- or title',
                 onChanged: _controller.search,
               ),
-              // No gap here: in Figma the first card touches the search box.
+              const SizedBox(height: PersonnelSizes.listGap),
               // Rebuilds when the search changes.
               ListenableBuilder(
                 listenable: _controller,
@@ -95,22 +96,19 @@ class _IncidentRecordsViewState extends State<IncidentRecordsView> {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12.66,
-        children: [
-          for (final record in records)
-            ReportListCard(
-              key: ValueKey(record.incidentNumber),
-              report: record.report,
-              incidentNumber: record.incidentNumber,
-              actionLabel: 'Open record',
-              onAction: () => _controller.openRecord(record),
-            ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: PersonnelSizes.listGap,
+      children: [
+        for (final record in records)
+          ReportListCard(
+            key: ValueKey(record.incidentNumber),
+            report: record.report,
+            incidentNumber: record.incidentNumber,
+            actionLabel: 'Open record',
+            onTap: () => _controller.openRecord(record),
+          ),
+      ],
     );
   }
 }

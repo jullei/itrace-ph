@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
@@ -205,15 +206,78 @@ void main() {
       });
     }
 
-    testWidgets('Only Review Report is tappable in a card', (tester) async {
+    testWidgets('Each card is one button', (tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
       await openReports(tester);
-      expect(
-        find.descendant(
-          of: find.byType(ReportListCard),
-          matching: find.bySubtype<InkResponse>(),
-        ),
-        findsNWidgets(allIds.length),
+      final Finder cards = find.byType(ReportListCard);
+      for (final type in [InkResponse, GestureDetector]) {
+        // InkWell contains the only GestureDetector.
+        expect(
+          find.descendant(
+            of: cards,
+            matching: type == InkResponse
+                ? find.bySubtype<InkResponse>()
+                : find.byType(GestureDetector),
+          ),
+          findsNWidgets(allIds.length),
+        );
+      }
+
+      // Screen readers get a single button with all the text.
+      final SemanticsNode node = tester.getSemantics(cards.at(1));
+      expect(node, isSemantics(isButton: true, hasTapAction: true));
+      expect(node.childrenCount, 0);
+      for (final text in [
+        'Phishing link',
+        'Needs information',
+        'ITP-2026-0123',
+        'Review Report',
+      ]) {
+        expect(node.label, contains(text));
+      }
+      handle.dispose();
+    });
+
+    // Edges and corners, not only the action label.
+    const Map<String, Alignment> spots = {
+      'top left': Alignment(-0.9, -0.8),
+      'top right': Alignment(0.9, -0.8),
+      'center': Alignment.center,
+      'bottom left': Alignment(-0.9, 0.8),
+      'bottom right': Alignment(0.9, 0.8),
+    };
+
+    spots.forEach((name, spot) {
+      testWidgets('Tapping a card at the $name opens its page once', (
+        tester,
+      ) async {
+        await openReports(tester);
+        final Offset point = spot.withinRect(
+          tester.getRect(find.byType(ReportListCard).at(1)),
+        );
+        await tester.tapAt(point);
+        await tester.tapAt(point);
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(AppBar, 'Report Detail'), findsOneWidget);
+        expect(
+          ModalRoute.of(
+            tester.element(find.text('Not implemented yet')),
+          )!.settings.arguments,
+          'ITP-2026-0123',
+        );
+        await back(tester);
+        expect(reports, findsOneWidget);
+      });
+    });
+
+    testWidgets('Scrolling from a card opens nothing', (tester) async {
+      await openReports(tester);
+      await tester.drag(
+        find.byType(ReportListCard).at(1),
+        const Offset(0, -100),
       );
+      await tester.pumpAndSettle();
+      expect(reports, findsOneWidget);
     });
 
     testWidgets('Filter and search stay after Report Detail', (tester) async {
@@ -247,63 +311,56 @@ void main() {
       [
         'Online selling scam',
         'New',
-        'Online selling scam',
-        'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
-            'right after payment and stopped replying.',
-        'ITP-2026-0124 · Nov 21, 2026 · Gabrielle Lim',
+        'ITP-2026-0124 · Nov 21, 2026',
+        'Online selling scam · Gabrielle Lim',
         '4 files · Priority: High',
         'Review Report',
       ],
       [
-        'Phishing or fake link',
-        'Needs information',
         'Phishing link',
-        'Received an SMS saying my bank account was locked and clicked the '
-            'link. Entered my login details.',
-        'ITP-2026-0123 · Nov 20, 2026 · Marco Dela Cruz',
+        'Needs information',
+        'ITP-2026-0123 · Nov 20, 2026',
+        'Phishing or fake link · Marco Dela Cruz',
         '2 files',
         'Review Report',
       ],
       [
         'Identity theft',
         'Verified',
-        'Identity theft',
-        'Someone opened a loan app account using my name and government ID.',
-        'ITP-2026-0122 · Nov 19, 2026 · Ana Reyes',
+        'ITP-2026-0122 · Nov 19, 2026',
+        'Identity theft · Ana Reyes',
         '3 files · Priority: High',
         'Review Report',
       ],
       [
         'Investment scam',
         'Verified',
-        'Investment scam',
-        'Invited into a crypto group promising 30% weekly returns. Lost '
-            '₱25,000.',
-        'ITP-2026-0121 · Nov 18, 2026 · Paolo Santos',
+        'ITP-2026-0121 · Nov 18, 2026',
+        'Investment scam · Paolo Santos',
         '5 files',
         'Review Report',
       ],
       [
-        'Online selling scam',
-        'Rejected',
         'Duplicate scam report',
-        'Same incident as an earlier report. No new details.',
-        'ITP-2026-0119 · Nov 15, 2026 · Liza Tan',
+        'Rejected',
+        'ITP-2026-0119 · Nov 15, 2026',
+        'Online selling scam · Liza Tan',
         '0 files',
         'Review Report',
       ],
       [
-        'Identity theft',
-        'Closed',
         'Hacked social account',
-        'Account taken over after a fake login page.',
-        'ITP-2026-0115 · Nov 10, 2026 · Jon Bautista',
+        'Closed',
+        'ITP-2026-0115 · Nov 10, 2026',
+        'Identity theft · Jon Bautista',
         '2 files',
         'Review Report',
       ],
     ];
 
-    testWidgets('Matches the Figma text in order', (tester) async {
+    testWidgets('Cards show the text in order, without the description', (
+      tester,
+    ) async {
       await openReports(tester);
       for (final text in [
         'Incident Reports',
@@ -337,7 +394,10 @@ void main() {
             matching: find.byType(Text),
           ),
         );
-        expect([for (final text in texts) text.data], cards[i]);
+        // Dates use non-breaking spaces.
+        expect([
+          for (final text in texts) text.data!.replaceAll('\u00A0', ' '),
+        ], cards[i]);
       }
     });
 
@@ -353,11 +413,11 @@ void main() {
       expect(find.textContaining('0119'), findsNothing);
     });
 
-    testWidgets('Search box matches the Figma size', (tester) async {
+    testWidgets('Search box is 44 tall', (tester) async {
       await openReports(tester);
       final Rect box = tester.getRect(searchField);
       expect(box.width, closeTo(358, 0.1));
-      expect(box.height, closeTo(42, 0.5));
+      expect(box.height, closeTo(44, 0.5));
       expect(
         tester.getRect(find.byType(EditableText)).left,
         closeTo(52.5, 0.5),
@@ -375,6 +435,26 @@ void main() {
       'Rejected': ['0119'],
       'Closed': ['0115'],
     };
+
+    testWidgets('Chips look 30 tall but can be tapped 46 tall', (tester) async {
+      await openReports(tester);
+      final Rect area = tester.getRect(find.byType(ReportFilterChip).at(1));
+      final Rect visible = tester.getRect(
+        find.descendant(
+          of: find.byType(ReportFilterChip).at(1),
+          matching: find.byType(Material),
+        ),
+      );
+      expect(area.height, 46);
+      expect(visible.height, 30);
+
+      for (final double y in [area.top + 1, area.bottom - 1]) {
+        await tester.tapAt(Offset(area.center.dx, y));
+        await tester.pumpAndSettle();
+        expect(selectedChips(tester), ['New']);
+        await tapAndSettle(tester, chip('All'));
+      }
+    });
 
     testWidgets('All is selected first', (tester) async {
       await openReports(tester);
@@ -480,6 +560,19 @@ void main() {
   });
 
   group('Layout', () {
+    testWidgets('Cards are at least 48 tall and fill the margins', (
+      tester,
+    ) async {
+      await openReports(tester);
+      for (int i = 0; i < allIds.length; i++) {
+        final Rect card = tester.getRect(find.byType(ReportListCard).at(i));
+        expect(card.height, greaterThanOrEqualTo(48));
+        expect(card.left, 16);
+        expect(card.right, 374);
+      }
+      expect(tester.getSize(searchField).height, greaterThanOrEqualTo(44));
+    });
+
     testWidgets('Usable with the keyboard open', (tester) async {
       await openReports(tester, size: const Size(360, 640));
       await tester.tap(searchField);
@@ -528,7 +621,11 @@ void main() {
       '412x915': (Size(412, 915), 1),
       '360x640': (Size(360, 640), 1),
       '320x568': (Size(320, 568), 1),
-      'large text': (Size(390, 844), 1.5),
+      'large text 390x844': (Size(390, 844), 1.5),
+      'large text 412x915': (Size(412, 915), 1.5),
+      'large text 360x640': (Size(360, 640), 1.5),
+      'large text 320x568': (Size(320, 568), 1.5),
+      'landscape': (Size(844, 390), 1),
     };
 
     screens.forEach((name, screen) {

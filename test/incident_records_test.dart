@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
@@ -262,81 +263,136 @@ void main() {
       expectResults(tester, allNumbers);
     });
 
-    testWidgets('Only Open record is tappable in a card', (tester) async {
+    testWidgets('Each card is one button', (tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
       await openRecords(tester);
-      expect(
-        find.descendant(
-          of: find.byType(ReportListCard),
-          matching: find.bySubtype<InkResponse>(),
-        ),
-        findsNWidgets(allNumbers.length),
+      final Finder cards = find.byType(ReportListCard);
+      for (final type in [InkResponse, GestureDetector]) {
+        // InkWell contains the only GestureDetector.
+        expect(
+          find.descendant(
+            of: cards,
+            matching: type == InkResponse
+                ? find.bySubtype<InkResponse>()
+                : find.byType(GestureDetector),
+          ),
+          findsNWidgets(allNumbers.length),
+        );
+      }
+
+      // Screen readers get a single button with all the text.
+      final SemanticsNode node = tester.getSemantics(cards.at(0));
+      expect(node, isSemantics(isButton: true, hasTapAction: true));
+      expect(node.childrenCount, 0);
+      for (final text in [
+        'Fake loan app: upfront fee',
+        'Verified',
+        'INC-00131',
+        'Open record',
+      ]) {
+        expect(node.label, contains(text));
+      }
+      handle.dispose();
+    });
+
+    // Edges and corners, not only the action label.
+    const Map<String, Alignment> spots = {
+      'top left': Alignment(-0.9, -0.8),
+      'top right': Alignment(0.9, -0.8),
+      'center': Alignment.center,
+      'bottom left': Alignment(-0.9, 0.8),
+      'bottom right': Alignment(0.9, 0.8),
+    };
+
+    spots.forEach((name, spot) {
+      testWidgets('Tapping a card at the $name opens its page once', (
+        tester,
+      ) async {
+        await openRecords(tester);
+        final Offset point = spot.withinRect(
+          tester.getRect(find.byType(ReportListCard).at(0)),
+        );
+        await tester.tapAt(point);
+        await tester.tapAt(point);
+        await tester.pumpAndSettle();
+        expect(placeholder, findsOneWidget);
+        expect(
+          ModalRoute.of(
+            tester.element(find.text('Not implemented yet')),
+          )!.settings.arguments,
+          allNumbers.first,
+        );
+        await back(tester);
+        expect(records, findsOneWidget);
+      });
+    });
+
+    testWidgets('Scrolling from a card opens nothing', (tester) async {
+      await openRecords(tester);
+      await tester.drag(
+        find.byType(ReportListCard).at(1),
+        const Offset(0, -100),
       );
+      await tester.pumpAndSettle();
+      expect(records, findsOneWidget);
     });
   });
 
   group('Content', () {
     const List<List<String>> cards = [
       [
-        'Other',
-        'Verified',
         'Fake loan app: upfront fee',
-        'Offered an instant loan, then asked for a ₱1,500 processing fee '
-            'before release.',
-        'ITP-2026-0131 · INC-00131 · Nov 12, 2026 · Anonymous reporter',
+        'Verified',
+        'INC-00131 · ITP-2026-0131 · Nov 12, 2026',
+        'Other · Anonymous reporter',
         '3 files · Priority: High',
         'Open record',
       ],
       [
         'Identity theft',
         'Verified',
-        'Identity theft',
-        'Someone opened a loan app account using my name and government ID.',
-        'ITP-2026-0122 · INC-00122 · Nov 19, 2026 · Ana Reyes',
+        'INC-00122 · ITP-2026-0122 · Nov 19, 2026',
+        'Identity theft · Ana Reyes',
         '3 files · Priority: High',
         'Open record',
       ],
       [
         'Investment scam',
         'Verified',
-        'Investment scam',
-        'Invited into a crypto group promising 30% weekly returns. Lost '
-            '₱25,000.',
-        'ITP-2026-0121 · INC-00121 · Nov 18, 2026 · Paolo Santos',
+        'INC-00121 · ITP-2026-0121 · Nov 18, 2026',
+        'Investment scam · Paolo Santos',
         '5 files',
         'Open record',
       ],
       [
-        'Identity theft',
-        'Closed',
         'Hacked social account',
-        'Account taken over after a fake login page.',
-        'ITP-2026-0115 · INC-00115 · Nov 10, 2026 · Jon Bautista',
+        'Closed',
+        'INC-00115 · ITP-2026-0115 · Nov 10, 2026',
+        'Identity theft · Jon Bautista',
         '2 files',
         'Open record',
       ],
       [
-        'Investment scam',
-        'Verified',
         'Fake investment',
-        'Invited to a Telegram group promising 30% weekly returns. Sent '
-            '₱12,000 and could not withdraw.',
-        'ITP-2026-0112 · INC-00112 · Nov 3, 2026 · Gabrielle Lim',
+        'Verified',
+        'INC-00112 · ITP-2026-0112 · Nov 3, 2026',
+        'Investment scam · Gabrielle Lim',
         '3 files',
         'Open record',
       ],
       [
-        'Online selling scam',
-        'Resolved',
         'Unreceived online order',
-        'Paid for a pre-loved laptop that never arrived. The seller blocked '
-            'me.',
-        'ITP-2026-0097 · INC-00097 · Oct 21, 2026 · Gabrielle Lim',
+        'Resolved',
+        'INC-00097 · ITP-2026-0097 · Oct 21, 2026',
+        'Online selling scam · Gabrielle Lim',
         '2 files',
         'Open record',
       ],
     ];
 
-    testWidgets('Matches the Figma text in order', (tester) async {
+    testWidgets('Cards show the text in order, without the description', (
+      tester,
+    ) async {
       await openRecords(tester);
       for (final text in [
         'Incident Records',
@@ -353,17 +409,18 @@ void main() {
             matching: find.byType(Text),
           ),
         );
-        expect([for (final text in texts) text.data], cards[i]);
+        // Dates use non-breaking spaces.
+        expect([
+          for (final text in texts) text.data!.replaceAll('\u00A0', ' '),
+        ], cards[i]);
       }
     });
 
-    testWidgets('First card touches the search box, as in Figma', (
-      tester,
-    ) async {
+    testWidgets('First card is 10 below the search box', (tester) async {
       await openRecords(tester);
       expect(
         tester.getRect(find.byType(ReportListCard).first).top,
-        tester.getRect(find.byType(ReportSearchField)).bottom,
+        tester.getRect(find.byType(ReportSearchField)).bottom + 10,
       );
     });
 
@@ -442,6 +499,19 @@ void main() {
   });
 
   group('Layout', () {
+    testWidgets('Cards are at least 48 tall and fill the margins', (
+      tester,
+    ) async {
+      await openRecords(tester);
+      for (int i = 0; i < allNumbers.length; i++) {
+        final Rect card = tester.getRect(find.byType(ReportListCard).at(i));
+        expect(card.height, greaterThanOrEqualTo(48));
+        expect(card.left, 16);
+        expect(card.right, 374);
+      }
+      expect(tester.getSize(searchField).height, greaterThanOrEqualTo(44));
+    });
+
     testWidgets('Usable with the keyboard open', (tester) async {
       await openRecords(tester, size: const Size(360, 640));
       await tester.tap(searchField);
@@ -465,7 +535,10 @@ void main() {
       '412x915': (Size(412, 915), 1),
       '360x640': (Size(360, 640), 1),
       '320x568': (Size(320, 568), 1),
-      'large text': (Size(390, 844), 1.5),
+      'large text 390x844': (Size(390, 844), 1.5),
+      'large text 412x915': (Size(412, 915), 1.5),
+      'large text 360x640': (Size(360, 640), 1.5),
+      'large text 320x568': (Size(320, 568), 1.5),
       'landscape': (Size(844, 390), 1),
     };
 

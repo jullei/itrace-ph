@@ -25,6 +25,7 @@ class ReportSearchField extends StatelessWidget {
       style: AppTextStyles.searchInput.copyWith(color: AppColors.textDark),
       decoration: InputDecoration(
         hintText: hint,
+        hintMaxLines: 1,
         hintStyle: AppTextStyles.searchInput.copyWith(
           color: AppColors.textMuted,
         ),
@@ -33,8 +34,8 @@ class ReportSearchField extends StatelessWidget {
         isDense: true,
         // Same height on every platform.
         visualDensity: VisualDensity.standard,
-        // Makes the box 42 tall, as in Figma.
-        contentPadding: const EdgeInsets.symmetric(vertical: 12.5),
+        // Makes the box 44 tall, the smallest allowed tap area.
+        contentPadding: const EdgeInsets.fromLTRB(0, 13.5, 12.5, 13.5),
         prefixIcon: Padding(
           // Figma's gap is 8. Flutter adds the other 4.
           padding: const EdgeInsets.only(left: 12.5, right: 4),
