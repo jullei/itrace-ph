@@ -13,6 +13,7 @@ import '../slot1_public_access/views/welcome_view.dart';
 import '../slot5_incident_management/models/report_details.dart';
 import '../slot5_incident_management/models/sample_report_details.dart';
 import '../slot5_incident_management/views/evidence_review_view.dart';
+import '../slot5_incident_management/views/incident_records_view.dart';
 import '../slot5_incident_management/views/incident_reports_view.dart';
 import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
@@ -46,6 +47,8 @@ abstract final class AppRouter {
         return _page(const PersonnelDashboardView(), settings);
       case AppRoutes.incidentReports:
         return _page(const IncidentReportsView(), settings);
+      case AppRoutes.incidentRecords:
+        return _page(const IncidentRecordsView(), settings);
       case AppRoutes.reportDetail:
         return _page(_reportDetail(settings.arguments), settings);
       case AppRoutes.evidenceReview:
@@ -77,11 +80,6 @@ abstract final class AppRouter {
       case AppRoutes.incidentHistory:
         return _page(
           const RoutePlaceholder(title: 'Incident History'),
-          settings,
-        );
-      case AppRoutes.incidentRecords:
-        return _page(
-          const RoutePlaceholder(title: 'Incident Records'),
           settings,
         );
       case AppRoutes.relatedIncidents:

@@ -7,6 +7,7 @@ import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
 import 'package:itraceph/shared/widgets/personnel_top_bar.dart';
 import 'package:itraceph/slot5_incident_management/models/sample_personnel_data.dart';
 import 'package:itraceph/slot5_incident_management/models/sample_report_details.dart';
+import 'package:itraceph/slot5_incident_management/views/incident_records_view.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
@@ -100,7 +101,7 @@ void expectOnlyDashboard() {
 /// The dashboard must still open its tabs and reports.
 Future<void> expectDashboardResponds(WidgetTester tester) async {
   await doubleTap(tester, inNav('Records'));
-  expect(find.widgetWithText(AppBar, 'Incident Records'), findsOneWidget);
+  expect(find.byType(IncidentRecordsView), findsOneWidget);
   await back(tester);
   await doubleTap(tester, find.text('Review Report').first);
   expect(detail, findsOneWidget);
@@ -277,7 +278,6 @@ void main() {
       'list': openDetailFromList,
     };
     const Map<String, String> tabs = {
-      'Records': 'Incident Records',
       'Related': 'Related Incidents',
       'Access': 'Manage Evidence & Access',
     };

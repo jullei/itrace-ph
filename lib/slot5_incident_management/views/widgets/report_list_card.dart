@@ -6,18 +6,24 @@ import '../../../shared/widgets/status_pill.dart';
 import '../../models/incident_report.dart';
 import 'shadow_card.dart';
 
-/// Card in the report list. Only "Review Report" is tappable.
+/// Card in the Reports and Records lists. Only its action link is tappable.
 class ReportListCard extends StatelessWidget {
   const ReportListCard({
     super.key,
     required this.report,
-    required this.onReview,
+    required this.onAction,
+    this.actionLabel = 'Review Report',
+    this.incidentNumber,
   });
 
   static const SizedBox _gap = SizedBox(height: 4.22);
 
   final IncidentReport report;
-  final VoidCallback onReview;
+  final VoidCallback onAction;
+  final String actionLabel;
+
+  /// Shown after the reference, for reports that became incidents.
+  final String? incidentNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +62,12 @@ class ReportListCard extends StatelessWidget {
           ),
           _gap,
           Text(
-            '${report.reference} · ${report.dateLabel} · '
-            '${report.reporterName}',
+            [
+              report.reference,
+              ?incidentNumber,
+              report.dateLabel,
+              report.reporterName,
+            ].join(' · '),
             style: captionStyle,
           ),
           const SizedBox(height: 8.44),
@@ -75,9 +85,9 @@ class ReportListCard extends StatelessWidget {
               Semantics(
                 button: true,
                 child: InkWell(
-                  onTap: onReview,
+                  onTap: onAction,
                   child: Text(
-                    'Review Report',
+                    actionLabel,
                     style: AppTextStyles.tag.copyWith(
                       color: AppColors.burgundy,
                     ),

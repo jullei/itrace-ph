@@ -10,6 +10,7 @@ import 'package:itraceph/shared/widgets/personnel_top_bar.dart';
 import 'package:itraceph/shared/widgets/status_pill.dart';
 import 'package:itraceph/slot5_incident_management/models/sample_personnel_data.dart';
 import 'package:itraceph/slot5_incident_management/models/verification_check.dart';
+import 'package:itraceph/slot5_incident_management/views/incident_records_view.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
@@ -494,10 +495,7 @@ void main() {
           expectOnlyDashboard();
           // The dashboard must still respond.
           await doubleTap(tester, inNav('Records'));
-          expect(
-            find.widgetWithText(AppBar, 'Incident Records'),
-            findsOneWidget,
-          );
+          expect(find.byType(IncidentRecordsView), findsOneWidget);
         },
       );
     }
@@ -541,7 +539,6 @@ void main() {
 
   group('Tabs', () {
     const Map<String, String> tabs = {
-      'Records': 'Incident Records',
       'Related': 'Related Incidents',
       'Access': 'Manage Evidence & Access',
     };
