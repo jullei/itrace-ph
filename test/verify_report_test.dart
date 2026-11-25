@@ -34,6 +34,26 @@ const String helperText = 'Complete every check to continue';
 const String demoNote =
     'Demo only. No findings were saved, the report status was not changed, '
     'and no notification was sent.';
+const String confirmMessage =
+    'This is a demonstration. No findings will be saved and no notification '
+    'will be sent.';
+
+/// Wording that would claim something really happened or will happen.
+final List<RegExp> falseClaims = [
+  RegExp('successful', caseSensitive: false),
+  RegExp('findings (recorded|will be recorded)', caseSensitive: false),
+  RegExp('status changed', caseSensitive: false),
+  RegExp('will be notified', caseSensitive: false),
+  RegExp('^sent to', caseSensitive: false),
+];
+
+void expectNoFalseClaims(WidgetTester tester, Finder sheet) {
+  for (final String? text in textsIn(tester, sheet)) {
+    for (final RegExp claim in falseClaims) {
+      expect(claim.hasMatch(text!), isFalse, reason: text);
+    }
+  }
+}
 
 final Finder screen = find.byType(VerifyReportView);
 final Finder confirmSheet = find.byType(VerifyConfirmSheet);
@@ -365,15 +385,31 @@ void main() {
   });
 
   group('Confirmation', () {
-    testWidgets('Matches the Figma text and opens once', (tester) async {
+    testWidgets('Shows the demonstration text and opens once', (tester) async {
       await openVerify(tester);
       await openConfirm(tester);
       expect(textsIn(tester, confirmSheet), [
         'Verify this incident?',
-        'Findings will be recorded and Gabrielle Lim will be notified.',
+        confirmMessage,
         'Confirm Verification',
         'Cancel',
       ]);
+    });
+
+    testWidgets('Makes no false claims, and its message is readable', (
+      tester,
+    ) async {
+      await openVerify(tester);
+      await openConfirm(tester);
+      expectNoFalseClaims(tester, confirmSheet);
+      expect(find.text(confirmMessage).hitTestable(), findsOneWidget);
+      expect(
+        contrast(
+          tester.widget<Text>(find.text(confirmMessage)).style!.color!,
+          AppColors.pureWhite,
+        ),
+        greaterThan(4.5),
+      );
     });
 
     testWidgets('Cancel keeps the checks, even when tapped twice', (
@@ -402,13 +438,16 @@ void main() {
       await openVerify(tester);
       await openSuccess(tester);
       expect(textsIn(tester, successSheet), [
-        'Verification successful',
-        'Findings recorded. Status changed to Verified.',
+        'Verification demonstration complete',
+        'The verification workflow has been demonstrated. The report status '
+            'remains New.',
         demoNote,
-        'Sent to Gabrielle Lim · My Reports',
+        'Example for Gabrielle Lim · Not sent',
         'Your report ITP-2026-0124 has been verified and is now an incident.',
         'Proceed to Incident Management',
       ]);
+
+      expectNoFalseClaims(tester, successSheet);
 
       // The note must really be on screen and readable.
       final Rect note = tester.getRect(find.text(demoNote));
@@ -565,13 +604,18 @@ void main() {
 
       await openConfirm(tester);
       expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text(confirmMessage));
+      await tester.pumpAndSettle();
+      expect(find.text(confirmMessage).hitTestable(), findsOneWidget);
       await doubleTap(tester, find.text('Confirm Verification'));
       expect(tester.takeException(), isNull);
 
-      // The demo note can always be reached.
-      await tester.ensureVisible(find.text(demoNote));
-      await tester.pumpAndSettle();
-      expect(find.text(demoNote).hitTestable(), findsOneWidget);
+      // Every line of the sheet can be reached.
+      for (final String? text in textsIn(tester, successSheet)) {
+        await tester.ensureVisible(find.text(text!));
+        await tester.pumpAndSettle();
+        expect(find.text(text).hitTestable(), findsOneWidget);
+      }
 
       await doubleTap(tester, find.text('Proceed to Incident Management'));
       expect(tester.takeException(), isNull);

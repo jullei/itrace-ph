@@ -46,7 +46,7 @@ class _VerifyReportViewState extends State<VerifyReportView> {
     final IncidentReport report = _controller.report;
 
     _controller.verify(
-      confirm: () => VerifyConfirmSheet.show(context, report.reporterName),
+      confirm: () => VerifyConfirmSheet.show(context),
       showSuccess: () async =>
           mounted && await VerifySuccessSheet.show(context, report),
     );

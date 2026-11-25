@@ -6,16 +6,16 @@ import 'personnel_button.dart';
 import 'personnel_sheet.dart';
 
 /// Figma "Modal · Verify this incident?".
+///
+/// The message differs from Figma, because confirming saves and sends nothing.
 class VerifyConfirmSheet extends StatelessWidget {
-  const VerifyConfirmSheet({super.key, required this.reporterName});
-
-  final String reporterName;
+  const VerifyConfirmSheet({super.key});
 
   /// Returns true only if the officer confirmed.
-  static Future<bool> show(BuildContext context, String reporterName) async {
+  static Future<bool> show(BuildContext context) async {
     final bool? isConfirmed = await PersonnelSheet.show<bool>(
       context,
-      VerifyConfirmSheet(reporterName: reporterName),
+      const VerifyConfirmSheet(),
     );
     return isConfirmed ?? false;
   }
@@ -30,7 +30,8 @@ class VerifyConfirmSheet extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'Findings will be recorded and $reporterName will be notified.',
+          'This is a demonstration. No findings will be saved and no '
+          'notification will be sent.',
           style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
         ),
         const SizedBox(height: 10),

@@ -8,8 +8,8 @@ import 'personnel_sheet.dart';
 
 /// Figma "Modal · Success confirmation", shown as a demonstration.
 ///
-/// Nothing it describes has happened, so it also shows a visible demo note.
-/// Remove the note only when verification really works.
+/// The text differs from Figma, because nothing is verified, saved or sent.
+/// Restore Figma's text only when verification really works.
 class VerifySuccessSheet extends StatelessWidget {
   const VerifySuccessSheet({super.key, required this.report});
 
@@ -32,13 +32,14 @@ class VerifySuccessSheet extends StatelessWidget {
         const Center(child: _SuccessBadge()),
         const SizedBox(height: 10),
         Text(
-          'Verification successful',
+          'Verification demonstration complete',
           textAlign: TextAlign.center,
           style: AppTextStyles.detailTitle.copyWith(color: AppColors.textDark),
         ),
         const SizedBox(height: 4),
         Text(
-          'Findings recorded. Status changed to Verified.',
+          'The verification workflow has been demonstrated. The report status '
+          'remains New.',
           textAlign: TextAlign.center,
           style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
         ),
@@ -105,7 +106,7 @@ class _DemoNote extends StatelessWidget {
   }
 }
 
-/// Example of the message the reporter would get. It is not sent.
+/// Example of the message the reporter would get. It is not sent, and says so.
 class _NotificationBox extends StatelessWidget {
   const _NotificationBox({required this.report});
 
@@ -134,7 +135,7 @@ class _NotificationBox extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Sent to ${report.reporterName} · My Reports',
+                  'Example for ${report.reporterName} · Not sent',
                   style: AppTextStyles.meta.copyWith(
                     color: AppColors.textMuted,
                     fontWeight: FontWeight.w600,
