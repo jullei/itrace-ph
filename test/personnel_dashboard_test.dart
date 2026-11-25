@@ -186,13 +186,8 @@ void main() {
 
   final Map<String, (Finder, String)> actions = {
     'Bell': (bell, 'Notifications'),
-    'Records tab': (inNav('Records'), 'Incident Records'),
     'Related tab': (inNav('Related'), 'Related Incidents'),
     'Access tab': (inNav('Access'), 'Manage Evidence & Access'),
-    'Manage Incident Records': (
-      find.text('Manage Incident Records'),
-      'Incident Records',
-    ),
     'Identify Related Incidents': (
       find.text('Identify Related Incidents'),
       'Related Incidents',

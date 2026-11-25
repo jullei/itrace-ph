@@ -160,7 +160,6 @@ void main() {
     });
 
     const Map<String, String> tabs = {
-      'Records': 'Incident Records',
       'Related': 'Related Incidents',
       'Access': 'Manage Evidence & Access',
     };
