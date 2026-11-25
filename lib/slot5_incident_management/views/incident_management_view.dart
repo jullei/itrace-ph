@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
-import '../../shared/constants/app_text_styles.dart';
+import '../../shared/widgets/info_pill.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
+import '../../shared/widgets/section_heading.dart';
 import '../controllers/incident_management_controller.dart';
 import '../models/incident_details.dart';
 import 'widgets/assignment_card.dart';
@@ -26,6 +26,9 @@ class IncidentManagementView extends StatefulWidget {
 }
 
 class _IncidentManagementViewState extends State<IncidentManagementView> {
+  // Figma uses tighter headings on this screen.
+  static const EdgeInsets _headingPadding = EdgeInsets.only(top: 8, bottom: 4);
+
   late final IncidentManagementController _controller;
 
   @override
@@ -69,12 +72,19 @@ class _IncidentManagementViewState extends State<IncidentManagementView> {
                 value: _controller.record.report.status.label,
                 isSelect: true,
               ),
-              const _SectionHeading(title: 'Categorization'),
+              const SectionHeading(
+                title: 'Categorization',
+                padding: _headingPadding,
+              ),
               CategorizationCard(
                 record: _controller.record,
                 details: _controller.details,
               ),
-              const _SectionHeading(title: 'Assignment', pill: 'Internal'),
+              const SectionHeading(
+                title: 'Assignment',
+                trailing: InfoPill(label: 'Internal'),
+                padding: _headingPadding,
+              ),
               AssignmentCard(
                 details: _controller.details,
                 onReassign: _controller.reassign,
@@ -116,52 +126,6 @@ class _IncidentManagementViewState extends State<IncidentManagementView> {
         Expanded(child: left),
         Expanded(child: right),
       ],
-    );
-  }
-}
-
-/// Section title with an optional pill.
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({required this.title, this.pill});
-
-  final String title;
-  final String? pill;
-
-  @override
-  Widget build(BuildContext context) {
-    final String? pill = this.pill;
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: AppTextStyles.itemTitle.copyWith(
-                color: AppColors.textDark,
-              ),
-            ),
-          ),
-          if (pill != null)
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 9.5,
-                vertical: 4.2,
-              ),
-              decoration: const ShapeDecoration(
-                color: AppColors.paleBlush,
-                shape: StadiumBorder(),
-              ),
-              child: Text(
-                pill,
-                style: AppTextStyles.tag.copyWith(
-                  color: AppColors.deepBurgundy,
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
-import '../../shared/constants/app_text_styles.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
+import '../../shared/widgets/section_heading.dart';
 import '../controllers/report_detail_controller.dart';
 import '../models/report_details.dart';
 import 'widgets/evidence_tile.dart';
@@ -60,17 +59,20 @@ class _ReportDetailViewState extends State<ReportDetailView> {
                 report: _controller.report,
                 details: _controller.details,
               ),
-              const _SectionHeading(title: 'Reporting user'),
+              const SectionHeading(title: 'Reporting user'),
               ReporterCard(
                 name: _controller.report.reporterName,
                 details: _controller.details,
               ),
-              _SectionHeading(
+              SectionHeading(
                 title: 'Evidence (${_controller.report.fileCount})',
-                onReviewAll: _controller.reviewEvidence,
+                trailing: SectionLink(
+                  label: 'Review all',
+                  onTap: _controller.reviewEvidence,
+                ),
               ),
               _buildEvidence(),
-              const _SectionHeading(title: 'Review actions'),
+              const SectionHeading(title: 'Review actions'),
               ..._buildActions(),
             ],
           ),
@@ -112,45 +114,5 @@ class _ReportDetailViewState extends State<ReportDetailView> {
         onTap: _controller.viewHistory,
       ),
     ];
-  }
-}
-
-/// Section title with an optional "Review all" link.
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({required this.title, this.onReviewAll});
-
-  final String title;
-  final VoidCallback? onReviewAll;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: AppTextStyles.itemTitle.copyWith(
-                color: AppColors.textDark,
-              ),
-            ),
-          ),
-          if (onReviewAll != null)
-            Semantics(
-              button: true,
-              child: InkWell(
-                onTap: onReviewAll,
-                child: Text(
-                  'Review all',
-                  style: AppTextStyles.actionLink.copyWith(
-                    color: AppColors.burgundy,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
   }
 }

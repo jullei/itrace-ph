@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
-import '../../shared/constants/app_text_styles.dart';
+import '../../shared/widgets/info_pill.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../../shared/widgets/section_heading.dart';
 import '../controllers/personnel_dashboard_controller.dart';
 import '../models/dashboard_summary.dart';
 import 'widgets/function_row.dart';
@@ -53,15 +53,18 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
               ),
               const Align(
                 alignment: Alignment.centerLeft,
-                child: _AuthorizedPill(),
+                child: InfoPill(label: 'Authorized Personnel'),
               ),
               const SizedBox(height: 12),
               _buildStatTiles(),
-              const _SectionHeading(title: 'Administrative functions'),
+              const SectionHeading(title: 'Administrative functions'),
               _buildFunctions(),
-              _SectionHeading(
+              SectionHeading(
                 title: 'Latest submitted',
-                onSeeAll: _controller.openReports,
+                trailing: SectionLink(
+                  label: 'See all',
+                  onTap: _controller.openReports,
+                ),
               ),
               _buildLatestReports(),
             ],
@@ -137,66 +140,6 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
             onReview: () => _controller.reviewReport(report),
           ),
       ],
-    );
-  }
-}
-
-/// "Authorized Personnel" label under the greeting.
-class _AuthorizedPill extends StatelessWidget {
-  const _AuthorizedPill();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9.5, vertical: 4.2),
-      decoration: const ShapeDecoration(
-        color: AppColors.paleBlush,
-        shape: StadiumBorder(),
-      ),
-      child: Text(
-        'Authorized Personnel',
-        style: AppTextStyles.tag.copyWith(color: AppColors.deepBurgundy),
-      ),
-    );
-  }
-}
-
-/// Section title with an optional "See all" link.
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({required this.title, this.onSeeAll});
-
-  final String title;
-  final VoidCallback? onSeeAll;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: AppTextStyles.itemTitle.copyWith(
-                color: AppColors.textDark,
-              ),
-            ),
-          ),
-          if (onSeeAll != null)
-            Semantics(
-              button: true,
-              child: InkWell(
-                onTap: onSeeAll,
-                child: Text(
-                  'See all',
-                  style: AppTextStyles.actionLink.copyWith(
-                    color: AppColors.burgundy,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }
