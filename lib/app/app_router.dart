@@ -18,6 +18,7 @@ import '../slot5_incident_management/views/evidence_review_view.dart';
 import '../slot5_incident_management/views/incident_management_view.dart';
 import '../slot5_incident_management/views/incident_records_view.dart';
 import '../slot5_incident_management/views/incident_reports_view.dart';
+import '../slot5_incident_management/views/internal_notes_view.dart';
 import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
 import '../slot5_incident_management/views/verify_report_view.dart';
@@ -60,6 +61,8 @@ abstract final class AppRouter {
         return _page(_verifyReport(settings.arguments), settings);
       case AppRoutes.incidentManagement:
         return _page(_incidentManagement(settings.arguments), settings);
+      case AppRoutes.internalNotes:
+        return _page(_internalNotes(settings.arguments), settings);
 
       // TODO: Replace these placeholders with the real screens.
       case AppRoutes.reportingUserLogin:
@@ -87,8 +90,6 @@ abstract final class AppRouter {
           const RoutePlaceholder(title: 'Resolve Incident'),
           settings,
         );
-      case AppRoutes.internalNotes:
-        return _page(const RoutePlaceholder(title: 'Internal Notes'), settings);
       case AppRoutes.progressMonitoring:
         return _page(
           const RoutePlaceholder(title: 'Progress Monitoring'),
@@ -153,6 +154,12 @@ abstract final class AppRouter {
     return details == null
         ? const RoutePlaceholder(title: 'Incident Management')
         : IncidentManagementView(details: details);
+  }
+
+  static Widget _internalNotes(Object? incidentNumber) {
+    return sampleIncidentDetails.containsKey(incidentNumber)
+        ? const InternalNotesView()
+        : const RoutePlaceholder(title: 'Internal Notes');
   }
 
   static MaterialPageRoute<dynamic> _page(

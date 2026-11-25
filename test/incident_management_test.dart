@@ -367,7 +367,6 @@ void main() {
 
   const Map<String, String> actions = {
     'Reassign Incident': 'Assign Incident',
-    'Internal notes': 'Internal Notes',
     'Monitor progress': 'Progress Monitoring',
     'Resolve Incident': 'Resolve Incident',
     'Incident history': 'Incident History',
