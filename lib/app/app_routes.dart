@@ -14,6 +14,10 @@ abstract final class AppRoutes {
   static const String rejectReport = '/reject-report';
   static const String verifyReport = '/verify-report';
   static const String incidentManagement = '/incident-management';
+  static const String assignIncident = '/assign-incident';
+  static const String resolveIncident = '/resolve-incident';
+  static const String internalNotes = '/internal-notes';
+  static const String progressMonitoring = '/progress-monitoring';
   static const String incidentHistory = '/incident-history';
   static const String incidentRecords = '/incident-records';
   static const String relatedIncidents = '/related-incidents';
