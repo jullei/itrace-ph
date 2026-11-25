@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/app/app_theme.dart';
+import 'package:itraceph/slot1_public_access/views/account_type_view.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/scam_alert_card.dart';
@@ -41,26 +42,29 @@ void main() {
   Finder inHeader(String label) =>
       find.descendant(of: find.byType(SafeArea), matching: find.text(label));
 
-  final Map<String, (Finder, String)> actions = {
-    'Header Log in': (inHeader('Log in'), 'Account Type Selection'),
-    'Report now': (find.text('Report now'), 'Account Type Selection'),
-    'Guide tab': (inNav('Guide'), 'Reporting Guide'),
-    'Log in tab': (inNav('Log in'), 'Account Type Selection'),
+  final Map<String, (Finder, Finder)> actions = {
+    'Header Log in': (inHeader('Log in'), find.byType(AccountTypeView)),
+    'Report now': (find.text('Report now'), find.byType(AccountTypeView)),
+    'Guide tab': (
+      inNav('Guide'),
+      find.widgetWithText(AppBar, 'Reporting Guide'),
+    ),
+    'Log in tab': (inNav('Log in'), find.byType(AccountTypeView)),
   };
 
   actions.forEach((name, action) {
-    final (Finder target, String destination) = action;
+    final (Finder target, Finder destination) = action;
 
-    testWidgets('$name opens $destination once', (tester) async {
+    testWidgets('$name opens its page once', (tester) async {
       await openDashboard(tester);
 
       await tester.ensureVisible(target);
       await tester.tap(target);
       await tester.tap(target, warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, destination), findsOneWidget);
+      expect(destination, findsOneWidget);
 
-      await tester.pageBack();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(PublicDashboardView), findsOneWidget);
     });

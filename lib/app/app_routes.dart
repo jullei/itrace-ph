@@ -3,6 +3,8 @@ abstract final class AppRoutes {
   static const String splash = '/';
   static const String welcome = '/welcome';
   static const String accountType = '/account-type';
+  static const String reportingUserLogin = '/login/reporting-user';
+  static const String authorizedPersonnelLogin = '/login/authorized-personnel';
   static const String register = '/register';
   static const String publicDashboard = '/public-dashboard';
   static const String scamAlerts = '/scam-alerts';
