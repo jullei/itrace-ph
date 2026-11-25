@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
+import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../controllers/incident_reports_controller.dart';
 import '../models/incident_report.dart';
@@ -82,21 +83,19 @@ class _IncidentReportsViewState extends State<IncidentReportsView> {
   }
 
   Widget _buildFilterChips() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          spacing: 6,
-          children: [
-            for (final filter in ReportFilter.values)
-              ReportFilterChip(
-                label: filter.label,
-                isSelected: filter == _controller.selectedFilter,
-                onTap: () => _controller.selectFilter(filter),
-              ),
-          ],
-        ),
+    // The chips include the space above and below them.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        spacing: 6,
+        children: [
+          for (final filter in ReportFilter.values)
+            ReportFilterChip(
+              label: filter.label,
+              isSelected: filter == _controller.selectedFilter,
+              onTap: () => _controller.selectFilter(filter),
+            ),
+        ],
       ),
     );
   }
@@ -116,20 +115,17 @@ class _IncidentReportsViewState extends State<IncidentReportsView> {
       );
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12.66,
-        children: [
-          for (final report in reports)
-            ReportListCard(
-              key: ValueKey(report.reference),
-              report: report,
-              onAction: () => _controller.reviewReport(report),
-            ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: PersonnelSizes.listGap,
+      children: [
+        for (final report in reports)
+          ReportListCard(
+            key: ValueKey(report.reference),
+            report: report,
+            onTap: () => _controller.reviewReport(report),
+          ),
+      ],
     );
   }
 }
