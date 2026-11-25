@@ -17,6 +17,7 @@ abstract final class AppConstants {
 
   // From Figma.
   static const double screenPadding = 21.1;
+  static const double personnelPadding = 16;
   static const double buttonHeight = 50.64;
   static const double buttonRadius = 12;
 }

@@ -6,6 +6,12 @@ abstract final class AppRoutes {
   static const String reportingUserLogin = '/login/reporting-user';
   static const String authorizedPersonnelLogin = '/login/authorized-personnel';
   static const String personnelDashboard = '/personnel-dashboard';
+  static const String personnelNotifications = '/personnel-notifications';
+  static const String incidentReports = '/incident-reports';
+  static const String reportDetail = '/report-detail';
+  static const String incidentRecords = '/incident-records';
+  static const String relatedIncidents = '/related-incidents';
+  static const String evidenceAccess = '/evidence-access';
   static const String register = '/register';
   static const String publicDashboard = '/public-dashboard';
   static const String scamAlerts = '/scam-alerts';
