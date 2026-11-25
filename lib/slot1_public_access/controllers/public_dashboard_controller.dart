@@ -12,8 +12,11 @@ class PublicDashboardController {
 
   final PageOpener _pages;
 
+  static const int _latestAlertCount = 2;
+
   /// Static sample data until the backend exists.
-  List<ScamAlert> get latestAlerts => sampleScamAlerts;
+  List<ScamAlert> get latestAlerts =>
+      sampleScamAlerts.take(_latestAlertCount).toList();
 
   Future<void> logIn() => _pages.open(AppRoutes.accountType);
 

@@ -1,7 +1,20 @@
+/// Type of scam.
+enum ScamAlertCategory {
+  phishing('Phishing or fake link'),
+  onlineSelling('Online selling scam'),
+  eWalletOrBank('E-wallet or bank fraud'),
+  textOrCall('Text or call scam');
+
+  const ScamAlertCategory(this.label);
+
+  final String label;
+}
+
 /// Review status of a scam alert.
 enum ScamAlertStatus {
   newReport('New'),
-  underReview('Under review');
+  underReview('Under review'),
+  resolved('Resolved');
 
   const ScamAlertStatus(this.label);
 
@@ -21,7 +34,7 @@ class ScamAlert {
   });
 
   final String reference;
-  final String category;
+  final ScamAlertCategory category;
   final ScamAlertStatus status;
   final String title;
   final String summary;

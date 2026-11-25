@@ -69,6 +69,13 @@ abstract final class AppTextStyles {
     height: 22 / 17.935,
     letterSpacing: 0,
   );
+  static const TextStyle pageTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 17.935,
+    fontWeight: FontWeight.w700,
+    height: 22.155 / 17.935,
+    letterSpacing: 0,
+  );
   static const TextStyle bannerTitle = TextStyle(
     fontFamily: fontFamily,
     fontSize: 18.99,
