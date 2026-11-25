@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 abstract final class AppColors {
   static const Color burgundy = Color(0xFFC03C3A);
   static const Color deepBurgundy = Color(0xFF992623);
+  static const Color coralRed = Color(0xFFF86262);
   static const Color blushPink = Color(0xFFFDCBC8);
   static const Color paleBlush = Color(0xFFFBDDDB);
   static const Color mistWhite = Color(0xFFF6F9FA);

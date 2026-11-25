@@ -33,7 +33,8 @@ class ReportDetailController {
 
   void openTab(PersonnelTab tab) => _tabs.open(tab);
 
-  Future<void> reviewEvidence() => _pages.open(AppRoutes.evidenceReview);
+  Future<void> reviewEvidence() =>
+      _pages.open(AppRoutes.evidenceReview, arguments: details.reference);
 
   Future<void> requestInformation() =>
       _pages.open(AppRoutes.requestInformation);

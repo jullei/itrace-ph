@@ -17,7 +17,9 @@ class PersonnelButton extends StatelessWidget {
   }) : _isOutlined = true;
 
   final String label;
-  final VoidCallback onTap;
+
+  /// Disabled when null. It looks the same, but does nothing.
+  final VoidCallback? onTap;
   final bool _isOutlined;
 
   @override
@@ -26,6 +28,7 @@ class PersonnelButton extends StatelessWidget {
 
     return Semantics(
       button: true,
+      enabled: onTap != null,
       child: Material(
         color: _isOutlined ? AppColors.pureWhite : AppColors.burgundy,
         clipBehavior: Clip.antiAlias,

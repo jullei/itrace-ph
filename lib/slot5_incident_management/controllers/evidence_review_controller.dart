@@ -1,0 +1,44 @@
+import 'package:flutter/widgets.dart';
+
+import '../../shared/utils/personnel_tabs.dart';
+import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../models/evidence_file.dart';
+import '../models/report_details.dart';
+
+/// Provides one report's evidence list and handles the screen's actions.
+///
+/// It lists static sample data. There are no real files behind it.
+///
+/// NOT PROTECTED: real authentication must guard this page before release.
+///
+/// NOT LOGGED: evidence access logging is not implemented. Opening this page
+/// or a preview records nothing. Figma 5.11 and 6.10 expect views to be logged,
+/// so logging must be added together with the backend.
+class EvidenceReviewController {
+  EvidenceReviewController(this._navigator, this._details)
+    : _tabs = PersonnelTabs(_navigator);
+
+  final NavigatorState _navigator;
+  final ReportDetails _details;
+  final PersonnelTabs _tabs;
+
+  bool _isPreviewOpen = false;
+
+  List<EvidenceFile> get files => _details.evidenceFiles;
+
+  void goBack() => _navigator.maybePop();
+
+  void openTab(PersonnelTab tab) => _tabs.open(tab);
+
+  /// Runs [showPreview], so a quick double tap opens only one preview.
+  Future<void> openPreview(Future<void> Function() showPreview) async {
+    if (_isPreviewOpen) return;
+
+    _isPreviewOpen = true;
+    try {
+      await showPreview();
+    } finally {
+      _isPreviewOpen = false;
+    }
+  }
+}
