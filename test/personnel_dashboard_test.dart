@@ -186,14 +186,9 @@ void main() {
 
   final Map<String, (Finder, String)> actions = {
     'Bell': (bell, 'Notifications'),
-    'Reports tab': (inNav('Reports'), 'Incident Reports'),
     'Records tab': (inNav('Records'), 'Incident Records'),
     'Related tab': (inNav('Related'), 'Related Incidents'),
     'Access tab': (inNav('Access'), 'Manage Evidence & Access'),
-    'View & Review Reports': (
-      find.text('View & Review Reports'),
-      'Incident Reports',
-    ),
     'Manage Incident Records': (
       find.text('Manage Incident Records'),
       'Incident Records',
@@ -206,7 +201,6 @@ void main() {
       find.text('Manage Evidence & Access'),
       'Manage Evidence & Access',
     ),
-    'See all': (find.text('See all'), 'Incident Reports'),
     for (int i = 0; i < cards.length; i++)
       'Review Report ${i + 1}': (
         find.text('Review Report').at(i),

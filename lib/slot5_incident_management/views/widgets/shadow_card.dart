@@ -9,16 +9,21 @@ class ShadowCard extends StatelessWidget {
     required this.padding,
     required this.child,
     this.onTap,
+    this.radius = 16,
+    this.border = BorderSide.none,
   });
-
-  static final BorderRadius _radius = BorderRadius.circular(16);
 
   final double padding;
   final Widget child;
   final VoidCallback? onTap;
+  final double radius;
+
+  /// Include its width in [padding].
+  final BorderSide border;
 
   @override
   Widget build(BuildContext context) {
+    final BorderRadius borderRadius = BorderRadius.circular(radius);
     final Widget content = Padding(
       padding: EdgeInsets.all(padding),
       child: child,
@@ -26,7 +31,7 @@ class ShadowCard extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: _radius,
+        borderRadius: borderRadius,
         boxShadow: const [
           BoxShadow(
             color: Color(0x12992623), // Deep Burgundy at 7%.
@@ -38,7 +43,7 @@ class ShadowCard extends StatelessWidget {
       ),
       child: Material(
         color: AppColors.pureWhite,
-        borderRadius: _radius,
+        shape: RoundedRectangleBorder(borderRadius: borderRadius, side: border),
         clipBehavior: Clip.antiAlias,
         child: onTap == null ? content : InkWell(onTap: onTap, child: content),
       ),
