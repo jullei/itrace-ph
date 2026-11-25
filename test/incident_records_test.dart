@@ -224,6 +224,9 @@ void main() {
     });
 
     for (int i = 0; i < allNumbers.length; i++) {
+      // This record has a real screen, tested separately.
+      if (allNumbers[i] == 'INC-00122') continue;
+
       testWidgets('Open record opens the placeholder once: ${allNumbers[i]}', (
         tester,
       ) async {

@@ -8,6 +8,7 @@ class ShadowCard extends StatelessWidget {
     super.key,
     required this.padding,
     required this.child,
+    this.verticalPadding,
     this.onTap,
     this.color = AppColors.pureWhite,
     this.radius = 16,
@@ -15,6 +16,9 @@ class ShadowCard extends StatelessWidget {
   });
 
   final double padding;
+
+  /// Same as [padding] when null.
+  final double? verticalPadding;
   final Widget child;
   final VoidCallback? onTap;
   final Color color;
@@ -27,7 +31,10 @@ class ShadowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final BorderRadius borderRadius = BorderRadius.circular(radius);
     final Widget content = Padding(
-      padding: EdgeInsets.all(padding),
+      padding: EdgeInsets.symmetric(
+        horizontal: padding,
+        vertical: verticalPadding ?? padding,
+      ),
       child: child,
     );
 

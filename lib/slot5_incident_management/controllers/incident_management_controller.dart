@@ -1,0 +1,45 @@
+import 'package:flutter/widgets.dart';
+
+import '../../app/app_routes.dart';
+import '../../shared/utils/page_opener.dart';
+import '../../shared/utils/personnel_tabs.dart';
+import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../models/incident_details.dart';
+import '../models/incident_record.dart';
+import '../models/sample_incident_records.dart';
+
+/// Provides one incident's information and handles the screen's actions.
+///
+/// READ-ONLY DEMONSTRATION with static sample data. Nothing can be edited,
+/// saved, assigned, resolved or closed.
+///
+/// NOT PROTECTED: real authentication must guard this page before release.
+class IncidentManagementController {
+  IncidentManagementController(this._navigator, this.details)
+    : _pages = PageOpener(_navigator),
+      _tabs = PersonnelTabs(_navigator);
+
+  final NavigatorState _navigator;
+  final PageOpener _pages;
+  final PersonnelTabs _tabs;
+
+  final IncidentDetails details;
+
+  late final IncidentRecord record = sampleIncidentRecords.firstWhere(
+    (record) => record.incidentNumber == details.incidentNumber,
+  );
+
+  void goBack() => _navigator.maybePop();
+
+  void openTab(PersonnelTab tab) => _tabs.open(tab);
+
+  Future<void> reassign() => _pages.open(AppRoutes.assignIncident);
+
+  Future<void> openNotes() => _pages.open(AppRoutes.internalNotes);
+
+  Future<void> monitorProgress() => _pages.open(AppRoutes.progressMonitoring);
+
+  Future<void> resolve() => _pages.open(AppRoutes.resolveIncident);
+
+  Future<void> viewHistory() => _pages.open(AppRoutes.incidentHistory);
+}
