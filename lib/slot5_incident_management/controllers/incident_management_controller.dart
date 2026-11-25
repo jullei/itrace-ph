@@ -35,7 +35,8 @@ class IncidentManagementController {
 
   Future<void> reassign() => _pages.open(AppRoutes.assignIncident);
 
-  Future<void> openNotes() => _pages.open(AppRoutes.internalNotes);
+  Future<void> openNotes() =>
+      _pages.open(AppRoutes.internalNotes, arguments: details.incidentNumber);
 
   Future<void> monitorProgress() => _pages.open(AppRoutes.progressMonitoring);
 
