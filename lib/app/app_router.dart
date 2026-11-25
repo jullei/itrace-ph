@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+
+import '../shared/widgets/error_view.dart';
+import '../shared/widgets/route_placeholder.dart';
+import '../slot1_public_access/views/splash_view.dart';
+import '../slot1_public_access/views/welcome_view.dart';
+import 'app_routes.dart';
+
+/// Decides which screen to show for each route name.
+abstract final class AppRouter {
+  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    switch (settings.name) {
+      case AppRoutes.splash:
+        return _page(const SplashView(), settings);
+      case AppRoutes.welcome:
+        return _page(const WelcomeView(), settings);
+
+      // TODO: Replace these placeholders with the real screens.
+      case AppRoutes.accountType:
+        return _page(
+          const RoutePlaceholder(title: 'Account Type Selection'),
+          settings,
+        );
+      case AppRoutes.register:
+        return _page(const RoutePlaceholder(title: 'Registration'), settings);
+      case AppRoutes.publicDashboard:
+        return _page(
+          const RoutePlaceholder(title: 'Public Dashboard'),
+          settings,
+        );
+
+      default:
+        return _page(
+          const Scaffold(body: ErrorView(message: 'Page not found.')),
+          settings,
+        );
+    }
+  }
+
+  static MaterialPageRoute<dynamic> _page(
+    Widget screen,
+    RouteSettings settings,
+  ) {
+    return MaterialPageRoute<dynamic>(
+      builder: (_) => screen,
+      settings: settings,
+    );
+  }
+}
