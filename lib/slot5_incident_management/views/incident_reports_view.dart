@@ -126,7 +126,7 @@ class _IncidentReportsViewState extends State<IncidentReportsView> {
             ReportListCard(
               key: ValueKey(report.reference),
               report: report,
-              onReview: _controller.reviewReport,
+              onReview: () => _controller.reviewReport(report),
             ),
         ],
       ),

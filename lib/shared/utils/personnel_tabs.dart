@@ -24,14 +24,14 @@ class PersonnelTabs {
     };
 
     if (route == null) {
-      _navigator.popUntil(
-        (page) =>
-            page.settings.name == AppRoutes.personnelDashboard || page.isFirst,
-      );
+      _navigator.popUntil(_isDashboard);
     } else {
-      // The current tab page is replaced, so it opens nothing else.
+      // Closes everything above the dashboard, then opens the tab.
       _isLeaving = true;
-      _navigator.pushReplacementNamed(route);
+      _navigator.pushNamedAndRemoveUntil(route, _isDashboard);
     }
   }
+
+  static bool _isDashboard(Route<dynamic> page) =>
+      page.settings.name == AppRoutes.personnelDashboard || page.isFirst;
 }

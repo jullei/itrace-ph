@@ -201,7 +201,8 @@ void main() {
       find.text('Manage Evidence & Access'),
       'Manage Evidence & Access',
     ),
-    for (int i = 0; i < cards.length; i++)
+    // The first report has a real detail screen, tested separately.
+    for (int i = 1; i < cards.length; i++)
       'Review Report ${i + 1}': (
         find.text('Review Report').at(i),
         'Report Detail',

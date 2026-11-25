@@ -132,7 +132,10 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
       spacing: 10,
       children: [
         for (final report in _controller.latestReports)
-          ReportCard(report: report, onReview: _controller.reviewReport),
+          ReportCard(
+            report: report,
+            onReview: () => _controller.reviewReport(report),
+          ),
       ],
     );
   }

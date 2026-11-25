@@ -8,12 +8,14 @@ class PageOpener {
   bool _isNavigating = false;
 
   /// Opens [route]. Ignores extra calls until the user returns.
-  Future<void> open(String route) async {
+  ///
+  /// [arguments] can say what to show, for example a report's reference.
+  Future<void> open(String route, {Object? arguments}) async {
     if (_isNavigating) return;
 
     _isNavigating = true;
     try {
-      await _navigator.pushNamed(route);
+      await _navigator.pushNamed(route, arguments: arguments);
     } finally {
       _isNavigating = false;
     }

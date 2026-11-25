@@ -185,4 +185,24 @@ abstract final class AppTextStyles {
     height: 17 / 14,
     letterSpacing: 0,
   );
+  static const TextStyle detailTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    height: 19 / 16,
+    letterSpacing: 0,
+  );
+  static const TextStyle description = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    height: 19.5 / 13,
+    letterSpacing: 0,
+  );
+  static const TextStyle personnelButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    height: 18 / 15,
+    letterSpacing: 0,
+  );
 }

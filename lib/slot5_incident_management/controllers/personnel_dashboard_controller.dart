@@ -55,5 +55,6 @@ class PersonnelDashboardController {
   Future<void> openNotifications() =>
       _pages.open(AppRoutes.personnelNotifications);
 
-  Future<void> reviewReport() => _pages.open(AppRoutes.reportDetail);
+  Future<void> reviewReport(IncidentReport report) =>
+      _pages.open(AppRoutes.reportDetail, arguments: report.reference);
 }

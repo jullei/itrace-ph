@@ -10,8 +10,11 @@ import '../slot1_public_access/views/safety_tips_view.dart';
 import '../slot1_public_access/views/scam_alerts_view.dart';
 import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
+import '../slot5_incident_management/models/report_details.dart';
+import '../slot5_incident_management/models/sample_report_details.dart';
 import '../slot5_incident_management/views/incident_reports_view.dart';
 import '../slot5_incident_management/views/personnel_dashboard_view.dart';
+import '../slot5_incident_management/views/report_detail_view.dart';
 import 'app_routes.dart';
 
 /// Decides which screen to show for each route name.
@@ -41,6 +44,8 @@ abstract final class AppRouter {
         return _page(const PersonnelDashboardView(), settings);
       case AppRoutes.incidentReports:
         return _page(const IncidentReportsView(), settings);
+      case AppRoutes.reportDetail:
+        return _page(_reportDetail(settings.arguments), settings);
 
       // TODO: Replace these placeholders with the real screens.
       case AppRoutes.reportingUserLogin:
@@ -51,8 +56,25 @@ abstract final class AppRouter {
       // Personnel placeholders. These are not protected either.
       case AppRoutes.personnelNotifications:
         return _page(const RoutePlaceholder(title: 'Notifications'), settings);
-      case AppRoutes.reportDetail:
-        return _page(const RoutePlaceholder(title: 'Report Detail'), settings);
+      case AppRoutes.evidenceReview:
+        return _page(
+          const RoutePlaceholder(title: 'Evidence Review'),
+          settings,
+        );
+      case AppRoutes.requestInformation:
+        return _page(
+          const RoutePlaceholder(title: 'Request Additional Information'),
+          settings,
+        );
+      case AppRoutes.rejectReport:
+        return _page(const RoutePlaceholder(title: 'Reject Report'), settings);
+      case AppRoutes.verifyReport:
+        return _page(const RoutePlaceholder(title: 'Verify Report'), settings);
+      case AppRoutes.incidentHistory:
+        return _page(
+          const RoutePlaceholder(title: 'Incident History'),
+          settings,
+        );
       case AppRoutes.incidentRecords:
         return _page(
           const RoutePlaceholder(title: 'Incident Records'),
@@ -82,6 +104,14 @@ abstract final class AppRouter {
           settings,
         );
     }
+  }
+
+  /// Reports without sample details keep a placeholder.
+  static Widget _reportDetail(Object? reference) {
+    final ReportDetails? details = sampleReportDetails[reference];
+    return details == null
+        ? const RoutePlaceholder(title: 'Report Detail')
+        : ReportDetailView(details: details);
   }
 
   static MaterialPageRoute<dynamic> _page(

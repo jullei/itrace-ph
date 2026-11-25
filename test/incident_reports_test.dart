@@ -186,7 +186,8 @@ void main() {
       });
     });
 
-    for (int i = 0; i < allIds.length; i++) {
+    // The first report has a real detail screen, tested separately.
+    for (int i = 1; i < allIds.length; i++) {
       testWidgets('Review Report opens the placeholder once: ${allIds[i]}', (
         tester,
       ) async {
