@@ -16,6 +16,7 @@ import '../slot5_incident_management/views/evidence_review_view.dart';
 import '../slot5_incident_management/views/incident_reports_view.dart';
 import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
+import '../slot5_incident_management/views/verify_report_view.dart';
 import 'app_routes.dart';
 
 /// Decides which screen to show for each route name.
@@ -49,6 +50,8 @@ abstract final class AppRouter {
         return _page(_reportDetail(settings.arguments), settings);
       case AppRoutes.evidenceReview:
         return _page(_evidenceReview(settings.arguments), settings);
+      case AppRoutes.verifyReport:
+        return _page(_verifyReport(settings.arguments), settings);
 
       // TODO: Replace these placeholders with the real screens.
       case AppRoutes.reportingUserLogin:
@@ -66,8 +69,11 @@ abstract final class AppRouter {
         );
       case AppRoutes.rejectReport:
         return _page(const RoutePlaceholder(title: 'Reject Report'), settings);
-      case AppRoutes.verifyReport:
-        return _page(const RoutePlaceholder(title: 'Verify Report'), settings);
+      case AppRoutes.incidentManagement:
+        return _page(
+          const RoutePlaceholder(title: 'Incident Management'),
+          settings,
+        );
       case AppRoutes.incidentHistory:
         return _page(
           const RoutePlaceholder(title: 'Incident History'),
@@ -117,6 +123,13 @@ abstract final class AppRouter {
     return details == null
         ? const RoutePlaceholder(title: 'Evidence Review')
         : EvidenceReviewView(details: details);
+  }
+
+  static Widget _verifyReport(Object? reference) {
+    final ReportDetails? details = sampleReportDetails[reference];
+    return details == null
+        ? const RoutePlaceholder(title: 'Verify Report')
+        : VerifyReportView(details: details);
   }
 
   static MaterialPageRoute<dynamic> _page(
