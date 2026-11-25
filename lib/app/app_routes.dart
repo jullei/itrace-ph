@@ -5,4 +5,8 @@ abstract final class AppRoutes {
   static const String accountType = '/account-type';
   static const String register = '/register';
   static const String publicDashboard = '/public-dashboard';
+  static const String scamAlerts = '/scam-alerts';
+  static const String safetyTips = '/safety-tips';
+  static const String about = '/about';
+  static const String reportingGuide = '/reporting-guide';
 }

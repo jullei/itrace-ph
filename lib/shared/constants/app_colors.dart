@@ -11,6 +11,14 @@ abstract final class AppColors {
   static const Color textDark = Color(0xFF2B2321);
   static const Color textMuted = Color(0xFF6E6563);
 
+  static const Color softGrey = Color(0xFFEEEDEB);
+  static const Color cream = Color(0xFFFEF7E1);
+  static const Color warningText = Color(0xFF8A6412);
+
+  // "New" status pill. These have no color style name in Figma.
+  static const Color statusNewBackground = Color(0xFFFFEBD9);
+  static const Color statusNewText = Color(0xFFA3460A);
+
   // Roles used by the theme.
   static const Color primary = burgundy;
   static const Color background = mistWhite;
