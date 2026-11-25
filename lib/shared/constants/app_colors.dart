@@ -12,6 +12,7 @@ abstract final class AppColors {
   static const Color textMuted = Color(0xFF6E6563);
 
   static const Color softGrey = Color(0xFFEEEDEB);
+  static const Color warmGrey = Color(0xFFC8C3C2);
   static const Color cream = Color(0xFFFEF7E1);
   static const Color successGreen = Color(0xFF2E6B3E);
   static const Color successTint = Color(0xFFE4F2E7);

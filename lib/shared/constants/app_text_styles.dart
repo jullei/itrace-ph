@@ -111,6 +111,12 @@ abstract final class AppTextStyles {
     height: 17.935 / 14.77,
     letterSpacing: 0,
   );
+  static const TextStyle input = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.77,
+    height: 17.935 / 14.77,
+    letterSpacing: 0,
+  );
   static const TextStyle small = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12.66,

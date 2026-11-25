@@ -4,6 +4,7 @@ import '../shared/widgets/error_view.dart';
 import '../shared/widgets/route_placeholder.dart';
 import '../slot1_public_access/views/about_view.dart';
 import '../slot1_public_access/views/account_type_view.dart';
+import '../slot1_public_access/views/personnel_login_view.dart';
 import '../slot1_public_access/views/public_dashboard_view.dart';
 import '../slot1_public_access/views/safety_tips_view.dart';
 import '../slot1_public_access/views/scam_alerts_view.dart';
@@ -29,6 +30,8 @@ abstract final class AppRouter {
         return _page(const AboutView(), settings);
       case AppRoutes.accountType:
         return _page(const AccountTypeView(), settings);
+      case AppRoutes.authorizedPersonnelLogin:
+        return _page(const PersonnelLoginView(), settings);
 
       // TODO: Replace these placeholders with the real screens.
       case AppRoutes.reportingUserLogin:
@@ -36,9 +39,11 @@ abstract final class AppRouter {
           const RoutePlaceholder(title: 'Reporting User Login'),
           settings,
         );
-      case AppRoutes.authorizedPersonnelLogin:
+      // TEMPORARY: opens without any login check. It must be protected by real
+      // authentication before release.
+      case AppRoutes.personnelDashboard:
         return _page(
-          const RoutePlaceholder(title: 'Authorized Personnel Login'),
+          const RoutePlaceholder(title: 'Personnel Dashboard'),
           settings,
         );
       case AppRoutes.register:
