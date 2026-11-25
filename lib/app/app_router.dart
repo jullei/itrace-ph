@@ -12,6 +12,7 @@ import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
 import '../slot5_incident_management/models/report_details.dart';
 import '../slot5_incident_management/models/sample_report_details.dart';
+import '../slot5_incident_management/views/evidence_review_view.dart';
 import '../slot5_incident_management/views/incident_reports_view.dart';
 import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
@@ -46,6 +47,8 @@ abstract final class AppRouter {
         return _page(const IncidentReportsView(), settings);
       case AppRoutes.reportDetail:
         return _page(_reportDetail(settings.arguments), settings);
+      case AppRoutes.evidenceReview:
+        return _page(_evidenceReview(settings.arguments), settings);
 
       // TODO: Replace these placeholders with the real screens.
       case AppRoutes.reportingUserLogin:
@@ -56,11 +59,6 @@ abstract final class AppRouter {
       // Personnel placeholders. These are not protected either.
       case AppRoutes.personnelNotifications:
         return _page(const RoutePlaceholder(title: 'Notifications'), settings);
-      case AppRoutes.evidenceReview:
-        return _page(
-          const RoutePlaceholder(title: 'Evidence Review'),
-          settings,
-        );
       case AppRoutes.requestInformation:
         return _page(
           const RoutePlaceholder(title: 'Request Additional Information'),
@@ -112,6 +110,13 @@ abstract final class AppRouter {
     return details == null
         ? const RoutePlaceholder(title: 'Report Detail')
         : ReportDetailView(details: details);
+  }
+
+  static Widget _evidenceReview(Object? reference) {
+    final ReportDetails? details = sampleReportDetails[reference];
+    return details == null
+        ? const RoutePlaceholder(title: 'Evidence Review')
+        : EvidenceReviewView(details: details);
   }
 
   static MaterialPageRoute<dynamic> _page(

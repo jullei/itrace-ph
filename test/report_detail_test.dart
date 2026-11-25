@@ -232,7 +232,6 @@ void main() {
   });
 
   const Map<String, String> actions = {
-    'Review all': 'Evidence Review',
     'Request Additional Information': 'Request Additional Information',
     'Reject Report': 'Reject Report',
     'Verify Report': 'Verify Report',

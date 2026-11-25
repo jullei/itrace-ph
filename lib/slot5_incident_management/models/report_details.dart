@@ -1,4 +1,6 @@
-/// Extra information shown only on the Report Detail screen.
+import 'evidence_file.dart';
+
+/// Extra information shown on the Report Detail and Evidence Review screens.
 class ReportDetails {
   const ReportDetails({
     required this.reference,
@@ -7,6 +9,7 @@ class ReportDetails {
     required this.reporterPhone,
     required this.reporterNote,
     required this.evidenceLabels,
+    required this.evidenceFiles,
   });
 
   /// Matches the reference of an IncidentReport.
@@ -22,4 +25,5 @@ class ReportDetails {
 
   /// Labels of the evidence tiles. There may be more files than tiles.
   final List<String> evidenceLabels;
+  final List<EvidenceFile> evidenceFiles;
 }

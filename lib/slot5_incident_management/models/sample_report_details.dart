@@ -1,3 +1,4 @@
+import 'evidence_file.dart';
 import 'report_details.dart';
 
 /// STATIC SAMPLE DATA copied from Figma, for frontend demonstration only.
@@ -12,5 +13,28 @@ const Map<String, ReportDetails> sampleReportDetails = {
     reporterPhone: '+63 917 123 4567',
     reporterNote: 'Reporting User · Verified email',
     evidenceLabels: ['Chat screenshot', 'Payment receipt', 'Seller profile'],
+    // SAMPLE names only. These files do not exist.
+    evidenceFiles: [
+      EvidenceFile(
+        name: 'Chat_screenshot.png',
+        type: 'PNG',
+        uploadedLabel: 'Nov 21, 2026',
+      ),
+      EvidenceFile(
+        name: 'Payment_receipt.jpg',
+        type: 'JPG',
+        uploadedLabel: 'Nov 21, 2026',
+      ),
+      EvidenceFile(
+        name: 'Seller_profile.png',
+        type: 'PNG',
+        uploadedLabel: 'Nov 21, 2026',
+      ),
+      EvidenceFile(
+        name: 'Transaction_record.pdf',
+        type: 'PDF',
+        uploadedLabel: 'Nov 21, 2026',
+      ),
+    ],
   ),
 };

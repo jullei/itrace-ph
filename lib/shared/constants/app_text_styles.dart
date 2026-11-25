@@ -205,4 +205,11 @@ abstract final class AppTextStyles {
     height: 18 / 15,
     letterSpacing: 0,
   );
+  static const TextStyle fileName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    height: 16 / 13,
+    letterSpacing: 0,
+  );
 }
