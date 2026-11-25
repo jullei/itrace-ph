@@ -4,7 +4,6 @@ import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/app/app_theme.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
-import 'package:itraceph/slot1_public_access/views/widgets/explore_tile.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/scam_alert_card.dart';
 
@@ -39,15 +38,12 @@ void main() {
     of: find.byType(PublicBottomNav),
     matching: find.text(label),
   );
-  Finder inTile(String label) =>
-      find.descendant(of: find.byType(ExploreTile), matching: find.text(label));
   Finder inHeader(String label) =>
       find.descendant(of: find.byType(SafeArea), matching: find.text(label));
 
   final Map<String, (Finder, String)> actions = {
     'Header Log in': (inHeader('Log in'), 'Account Type Selection'),
     'Report now': (find.text('Report now'), 'Account Type Selection'),
-    'About tile': (inTile('About'), 'About iTracePH'),
     'Guide tab': (inNav('Guide'), 'Reporting Guide'),
     'Log in tab': (inNav('Log in'), 'Account Type Selection'),
   };

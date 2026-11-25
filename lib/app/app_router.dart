@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../shared/widgets/error_view.dart';
 import '../shared/widgets/route_placeholder.dart';
+import '../slot1_public_access/views/about_view.dart';
 import '../slot1_public_access/views/public_dashboard_view.dart';
 import '../slot1_public_access/views/safety_tips_view.dart';
 import '../slot1_public_access/views/scam_alerts_view.dart';
@@ -23,6 +24,8 @@ abstract final class AppRouter {
         return _page(const ScamAlertsView(), settings);
       case AppRoutes.safetyTips:
         return _page(const SafetyTipsView(), settings);
+      case AppRoutes.about:
+        return _page(const AboutView(), settings);
 
       // TODO: Replace these placeholders with the real screens.
       case AppRoutes.accountType:
@@ -32,8 +35,6 @@ abstract final class AppRouter {
         );
       case AppRoutes.register:
         return _page(const RoutePlaceholder(title: 'Registration'), settings);
-      case AppRoutes.about:
-        return _page(const RoutePlaceholder(title: 'About iTracePH'), settings);
       case AppRoutes.reportingGuide:
         return _page(
           const RoutePlaceholder(title: 'Reporting Guide'),
