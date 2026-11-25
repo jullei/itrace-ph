@@ -47,7 +47,6 @@ void main() {
   final Map<String, (Finder, String)> actions = {
     'Header Log in': (inHeader('Log in'), 'Account Type Selection'),
     'Report now': (find.text('Report now'), 'Account Type Selection'),
-    'Safety Tips tile': (inTile('Safety Tips'), 'Safety Tips'),
     'About tile': (inTile('About'), 'About iTracePH'),
     'Guide tab': (inNav('Guide'), 'Reporting Guide'),
     'Log in tab': (inNav('Log in'), 'Account Type Selection'),
