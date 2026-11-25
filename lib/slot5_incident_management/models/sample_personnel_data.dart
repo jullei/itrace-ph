@@ -45,7 +45,8 @@ const List<IncidentReport> sampleReports = [
     reference: 'ITP-2026-0123',
     status: ReportStatus.needsInformation,
     title: 'Phishing link',
-    category: 'Phishing',
+    category: 'Phishing or fake link',
+    shortCategory: 'Phishing',
     dateLabel: 'Nov 20, 2026',
     reporterName: 'Marco Dela Cruz',
     description:
@@ -76,5 +77,25 @@ const List<IncidentReport> sampleReports = [
         'Invited into a crypto group promising 30% weekly returns. Lost '
         '₱25,000.',
     fileCount: 5,
+  ),
+  IncidentReport(
+    reference: 'ITP-2026-0119',
+    status: ReportStatus.rejected,
+    title: 'Duplicate scam report',
+    category: 'Online selling scam',
+    dateLabel: 'Nov 15, 2026',
+    reporterName: 'Liza Tan',
+    description: 'Same incident as an earlier report. No new details.',
+    fileCount: 0,
+  ),
+  IncidentReport(
+    reference: 'ITP-2026-0115',
+    status: ReportStatus.closed,
+    title: 'Hacked social account',
+    category: 'Identity theft',
+    dateLabel: 'Nov 10, 2026',
+    reporterName: 'Jon Bautista',
+    description: 'Account taken over after a fake login page.',
+    fileCount: 2,
   ),
 ];

@@ -10,6 +10,7 @@ import '../slot1_public_access/views/safety_tips_view.dart';
 import '../slot1_public_access/views/scam_alerts_view.dart';
 import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
+import '../slot5_incident_management/views/incident_reports_view.dart';
 import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'app_routes.dart';
 
@@ -34,10 +35,12 @@ abstract final class AppRouter {
       case AppRoutes.authorizedPersonnelLogin:
         return _page(const PersonnelLoginView(), settings);
 
-      // TEMPORARY: opens without any login check. It must be protected by real
-      // authentication before release.
+      // TEMPORARY: these open without any login check. They must be protected
+      // by real authentication before release.
       case AppRoutes.personnelDashboard:
         return _page(const PersonnelDashboardView(), settings);
+      case AppRoutes.incidentReports:
+        return _page(const IncidentReportsView(), settings);
 
       // TODO: Replace these placeholders with the real screens.
       case AppRoutes.reportingUserLogin:
@@ -48,11 +51,6 @@ abstract final class AppRouter {
       // Personnel placeholders. These are not protected either.
       case AppRoutes.personnelNotifications:
         return _page(const RoutePlaceholder(title: 'Notifications'), settings);
-      case AppRoutes.incidentReports:
-        return _page(
-          const RoutePlaceholder(title: 'Incident Reports'),
-          settings,
-        );
       case AppRoutes.reportDetail:
         return _page(const RoutePlaceholder(title: 'Report Detail'), settings);
       case AppRoutes.incidentRecords:

@@ -172,4 +172,17 @@ abstract final class AppTextStyles {
     height: 15 / 12,
     letterSpacing: 0,
   );
+  static const TextStyle personnelTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    height: 24 / 20,
+    letterSpacing: 0,
+  );
+  static const TextStyle searchInput = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    height: 17 / 14,
+    letterSpacing: 0,
+  );
 }

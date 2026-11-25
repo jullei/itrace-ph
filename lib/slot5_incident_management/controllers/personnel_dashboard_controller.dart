@@ -23,7 +23,10 @@ class PersonnelDashboardController {
 
   List<StatusCount> get statusCounts => sampleStatusCounts;
 
-  List<IncidentReport> get latestReports => sampleReports;
+  static const int _latestReportCount = 4;
+
+  List<IncidentReport> get latestReports =>
+      sampleReports.take(_latestReportCount).toList();
 
   /// Opens a tab's page on top of the dashboard.
   void openTab(PersonnelTab tab) {

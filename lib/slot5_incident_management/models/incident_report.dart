@@ -12,6 +12,7 @@ class IncidentReport {
     required this.description,
     required this.fileCount,
     this.priority,
+    this.shortCategory,
   });
 
   final String reference;
@@ -27,4 +28,26 @@ class IncidentReport {
 
   /// For example "High", or null if no priority is set.
   final String? priority;
+
+  /// Shorter category used on the dashboard, if Figma shows a different one.
+  final String? shortCategory;
+
+  String get dashboardCategory => shortCategory ?? category;
+
+  /// For example "4 files · Priority: High".
+  String get filesLabel {
+    final String files = '$fileCount files';
+    return priority == null ? files : '$files · Priority: $priority';
+  }
+
+  /// Searches the ID, title, user and category, ignoring upper and lower case.
+  bool matchesSearch(String query) {
+    final String text = query.trim().toLowerCase();
+    return [
+      reference,
+      title,
+      reporterName,
+      category,
+    ].any((field) => field.toLowerCase().contains(text));
+  }
 }

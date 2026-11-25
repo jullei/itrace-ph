@@ -40,7 +40,7 @@ class ReportCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            '${report.category} · ${report.dateLabel} · '
+            '${report.dashboardCategory} · ${report.dateLabel} · '
             '${report.reporterName}',
             style: metaStyle,
           ),
@@ -61,7 +61,7 @@ class ReportCard extends StatelessWidget {
                 excludeFromSemantics: true,
               ),
               const SizedBox(width: 4),
-              Expanded(child: Text(_filesLabel, style: metaStyle)),
+              Expanded(child: Text(report.filesLabel, style: metaStyle)),
               const SizedBox(width: 8),
               Semantics(
                 button: true,
@@ -81,12 +81,5 @@ class ReportCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String get _filesLabel {
-    final String files = '${report.fileCount} files';
-    return report.priority == null
-        ? files
-        : '$files · Priority: ${report.priority}';
   }
 }
