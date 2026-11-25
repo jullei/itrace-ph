@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
 
-/// White rounded card with the soft shadow used across Slot 5.
+/// Rounded card, white by default, with the soft shadow used across Slot 5.
 class ShadowCard extends StatelessWidget {
   const ShadowCard({
     super.key,
     required this.padding,
     required this.child,
     this.onTap,
+    this.color = AppColors.pureWhite,
     this.radius = 16,
     this.border = BorderSide.none,
   });
@@ -16,6 +17,7 @@ class ShadowCard extends StatelessWidget {
   final double padding;
   final Widget child;
   final VoidCallback? onTap;
+  final Color color;
   final double radius;
 
   /// Include its width in [padding].
@@ -42,7 +44,7 @@ class ShadowCard extends StatelessWidget {
         ],
       ),
       child: Material(
-        color: AppColors.pureWhite,
+        color: color,
         shape: RoundedRectangleBorder(borderRadius: borderRadius, side: border),
         clipBehavior: Clip.antiAlias,
         child: onTap == null ? content : InkWell(onTap: onTap, child: content),

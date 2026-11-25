@@ -41,7 +41,8 @@ class ReportDetailController {
 
   Future<void> rejectReport() => _pages.open(AppRoutes.rejectReport);
 
-  Future<void> verifyReport() => _pages.open(AppRoutes.verifyReport);
+  Future<void> verifyReport() =>
+      _pages.open(AppRoutes.verifyReport, arguments: details.reference);
 
   Future<void> viewHistory() => _pages.open(AppRoutes.incidentHistory);
 }

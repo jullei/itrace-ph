@@ -26,10 +26,16 @@ class PersonnelTabs {
     if (route == null) {
       _navigator.popUntil(_isDashboard);
     } else {
-      // Closes everything above the dashboard, then opens the tab.
-      _isLeaving = true;
-      _navigator.pushNamedAndRemoveUntil(route, _isDashboard);
+      openAboveDashboard(route);
     }
+  }
+
+  /// Closes everything above the dashboard, then opens [route].
+  void openAboveDashboard(String route) {
+    if (_isLeaving) return;
+
+    _isLeaving = true;
+    _navigator.pushNamedAndRemoveUntil(route, _isDashboard);
   }
 
   static bool _isDashboard(Route<dynamic> page) =>

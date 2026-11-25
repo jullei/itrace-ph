@@ -234,7 +234,6 @@ void main() {
   const Map<String, String> actions = {
     'Request Additional Information': 'Request Additional Information',
     'Reject Report': 'Reject Report',
-    'Verify Report': 'Verify Report',
     'View incident history': 'Incident History',
   };
 

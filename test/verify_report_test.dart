@@ -1,0 +1,581 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:itraceph/app/app_router.dart';
+import 'package:itraceph/app/app_routes.dart';
+import 'package:itraceph/app/app_theme.dart';
+import 'package:itraceph/shared/constants/app_colors.dart';
+import 'package:itraceph/shared/models/report_status.dart';
+import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
+import 'package:itraceph/shared/widgets/personnel_top_bar.dart';
+import 'package:itraceph/shared/widgets/status_pill.dart';
+import 'package:itraceph/slot5_incident_management/models/sample_personnel_data.dart';
+import 'package:itraceph/slot5_incident_management/models/verification_check.dart';
+import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
+import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
+import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
+import 'package:itraceph/slot5_incident_management/views/verify_report_view.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/checklist_row.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/personnel_button.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/report_card.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/report_summary_card.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/stat_tile.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/verify_confirm_sheet.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/verify_success_sheet.dart';
+
+const List<String> labels = [
+  'Submitted information reviewed',
+  'Evidence examined',
+  'Details are complete',
+  'Incident is legitimate',
+  'Report is relevant and valid',
+];
+const String helperText = 'Complete every check to continue';
+const String demoNote =
+    'Demo only. No findings were saved, the report status was not changed, '
+    'and no notification was sent.';
+
+final Finder screen = find.byType(VerifyReportView);
+final Finder confirmSheet = find.byType(VerifyConfirmSheet);
+final Finder successSheet = find.byType(VerifySuccessSheet);
+final Finder placeholder = find.widgetWithText(AppBar, 'Incident Management');
+final Finder verifyButton = find.widgetWithText(
+  PersonnelButton,
+  'Verify Incident',
+);
+final Finder backArrow = find.descendant(
+  of: find.byType(PersonnelTopBar),
+  matching: find.byType(InkResponse),
+);
+
+Finder inNav(String label) => find.descendant(
+  of: find.byType(PersonnelBottomNav),
+  matching: find.text(label),
+);
+
+Future<void> openRoute(
+  WidgetTester tester,
+  RouteSettings settings, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      key: UniqueKey(),
+      theme: AppTheme.light,
+      onGenerateRoute: AppRouter.onGenerateRoute,
+      onGenerateInitialRoutes: (_) => [AppRouter.onGenerateRoute(settings)],
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> doubleTap(WidgetTester tester, Finder target) async {
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+  await tester.tap(target, warnIfMissed: false);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapOnce(WidgetTester tester, Finder target) async {
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+}
+
+Future<void> back(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
+/// Opens the screen the way a user does.
+Future<void> openVerify(
+  WidgetTester tester, {
+  bool fromList = false,
+  Size size = const Size(390, 844),
+  double textScale = 1,
+}) async {
+  await openRoute(
+    tester,
+    const RouteSettings(name: AppRoutes.personnelDashboard),
+    size: size,
+    textScale: textScale,
+  );
+  if (fromList) await doubleTap(tester, inNav('Reports'));
+  await doubleTap(tester, find.text('Review Report').first);
+  await doubleTap(tester, find.text('Verify Report'));
+  expect(screen, findsOneWidget);
+}
+
+List<String> checkedLabels(WidgetTester tester) => [
+  for (final row in tester.widgetList<ChecklistRow>(find.byType(ChecklistRow)))
+    if (row.isChecked) row.label,
+];
+
+bool isEnabled(WidgetTester tester) =>
+    tester.widget<PersonnelButton>(verifyButton).onTap != null;
+
+Future<void> checkAll(WidgetTester tester) async {
+  for (final label in labels) {
+    await tapOnce(tester, find.text(label));
+  }
+}
+
+Future<void> openConfirm(WidgetTester tester) async {
+  await checkAll(tester);
+  await doubleTap(tester, verifyButton);
+  expect(confirmSheet, findsOneWidget);
+}
+
+Future<void> openSuccess(WidgetTester tester) async {
+  await openConfirm(tester);
+  await doubleTap(tester, find.text('Confirm Verification'));
+  expect(confirmSheet, findsNothing);
+  expect(successSheet, findsOneWidget);
+}
+
+/// Back on the checklist, with every check kept and the flow still usable.
+Future<void> expectChecksKept(WidgetTester tester) async {
+  expect(confirmSheet, findsNothing);
+  expect(successSheet, findsNothing);
+  expect(screen, findsOneWidget);
+  expect(checkedLabels(tester), labels);
+  expect(isEnabled(tester), isTrue);
+  await doubleTap(tester, verifyButton);
+  expect(confirmSheet, findsOneWidget);
+}
+
+/// Ways to close a sheet besides its buttons.
+final Map<String, Future<void> Function(WidgetTester)> dismissals = {
+  'phone back': back,
+  'scrim tap': (tester) async {
+    await tester.tapAt(const Offset(195, 60));
+    await tester.tapAt(const Offset(195, 60));
+    await tester.pumpAndSettle();
+  },
+  'swipe down': (tester) async {
+    await tester.fling(find.byType(BottomSheet), const Offset(0, 300), 1500);
+    await tester.pumpAndSettle();
+  },
+};
+
+void expectOnlyDashboard() {
+  expect(find.byType(PersonnelDashboardView), findsOneWidget);
+  for (final Type page in [
+    IncidentReportsView,
+    ReportDetailView,
+    VerifyReportView,
+  ]) {
+    expect(find.byType(page, skipOffstage: false), findsNothing);
+  }
+}
+
+List<String?> textsIn(WidgetTester tester, Finder parent) => [
+  for (final text in tester.widgetList<Text>(
+    find.descendant(of: parent, matching: find.byType(Text)),
+  ))
+    text.data,
+];
+
+double contrast(Color a, Color b) {
+  final List<double> l = [a.computeLuminance(), b.computeLuminance()]..sort();
+  return (l.last + 0.05) / (l.first + 0.05);
+}
+
+void main() {
+  group('Screen', () {
+    testWidgets('Opens once from Verify Report, and both backs return', (
+      tester,
+    ) async {
+      await openVerify(tester);
+      await tester.tap(backArrow);
+      await tester.pumpAndSettle();
+      expect(find.byType(ReportDetailView), findsOneWidget);
+      expect(find.byType(VerifyReportView, skipOffstage: false), findsNothing);
+
+      await doubleTap(tester, find.text('Verify Report'));
+      expect(screen, findsOneWidget);
+      await back(tester);
+      expect(find.byType(ReportDetailView), findsOneWidget);
+    });
+
+    testWidgets('Matches the Figma text', (tester) async {
+      await openVerify(tester);
+      for (final text in [
+        'Verify Report',
+        'Online selling scam',
+        'ITP-2026-0124 · Gabrielle Lim · 4 evidence files',
+        'Verification checklist',
+        'Verify Incident',
+        helperText,
+      ]) {
+        expect(find.text(text), findsOneWidget);
+      }
+      expect([
+        for (final check in VerificationCheck.values) check.label,
+      ], labels);
+      expect([
+        for (final row in tester.widgetList<ChecklistRow>(
+          find.byType(ChecklistRow),
+        ))
+          row.label,
+      ], labels);
+    });
+
+    testWidgets('Matches the Figma sizes', (tester) async {
+      await openVerify(tester);
+      expect(
+        // The test font is wider than Inter, so the first label wraps here.
+        tester.getSize(find.byType(ChecklistRow).at(1)),
+        const Size(358, 46),
+      );
+      expect(tester.getSize(verifyButton).height, 43);
+      await checkAll(tester);
+      expect(tester.getSize(verifyButton).height, 44);
+    });
+
+    testWidgets('Missing or unknown reports show a safe placeholder', (
+      tester,
+    ) async {
+      for (final Object? argument in [null, 'ITP-0000', 42, 'ITP-2026-0123']) {
+        await openRoute(
+          tester,
+          RouteSettings(name: AppRoutes.verifyReport, arguments: argument),
+        );
+        expect(tester.takeException(), isNull);
+        expect(screen, findsNothing);
+        expect(find.widgetWithText(AppBar, 'Verify Report'), findsOneWidget);
+      }
+    });
+  });
+
+  group('Checklist', () {
+    testWidgets('Starts empty and disabled', (tester) async {
+      await openVerify(tester);
+      expect(checkedLabels(tester), isEmpty);
+      expect(isEnabled(tester), isFalse);
+    });
+
+    for (final label in labels) {
+      testWidgets('$label can be checked and unchecked', (tester) async {
+        await openVerify(tester);
+        await tapOnce(tester, find.text(label));
+        expect(checkedLabels(tester), [label]);
+        await tapOnce(tester, find.text(label));
+        expect(checkedLabels(tester), isEmpty);
+      });
+
+      testWidgets('All except "$label" stays disabled', (tester) async {
+        await openVerify(tester);
+        await checkAll(tester);
+        expect(isEnabled(tester), isTrue);
+        expect(find.text(helperText), findsNothing);
+
+        await tapOnce(tester, find.text(label));
+        expect(isEnabled(tester), isFalse);
+        expect(find.text(helperText), findsOneWidget);
+        await tester.tap(verifyButton);
+        await tester.pumpAndSettle();
+        expect(confirmSheet, findsNothing);
+      });
+    }
+
+    testWidgets('Rows have the Figma colors', (tester) async {
+      await openVerify(tester);
+      Color? color() => tester
+          .widget<Material>(
+            find.descendant(
+              of: find.byType(ChecklistRow).first,
+              matching: find.byType(Material),
+            ),
+          )
+          .color;
+      expect(color(), AppColors.pureWhite);
+      await tapOnce(tester, find.text(labels.first));
+      expect(color(), AppColors.blushPink);
+    });
+
+    testWidgets('Disabled button is grey but readable', (tester) async {
+      await openVerify(tester);
+      Material surface() => tester.widget<Material>(
+        find.descendant(of: verifyButton, matching: find.byType(Material)),
+      );
+      Color textColor() =>
+          tester.widget<Text>(find.text('Verify Incident')).style!.color!;
+
+      expect(surface().color, AppColors.softGrey);
+      expect(contrast(textColor(), surface().color!), greaterThan(4.5));
+
+      await checkAll(tester);
+      expect(surface().color, AppColors.burgundy);
+      expect(textColor(), AppColors.pureWhite);
+    });
+
+    testWidgets('Screen readers hear checkboxes and the disabled button', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await openVerify(tester);
+      await tapOnce(tester, find.text(labels.first));
+      for (final label in labels) {
+        expect(
+          tester.getSemantics(find.widgetWithText(ChecklistRow, label)),
+          isSemantics(
+            label: label,
+            hasCheckedState: true,
+            isChecked: label == labels.first,
+            hasTapAction: true,
+          ),
+        );
+      }
+      expect(
+        tester.getSemantics(verifyButton),
+        isSemantics(
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+          hasTapAction: false,
+        ),
+      );
+      await checkAll(tester);
+      await tapOnce(tester, find.text(labels.first));
+      expect(
+        tester.getSemantics(verifyButton),
+        isSemantics(isEnabled: true, hasTapAction: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('Resets when opened again', (tester) async {
+      await openVerify(tester);
+      await checkAll(tester);
+      await back(tester);
+      await doubleTap(tester, find.text('Verify Report'));
+      expect(checkedLabels(tester), isEmpty);
+      expect(isEnabled(tester), isFalse);
+    });
+  });
+
+  group('Confirmation', () {
+    testWidgets('Matches the Figma text and opens once', (tester) async {
+      await openVerify(tester);
+      await openConfirm(tester);
+      expect(textsIn(tester, confirmSheet), [
+        'Verify this incident?',
+        'Findings will be recorded and Gabrielle Lim will be notified.',
+        'Confirm Verification',
+        'Cancel',
+      ]);
+    });
+
+    testWidgets('Cancel keeps the checks, even when tapped twice', (
+      tester,
+    ) async {
+      await openVerify(tester);
+      await openConfirm(tester);
+      await doubleTap(tester, find.text('Cancel'));
+      await expectChecksKept(tester);
+    });
+
+    dismissals.forEach((name, dismiss) {
+      testWidgets('$name keeps the checks', (tester) async {
+        await openVerify(tester);
+        await openConfirm(tester);
+        await dismiss(tester);
+        await expectChecksKept(tester);
+      });
+    });
+  });
+
+  group('Success', () {
+    testWidgets('Opens only after Confirm, with the visible demo note', (
+      tester,
+    ) async {
+      await openVerify(tester);
+      await openSuccess(tester);
+      expect(textsIn(tester, successSheet), [
+        'Verification successful',
+        'Findings recorded. Status changed to Verified.',
+        demoNote,
+        'Sent to Gabrielle Lim · My Reports',
+        'Your report ITP-2026-0124 has been verified and is now an incident.',
+        'Proceed to Incident Management',
+      ]);
+
+      // The note must really be on screen and readable.
+      final Rect note = tester.getRect(find.text(demoNote));
+      expect(note.top, greaterThan(0));
+      expect(note.bottom, lessThan(844));
+      expect(find.text(demoNote).hitTestable(), findsOneWidget);
+      expect(
+        contrast(
+          tester.widget<Text>(find.text(demoNote)).style!.color!,
+          AppColors.cream,
+        ),
+        greaterThan(4.5),
+      );
+    });
+
+    dismissals.forEach((name, dismiss) {
+      testWidgets('$name returns to the checklist', (tester) async {
+        await openVerify(tester);
+        await openSuccess(tester);
+        await dismiss(tester);
+        await expectChecksKept(tester);
+      });
+    });
+
+    for (final fromList in [false, true]) {
+      testWidgets(
+        'Proceed opens the placeholder once, and back reaches the dashboard, '
+        'from the ${fromList ? 'list' : 'dashboard'}',
+        (tester) async {
+          await openVerify(tester, fromList: fromList);
+          await openSuccess(tester);
+          await doubleTap(tester, find.text('Proceed to Incident Management'));
+          expect(placeholder, findsOneWidget);
+          expect(find.text('Not implemented yet'), findsOneWidget);
+          for (final Type page in [
+            IncidentReportsView,
+            ReportDetailView,
+            VerifyReportView,
+          ]) {
+            expect(find.byType(page, skipOffstage: false), findsNothing);
+          }
+
+          await back(tester);
+          expectOnlyDashboard();
+          // The dashboard must still respond.
+          await doubleTap(tester, inNav('Records'));
+          expect(
+            find.widgetWithText(AppBar, 'Incident Records'),
+            findsOneWidget,
+          );
+        },
+      );
+    }
+
+    testWidgets('Changes nothing: 0124 stays New everywhere', (tester) async {
+      await openVerify(tester);
+      await openSuccess(tester);
+      await doubleTap(tester, find.text('Proceed to Incident Management'));
+      await back(tester);
+
+      StatusPill pillIn(Finder parent) => tester.widget<StatusPill>(
+        find.descendant(of: parent, matching: find.byType(StatusPill)),
+      );
+      expect(
+        pillIn(find.byType(ReportCard).first).status,
+        ReportStatus.newReport,
+      );
+      expect(
+        [
+          for (final tile in tester.widgetList<StatTile>(find.byType(StatTile)))
+            tile.statusCount.count,
+        ],
+        [2, 2, 1, 5, 1, 1],
+      );
+      expect(sampleReports.first.status, ReportStatus.newReport);
+
+      await doubleTap(tester, inNav('Reports'));
+      expect(
+        pillIn(find.byType(ReportListCard).first).status,
+        ReportStatus.newReport,
+      );
+      await doubleTap(tester, find.text('Review Report').first);
+      expect(
+        pillIn(find.byType(ReportSummaryCard)).status,
+        ReportStatus.newReport,
+      );
+      await doubleTap(tester, find.text('Verify Report'));
+      expect(checkedLabels(tester), isEmpty);
+    });
+  });
+
+  group('Tabs', () {
+    const Map<String, String> tabs = {
+      'Records': 'Incident Records',
+      'Related': 'Related Incidents',
+      'Access': 'Manage Evidence & Access',
+    };
+
+    for (final fromList in [false, true]) {
+      final String from = fromList ? 'list' : 'dashboard';
+
+      tabs.forEach((label, title) {
+        testWidgets('$label, opened from the $from, clears to the dashboard', (
+          tester,
+        ) async {
+          await openVerify(tester, fromList: fromList);
+          await doubleTap(tester, inNav(label));
+          expect(find.widgetWithText(AppBar, title), findsOneWidget);
+          await back(tester);
+          expectOnlyDashboard();
+        });
+      });
+
+      testWidgets('Home, opened from the $from, returns to the dashboard', (
+        tester,
+      ) async {
+        await openVerify(tester, fromList: fromList);
+        await doubleTap(tester, inNav('Home'));
+        expectOnlyDashboard();
+        await doubleTap(tester, inNav('Reports'));
+        expect(find.byType(IncidentReportsView), findsOneWidget);
+      });
+    }
+
+    testWidgets('Reports is selected and stays here', (tester) async {
+      await openVerify(tester);
+      await tapOnce(tester, find.text(labels.first));
+      await doubleTap(tester, inNav('Reports'));
+      expect(screen, findsOneWidget);
+      expect(checkedLabels(tester), [labels.first]);
+    });
+  });
+
+  const Map<String, (Size, double)> screens = {
+    '390x844': (Size(390, 844), 1),
+    '412x915': (Size(412, 915), 1),
+    '360x640': (Size(360, 640), 1),
+    '320x568': (Size(320, 568), 1),
+    'large text': (Size(390, 844), 1.5),
+    'landscape': (Size(844, 390), 1),
+  };
+
+  screens.forEach((name, size) {
+    testWidgets('No overflow through the whole flow: $name', (tester) async {
+      await openVerify(tester, size: size.$1, textScale: size.$2);
+      expect(tester.takeException(), isNull);
+
+      await tester.ensureVisible(find.text(helperText));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.text(helperText)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(PersonnelBottomNav)).top),
+      );
+
+      await openConfirm(tester);
+      expect(tester.takeException(), isNull);
+      await doubleTap(tester, find.text('Confirm Verification'));
+      expect(tester.takeException(), isNull);
+
+      // The demo note can always be reached.
+      await tester.ensureVisible(find.text(demoNote));
+      await tester.pumpAndSettle();
+      expect(find.text(demoNote).hitTestable(), findsOneWidget);
+
+      await doubleTap(tester, find.text('Proceed to Incident Management'));
+      expect(tester.takeException(), isNull);
+      expect(placeholder, findsOneWidget);
+    });
+  });
+}

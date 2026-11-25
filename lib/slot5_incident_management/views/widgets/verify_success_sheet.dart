@@ -1,0 +1,159 @@
+import 'package:flutter/material.dart';
+
+import '../../../shared/constants/app_colors.dart';
+import '../../../shared/constants/app_text_styles.dart';
+import '../../models/incident_report.dart';
+import 'personnel_button.dart';
+import 'personnel_sheet.dart';
+
+/// Figma "Modal · Success confirmation", shown as a demonstration.
+///
+/// Nothing it describes has happened, so it also shows a visible demo note.
+/// Remove the note only when verification really works.
+class VerifySuccessSheet extends StatelessWidget {
+  const VerifySuccessSheet({super.key, required this.report});
+
+  final IncidentReport report;
+
+  /// Returns true only if the officer chose to proceed.
+  static Future<bool> show(BuildContext context, IncidentReport report) async {
+    final bool? isProceeding = await PersonnelSheet.show<bool>(
+      context,
+      VerifySuccessSheet(report: report),
+    );
+    return isProceeding ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PersonnelSheet(
+      children: [
+        const SizedBox(height: 4),
+        const Center(child: _SuccessBadge()),
+        const SizedBox(height: 10),
+        Text(
+          'Verification successful',
+          textAlign: TextAlign.center,
+          style: AppTextStyles.detailTitle.copyWith(color: AppColors.textDark),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Findings recorded. Status changed to Verified.',
+          textAlign: TextAlign.center,
+          style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
+        ),
+        const SizedBox(height: 10),
+        const _DemoNote(),
+        const SizedBox(height: 10),
+        _NotificationBox(report: report),
+        const SizedBox(height: 8),
+        PersonnelButton(
+          label: 'Proceed to Incident Management',
+          onTap: () => Navigator.of(context).pop(true),
+        ),
+      ],
+    );
+  }
+}
+
+class _SuccessBadge extends StatelessWidget {
+  const _SuccessBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 56,
+      height: 56,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: AppColors.cream,
+        shape: BoxShape.circle,
+      ),
+      child: Image.asset(
+        'assets/icons/check_success.png',
+        width: 26,
+        height: 26,
+        excludeFromSemantics: true,
+      ),
+    );
+  }
+}
+
+/// Tells the user that nothing really happened. Not part of the Figma design.
+class _DemoNote extends StatelessWidget {
+  const _DemoNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.cream,
+        border: Border.all(color: AppColors.warningText),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        'Demo only. No findings were saved, the report status was not changed, '
+        'and no notification was sent.',
+        textAlign: TextAlign.center,
+        style: AppTextStyles.meta.copyWith(
+          color: AppColors.warningText,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+/// Example of the message the reporter would get. It is not sent.
+class _NotificationBox extends StatelessWidget {
+  const _NotificationBox({required this.report});
+
+  final IncidentReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.mistWhite,
+        border: Border.all(color: AppColors.softGrey),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Image.asset(
+                'assets/icons/bell_small.png',
+                width: 12,
+                height: 12,
+                excludeFromSemantics: true,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Sent to ${report.reporterName} · My Reports',
+                  style: AppTextStyles.meta.copyWith(
+                    color: AppColors.textMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Your report ${report.reference} has been verified and is now an '
+            'incident.',
+            style: AppTextStyles.fileName.copyWith(
+              color: AppColors.textDark,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

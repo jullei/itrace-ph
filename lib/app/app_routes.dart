@@ -13,6 +13,7 @@ abstract final class AppRoutes {
   static const String requestInformation = '/request-information';
   static const String rejectReport = '/reject-report';
   static const String verifyReport = '/verify-report';
+  static const String incidentManagement = '/incident-management';
   static const String incidentHistory = '/incident-history';
   static const String incidentRecords = '/incident-records';
   static const String relatedIncidents = '/related-incidents';
