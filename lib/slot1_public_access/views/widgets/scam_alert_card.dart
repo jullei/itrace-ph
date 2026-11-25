@@ -28,7 +28,7 @@ class ScamAlertCard extends StatelessWidget {
             runSpacing: 4.22,
             children: [
               _Tag(
-                label: alert.category,
+                label: alert.category.label,
                 background: AppColors.paleBlush,
                 textColor: AppColors.deepBurgundy,
               ),
@@ -67,6 +67,11 @@ class ScamAlertCard extends StatelessWidget {
         label: status.label,
         background: AppColors.cream,
         textColor: AppColors.warningText,
+      ),
+      ScamAlertStatus.resolved => _Tag(
+        label: status.label,
+        background: AppColors.successTint,
+        textColor: AppColors.successGreen,
       ),
     };
   }

@@ -4,7 +4,7 @@ import 'scam_alert.dart';
 const List<ScamAlert> sampleScamAlerts = [
   ScamAlert(
     reference: 'ITP-2026-0120',
-    category: 'Phishing or fake link',
+    category: ScamAlertCategory.phishing,
     status: ScamAlertStatus.underReview,
     title: 'Phishing link via SMS',
     summary:
@@ -15,7 +15,7 @@ const List<ScamAlert> sampleScamAlerts = [
   ),
   ScamAlert(
     reference: 'ITP-2026-0132',
-    category: 'Online selling scam',
+    category: ScamAlertCategory.onlineSelling,
     status: ScamAlertStatus.newReport,
     title: 'Online selling scam',
     summary:
@@ -23,5 +23,26 @@ const List<ScamAlert> sampleScamAlerts = [
         'transfers.',
     postedLabel: '12 min ago',
     reportCount: 94,
+  ),
+  ScamAlert(
+    reference: 'ITP-2026-0116',
+    category: ScamAlertCategory.eWalletOrBank,
+    status: ScamAlertStatus.underReview,
+    title: 'Unauthorized e-wallet transfer',
+    summary:
+        'Account takeover attempts targeting instant transfer reference '
+        'details.',
+    postedLabel: 'Nov 16, 2026',
+    reportCount: 61,
+  ),
+  ScamAlert(
+    reference: 'ITP-2026-0108',
+    category: ScamAlertCategory.textOrCall,
+    status: ScamAlertStatus.resolved,
+    title: 'Impersonation call & OTP prompt',
+    summary:
+        'Callers pose as bank or agency support asking for one-time codes.',
+    postedLabel: 'Nov 14, 2026',
+    reportCount: 37,
   ),
 ];

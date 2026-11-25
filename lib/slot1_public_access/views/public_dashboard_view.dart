@@ -35,6 +35,7 @@ class _PublicDashboardViewState extends State<PublicDashboardView> {
   Widget build(BuildContext context) {
     return Scaffold(
       bottomNavigationBar: PublicBottomNav(
+        selectedTab: PublicNavTab.home,
         onExplore: _controller.openScamAlerts,
         onGuide: _controller.openGuide,
         onLogIn: _controller.logIn,

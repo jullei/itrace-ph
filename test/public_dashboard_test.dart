@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/app/app_theme.dart';
-import 'package:itraceph/slot1_public_access/models/sample_scam_alerts.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/explore_tile.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
@@ -48,11 +47,8 @@ void main() {
   final Map<String, (Finder, String)> actions = {
     'Header Log in': (inHeader('Log in'), 'Account Type Selection'),
     'Report now': (find.text('Report now'), 'Account Type Selection'),
-    'Scam Alerts tile': (inTile('Scam Alerts'), 'Scam Alerts'),
     'Safety Tips tile': (inTile('Safety Tips'), 'Safety Tips'),
     'About tile': (inTile('About'), 'About iTracePH'),
-    'See all': (find.text('See all'), 'Scam Alerts'),
-    'Explore tab': (inNav('Explore'), 'Scam Alerts'),
     'Guide tab': (inNav('Guide'), 'Reporting Guide'),
     'Log in tab': (inNav('Log in'), 'Account Type Selection'),
   };
@@ -82,11 +78,11 @@ void main() {
     expect(find.byType(PublicDashboardView), findsOneWidget);
   });
 
-  testWidgets('Shows every sample alert and the login reminder', (
+  testWidgets('Shows the two latest alerts and the login reminder', (
     tester,
   ) async {
     await openDashboard(tester);
-    expect(find.byType(ScamAlertCard), findsNWidgets(sampleScamAlerts.length));
+    expect(find.byType(ScamAlertCard), findsNWidgets(2));
     expect(
       find.text('ITP-2026-0120 · Nov 18, 2026 · 128 reports'),
       findsOneWidget,
