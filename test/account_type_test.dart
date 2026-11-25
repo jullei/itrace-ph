@@ -7,6 +7,7 @@ import 'package:itraceph/shared/constants/app_colors.dart';
 import 'package:itraceph/shared/widgets/page_top_bar.dart';
 import 'package:itraceph/slot1_public_access/models/account_type.dart';
 import 'package:itraceph/slot1_public_access/views/account_type_view.dart';
+import 'package:itraceph/slot1_public_access/views/personnel_login_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/account_type_card.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
 
@@ -190,24 +191,22 @@ void main() {
     });
   }
 
-  const Map<AccountType, String> logins = {
-    user: 'Reporting User Login',
-    personnel: 'Authorized Personnel Login',
+  final Map<AccountType, Finder> logins = {
+    user: find.widgetWithText(AppBar, 'Reporting User Login'),
+    personnel: find.byType(PersonnelLoginView),
   };
 
   logins.forEach((type, destination) {
-    testWidgets('Continue opens $destination once, keeping the selection', (
-      tester,
-    ) async {
+    testWidgets('Continue opens the ${type.title} login once', (tester) async {
       await openAccountType(tester);
       await tapAndSettle(tester, card(type));
 
       await tester.tap(find.text('Continue'));
       await tester.tap(find.text('Continue'), warnIfMissed: false);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, destination), findsOneWidget);
+      expect(destination, findsOneWidget);
 
-      await tester.pageBack();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(AccountTypeView), findsOneWidget);
       expect(selectedTypes(tester), [type]);
@@ -267,7 +266,7 @@ void main() {
       }
 
       await tapAndSettle(tester, find.text('Continue'));
-      expect(find.widgetWithText(AppBar, logins[user]!), findsOneWidget);
+      expect(logins[user]!, findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
