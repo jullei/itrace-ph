@@ -5,6 +5,7 @@ import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/app/app_theme.dart';
 import 'package:itraceph/shared/constants/app_colors.dart';
 import 'package:itraceph/shared/widgets/page_top_bar.dart';
+import 'package:itraceph/slot1_public_access/views/account_type_view.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
 import 'package:itraceph/slot1_public_access/views/scam_alerts_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/alert_filter_chip.dart';
@@ -190,22 +191,22 @@ void main() {
     expect(find.byType(ScamAlertsView), findsOneWidget);
   });
 
-  const Map<String, String> tabs = {
-    'Guide': 'Reporting Guide',
-    'Log in': 'Account Type Selection',
+  final Map<String, Finder> tabs = {
+    'Guide': find.widgetWithText(AppBar, 'Reporting Guide'),
+    'Log in': find.byType(AccountTypeView),
   };
 
   tabs.forEach((label, destination) {
-    testWidgets('$label tab opens $destination, keeping the filter', (
+    testWidgets('$label tab opens its page, keeping the filter', (
       tester,
     ) async {
       await openAlerts(tester);
       await select(tester, 'E-wallet');
       await tester.tap(inNav(label));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, destination), findsOneWidget);
+      expect(destination, findsOneWidget);
 
-      await tester.pageBack();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(selectedChips(tester), ['E-wallet']);
     });

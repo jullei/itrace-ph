@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/itrace_app.dart';
 import 'package:itraceph/shared/constants/app_constants.dart';
+import 'package:itraceph/slot1_public_access/views/account_type_view.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
 import 'package:itraceph/slot1_public_access/views/splash_view.dart';
 import 'package:itraceph/slot1_public_access/views/welcome_view.dart';
@@ -44,15 +45,13 @@ void main() {
     expect(find.byType(WelcomeView), findsNothing);
   });
 
-  const Map<String, String> actions = {
-    'Log in': 'Account Type Selection',
-    'Create an account': 'Registration',
+  final Map<String, Finder> actions = {
+    'Log in': find.byType(AccountTypeView),
+    'Create an account': find.text('Registration'),
   };
 
   actions.forEach((label, destination) {
-    testWidgets('$label opens $destination, even after returning', (
-      tester,
-    ) async {
+    testWidgets('$label opens its page, even after returning', (tester) async {
       await openWelcome(tester);
 
       for (int visit = 0; visit < 2; visit++) {
@@ -60,9 +59,9 @@ void main() {
         await tester.tap(find.text(label));
         await tester.tap(find.text(label), warnIfMissed: false);
         await tester.pumpAndSettle();
-        expect(find.text(destination), findsOneWidget);
+        expect(destination, findsOneWidget);
 
-        await tester.pageBack();
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         expect(find.byType(WelcomeView), findsOneWidget);
       }

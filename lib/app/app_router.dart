@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../shared/widgets/error_view.dart';
 import '../shared/widgets/route_placeholder.dart';
 import '../slot1_public_access/views/about_view.dart';
+import '../slot1_public_access/views/account_type_view.dart';
 import '../slot1_public_access/views/public_dashboard_view.dart';
 import '../slot1_public_access/views/safety_tips_view.dart';
 import '../slot1_public_access/views/scam_alerts_view.dart';
@@ -26,11 +27,18 @@ abstract final class AppRouter {
         return _page(const SafetyTipsView(), settings);
       case AppRoutes.about:
         return _page(const AboutView(), settings);
+      case AppRoutes.accountType:
+        return _page(const AccountTypeView(), settings);
 
       // TODO: Replace these placeholders with the real screens.
-      case AppRoutes.accountType:
+      case AppRoutes.reportingUserLogin:
         return _page(
-          const RoutePlaceholder(title: 'Account Type Selection'),
+          const RoutePlaceholder(title: 'Reporting User Login'),
+          settings,
+        );
+      case AppRoutes.authorizedPersonnelLogin:
+        return _page(
+          const RoutePlaceholder(title: 'Authorized Personnel Login'),
           settings,
         );
       case AppRoutes.register:

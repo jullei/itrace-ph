@@ -4,6 +4,7 @@ import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/app/app_theme.dart';
 import 'package:itraceph/shared/widgets/page_top_bar.dart';
+import 'package:itraceph/slot1_public_access/views/account_type_view.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
 import 'package:itraceph/slot1_public_access/views/safety_tips_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/explore_tile.dart';
@@ -161,21 +162,19 @@ void main() {
     expect(find.byType(SafetyTipsView), findsOneWidget);
   });
 
-  const Map<String, String> tabs = {
-    'Guide': 'Reporting Guide',
-    'Log in': 'Account Type Selection',
+  final Map<String, Finder> tabs = {
+    'Guide': find.widgetWithText(AppBar, 'Reporting Guide'),
+    'Log in': find.byType(AccountTypeView),
   };
 
   tabs.forEach((label, destination) {
-    testWidgets('$label tab opens $destination, and back returns', (
-      tester,
-    ) async {
+    testWidgets('$label tab opens its page, and back returns', (tester) async {
       await openTips(tester);
       await tester.tap(inNav(label));
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, destination), findsOneWidget);
+      expect(destination, findsOneWidget);
 
-      await tester.pageBack();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(SafetyTipsView), findsOneWidget);
     });

@@ -104,6 +104,13 @@ abstract final class AppTextStyles {
     height: 16.88 / 13.715,
     letterSpacing: 0,
   );
+  static const TextStyle cardTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14.77,
+    fontWeight: FontWeight.w600,
+    height: 17.935 / 14.77,
+    letterSpacing: 0,
+  );
   static const TextStyle small = TextStyle(
     fontFamily: fontFamily,
     fontSize: 12.66,
