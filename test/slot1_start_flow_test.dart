@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/itrace_app.dart';
 import 'package:itraceph/shared/constants/app_constants.dart';
+import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
 import 'package:itraceph/slot1_public_access/views/splash_view.dart';
 import 'package:itraceph/slot1_public_access/views/welcome_view.dart';
 
@@ -46,7 +47,6 @@ void main() {
   const Map<String, String> actions = {
     'Log in': 'Account Type Selection',
     'Create an account': 'Registration',
-    'Explore as guest': 'Public Dashboard',
   };
 
   actions.forEach((label, destination) {
@@ -69,6 +69,24 @@ void main() {
     });
   });
 
+  testWidgets('Explore as guest opens the dashboard, and back returns', (
+    tester,
+  ) async {
+    await openWelcome(tester);
+
+    for (int visit = 0; visit < 2; visit++) {
+      await tester.tap(find.text('Explore as guest'));
+      await tester.tap(find.text('Explore as guest'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(PublicDashboardView), findsOneWidget);
+
+      // The dashboard has no back button in Figma, so use the system back.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(WelcomeView), findsOneWidget);
+    }
+  });
+
   testWidgets('Welcome buttons match the Figma size', (tester) async {
     await openWelcome(tester);
 
@@ -89,6 +107,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Explore as guest'));
     await tester.pumpAndSettle();
-    expect(find.text('Public Dashboard'), findsOneWidget);
+    expect(find.byType(PublicDashboardView), findsOneWidget);
   });
 }

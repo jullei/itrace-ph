@@ -60,4 +60,67 @@ abstract final class AppTextStyles {
     height: 18.99 / 15,
     letterSpacing: 0,
   );
+
+  // Public Dashboard.
+  static const TextStyle brand = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 17.935,
+    fontWeight: FontWeight.w700,
+    height: 22 / 17.935,
+    letterSpacing: 0,
+  );
+  static const TextStyle bannerTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 18.99,
+    fontWeight: FontWeight.w700,
+    height: 23.21 / 18.99,
+    letterSpacing: 0,
+  );
+  static const TextStyle sectionTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 15.825,
+    fontWeight: FontWeight.w700,
+    height: 18.99 / 15.825,
+    letterSpacing: 0,
+  );
+  static const TextStyle buttonSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13.715,
+    fontWeight: FontWeight.w700,
+    height: 16.88 / 13.715,
+    letterSpacing: 0,
+  );
+  static const TextStyle bodyStrong = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 13.715,
+    fontWeight: FontWeight.w600,
+    height: 16.88 / 13.715,
+    letterSpacing: 0,
+  );
+  static const TextStyle small = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.66,
+    height: 15.825 / 12.66,
+    letterSpacing: 0,
+  );
+  static const TextStyle smallStrong = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 12.66,
+    fontWeight: FontWeight.w600,
+    height: 15.825 / 12.66,
+    letterSpacing: 0,
+  );
+  static const TextStyle tag = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.605,
+    fontWeight: FontWeight.w600,
+    height: 13.715 / 11.605,
+    letterSpacing: 0,
+  );
+  static const TextStyle navLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11,
+    height: 13 / 11,
+    letterSpacing: 0,
+  );
 }
