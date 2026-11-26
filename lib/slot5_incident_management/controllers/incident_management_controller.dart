@@ -45,5 +45,6 @@ class IncidentManagementController {
 
   Future<void> resolve() => _pages.open(AppRoutes.resolveIncident);
 
-  Future<void> viewHistory() => _pages.open(AppRoutes.incidentHistory);
+  Future<void> viewHistory() =>
+      _pages.open(AppRoutes.incidentHistory, arguments: details.incidentNumber);
 }

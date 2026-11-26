@@ -17,6 +17,7 @@ import '../slot5_incident_management/models/sample_incident_details.dart';
 import '../slot5_incident_management/models/sample_progress_events.dart';
 import '../slot5_incident_management/models/sample_report_details.dart';
 import '../slot5_incident_management/views/evidence_review_view.dart';
+import '../slot5_incident_management/views/incident_history_view.dart';
 import '../slot5_incident_management/views/incident_management_view.dart';
 import '../slot5_incident_management/views/incident_records_view.dart';
 import '../slot5_incident_management/views/incident_reports_view.dart';
@@ -96,10 +97,7 @@ abstract final class AppRouter {
           settings,
         );
       case AppRoutes.incidentHistory:
-        return _page(
-          const RoutePlaceholder(title: 'Incident History'),
-          settings,
-        );
+        return _page(_incidentHistory(settings.arguments), settings);
       case AppRoutes.relatedIncidents:
         return _page(
           const RoutePlaceholder(title: 'Related Incidents'),
@@ -168,6 +166,18 @@ abstract final class AppRouter {
     return events == null
         ? const RoutePlaceholder(title: 'Progress Monitoring')
         : ProgressMonitoringView(
+            incidentNumber: incidentNumber! as String,
+            events: events,
+          );
+  }
+
+  /// Only incidents with a sample event log get the real screen. 5.3 passes
+  /// no incident, so it keeps the placeholder.
+  static Widget _incidentHistory(Object? incidentNumber) {
+    final List<ProgressEvent>? events = sampleProgressEvents[incidentNumber];
+    return events == null
+        ? const RoutePlaceholder(title: 'Incident History')
+        : IncidentHistoryView(
             incidentNumber: incidentNumber! as String,
             events: events,
           );
