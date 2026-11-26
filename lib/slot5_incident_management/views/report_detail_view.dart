@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/constants/app_constants.dart';
-import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../../shared/widgets/section_heading.dart';
@@ -9,6 +8,7 @@ import '../controllers/report_detail_controller.dart';
 import '../models/report_details.dart';
 import 'widgets/evidence_tile.dart';
 import 'widgets/action_button.dart';
+import 'widgets/bottom_action_bar.dart';
 import 'widgets/report_summary_card.dart';
 import 'widgets/reporter_card.dart';
 
@@ -42,42 +42,73 @@ class _ReportDetailViewState extends State<ReportDetailView> {
       ),
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppConstants.personnelPadding,
-            8,
-            AppConstants.personnelPadding,
-            16,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PersonnelTopBar(
-                title: _controller.report.reference,
-                onBack: _controller.goBack,
-              ),
-              ReportSummaryCard(
-                report: _controller.report,
-                details: _controller.details,
-              ),
-              const SectionHeading(title: 'Reporting user'),
-              ReporterCard(
-                name: _controller.report.reporterName,
-                details: _controller.details,
-              ),
-              SectionHeading(
-                title: 'Evidence (${_controller.report.fileCount})',
-                trailing: SectionLink(
-                  label: 'Review all',
-                  onTap: _controller.reviewEvidence,
-                ),
-              ),
-              _buildEvidence(),
-              const SectionHeading(title: 'Review actions'),
-              ..._buildActions(),
-            ],
-          ),
+        // The space between the top of the screen and the navigation.
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final bool isBarFixed = BottomActionBar.fits(
+              context,
+              labels: [for (final action in _actions) action.label],
+              width: constraints.maxWidth,
+              height: constraints.maxHeight,
+            );
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // The report scrolls on its own and ends above the bar.
+                Expanded(child: _buildContent(isBarFixed: isBarFixed)),
+                if (isBarFixed)
+                  BottomActionBar(
+                    semanticLabel: _actionsLabel,
+                    actions: _actions,
+                  ),
+              ],
+            );
+          },
         ),
+      ),
+    );
+  }
+
+  /// Report details and evidence. On short screens the actions follow them.
+  Widget _buildContent({required bool isBarFixed}) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppConstants.personnelPadding,
+        8,
+        AppConstants.personnelPadding,
+        16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PersonnelTopBar(
+            title: _controller.report.reference,
+            onBack: _controller.goBack,
+          ),
+          ReportSummaryCard(
+            report: _controller.report,
+            details: _controller.details,
+          ),
+          const SectionHeading(title: 'Reporting user'),
+          ReporterCard(
+            name: _controller.report.reporterName,
+            details: _controller.details,
+          ),
+          SectionHeading(
+            title: 'Evidence (${_controller.report.fileCount})',
+            trailing: SectionLink(
+              label: 'Review all',
+              onTap: _controller.reviewEvidence,
+            ),
+          ),
+          _buildEvidence(),
+          if (!isBarFixed)
+            BottomActionBar.inline(
+              semanticLabel: _actionsLabel,
+              actions: _actions,
+            ),
+        ],
       ),
     );
   }
@@ -89,31 +120,29 @@ class _ReportDetailViewState extends State<ReportDetailView> {
     );
   }
 
+  /// Read by screen readers. The heading is not shown.
+  static const String _actionsLabel = 'Review actions';
+
   /// The main action first, then the others by importance.
-  List<Widget> _buildActions() {
-    return [
-      ActionButton(
-        label: 'Verify Report',
-        kind: ActionKind.primary,
-        onTap: _controller.verifyReport,
-      ),
-      const SizedBox(height: PersonnelSizes.space8),
-      ActionButton(
-        label: 'Request Additional Information',
-        onTap: _controller.requestInformation,
-      ),
-      const SizedBox(height: PersonnelSizes.space8),
-      ActionButton(
-        label: 'Reject Report',
-        kind: ActionKind.destructive,
-        onTap: _controller.rejectReport,
-      ),
-      const SizedBox(height: PersonnelSizes.space8),
-      ActionButton(
-        label: 'View incident history',
-        kind: ActionKind.quiet,
-        onTap: _controller.viewHistory,
-      ),
-    ];
-  }
+  List<ActionButton> get _actions => [
+    ActionButton(
+      label: 'Verify Report',
+      kind: ActionKind.primary,
+      onTap: _controller.verifyReport,
+    ),
+    ActionButton(
+      label: 'Request Additional Information',
+      onTap: _controller.requestInformation,
+    ),
+    ActionButton(
+      label: 'Reject Report',
+      kind: ActionKind.destructive,
+      onTap: _controller.rejectReport,
+    ),
+    ActionButton(
+      label: 'View incident history',
+      kind: ActionKind.quiet,
+      onTap: _controller.viewHistory,
+    ),
+  ];
 }

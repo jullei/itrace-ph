@@ -18,6 +18,7 @@ import 'package:itraceph/slot5_incident_management/views/incident_reports_view.d
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/bottom_action_bar.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/evidence_tile.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_filter_chip.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
@@ -263,14 +264,11 @@ void main() {
         ('View incident history', ActionKind.quiet),
       ],
     );
-    for (final text in [
-      'Reporting user',
-      'Evidence (4)',
-      'Review all',
-      'Review actions',
-    ]) {
+    for (final text in ['Reporting user', 'Evidence (4)', 'Review all']) {
       expect(find.text(text), findsOneWidget);
     }
+    // The heading is gone; screen readers get it from the action group.
+    expect(find.text('Review actions'), findsNothing);
   });
 
   const Map<String, String> actions = {
@@ -304,13 +302,111 @@ void main() {
         findsNothing,
       );
     }
-    expect(
-      find.descendant(
-        of: find.byType(SingleChildScrollView),
-        matching: find.bySubtype<InkResponse>(),
-      ),
-      findsNWidgets(6),
+    // Back arrow and "Review all" in the page, four actions in the bar.
+    // The nav is counted separately.
+    final int all = find
+        .descendant(
+          of: find.byType(ReportDetailView),
+          matching: find.bySubtype<InkResponse>(),
+        )
+        .evaluate()
+        .length;
+    final int nav = find
+        .descendant(
+          of: find.byType(PersonnelBottomNav),
+          matching: find.bySubtype<InkResponse>(),
+        )
+        .evaluate()
+        .length;
+    expect(all - nav, 6);
+  });
+
+  group('Action bar', () {
+    final Finder bar = find.byType(BottomActionBar);
+    final Finder page = find.descendant(
+      of: find.byType(ReportDetailView),
+      matching: find.byType(SingleChildScrollView),
     );
+
+    bool isFixed(WidgetTester tester) =>
+        find.descendant(of: page, matching: bar).evaluate().isEmpty;
+
+    testWidgets('Is fixed above the nav on a tall phone, in order', (
+      tester,
+    ) async {
+      await openDetail(tester);
+      expect(bar, findsOneWidget);
+      expect(isFixed(tester), isTrue);
+      final Rect barRect = tester.getRect(bar);
+      expect(
+        barRect.bottom,
+        tester.getRect(find.byType(PersonnelBottomNav)).top,
+      );
+      // The page ends where the bar starts, so the bar covers nothing.
+      expect(tester.getRect(page).bottom, barRect.top);
+      expect(
+        [
+          for (final button in tester.widgetList<ActionButton>(
+            find.descendant(of: bar, matching: find.byType(ActionButton)),
+          ))
+            (button.label, button.kind),
+        ],
+        [
+          ('Verify Report', ActionKind.primary),
+          ('Request Additional Information', ActionKind.secondary),
+          ('Reject Report', ActionKind.destructive),
+          ('View incident history', ActionKind.quiet),
+        ],
+      );
+    });
+
+    testWidgets('Screen readers hear "Review actions" for the group', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await openDetail(tester);
+      expect(tester.getSemantics(bar), isSemantics(label: 'Review actions'));
+      handle.dispose();
+    });
+
+    for (final (Size size, double scale) in [
+      (const Size(390, 844), 1.0),
+      (const Size(320, 568), 1.0),
+      (const Size(390, 844), 1.5),
+      (const Size(844, 390), 1.0),
+    ]) {
+      testWidgets('Fixed only while the page keeps half the space: '
+          '${size.width.toInt()}x${size.height.toInt()} at ${scale}x', (
+        tester,
+      ) async {
+        await openDetail(tester, size: size, textScale: scale);
+        final double available =
+            tester.getRect(find.byType(PersonnelBottomNav)).top -
+            tester.getTopLeft(page).dy;
+        if (isFixed(tester)) {
+          expect(tester.getSize(bar).height, lessThanOrEqualTo(available / 2));
+        } else {
+          // Inline: the same buttons follow the evidence, inside the page.
+          expect(find.descendant(of: page, matching: bar), findsOneWidget);
+          expect(
+            tester.getTopLeft(find.byType(ActionButton).first).dy,
+            tester.getRect(find.byType(EvidenceTile).last).bottom + 16,
+          );
+        }
+      });
+    }
+
+    testWidgets('Short screens put the actions at the end of the page', (
+      tester,
+    ) async {
+      await openDetail(tester, size: const Size(844, 390));
+      expect(isFixed(tester), isFalse);
+      await doubleTap(tester, find.text('Request Additional Information'));
+      expect(
+        find.widgetWithText(AppBar, 'Request Additional Information'),
+        findsOneWidget,
+      );
+    });
   });
 
   group('Tabs', () {
@@ -518,12 +614,25 @@ void main() {
       await openDetail(tester, size: screen.$1, textScale: screen.$2);
       expect(tester.takeException(), isNull);
 
+      final double navTop = tester.getRect(find.byType(PersonnelBottomNav)).top;
       final Finder last = find.byType(ActionButton).last;
       await tester.ensureVisible(last);
       await tester.pumpAndSettle();
+      expect(tester.getRect(last).bottom, lessThanOrEqualTo(navTop));
+
+      // The last evidence tile can be scrolled fully into view, above the
+      // bar when it is fixed.
+      final Finder tile = find.byType(EvidenceTile).last;
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      final Finder bar = find.byType(BottomActionBar);
+      final bool isInline = find
+          .descendant(of: find.byType(SingleChildScrollView), matching: bar)
+          .evaluate()
+          .isNotEmpty;
       expect(
-        tester.getRect(last).bottom,
-        lessThanOrEqualTo(tester.getRect(find.byType(PersonnelBottomNav)).top),
+        tester.getRect(tile).bottom,
+        lessThanOrEqualTo(isInline ? navTop : tester.getRect(bar).top),
       );
       expect(tester.takeException(), isNull);
     });
