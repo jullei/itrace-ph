@@ -10,7 +10,8 @@ import '../models/incident_report.dart';
 import '../models/report_details.dart';
 import '../models/verification_check.dart';
 import 'widgets/checklist_row.dart';
-import 'widgets/personnel_button.dart';
+import 'widgets/action_button.dart';
+import 'widgets/bottom_action_bar.dart';
 import 'widgets/shadow_card.dart';
 import 'widgets/verify_confirm_sheet.dart';
 import 'widgets/verify_success_sheet.dart';
@@ -61,80 +62,106 @@ class _VerifyReportViewState extends State<VerifyReportView> {
       ),
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppConstants.personnelPadding,
-            8,
-            AppConstants.personnelPadding,
-            16,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PersonnelTopBar(
-                title: 'Verify Report',
-                onBack: _controller.goBack,
-              ),
-              _SummaryCard(report: _controller.report),
-              Padding(
-                padding: const EdgeInsets.only(top: 16, bottom: 8),
-                child: Text(
-                  'Verification checklist',
-                  style: AppTextStyles.itemTitle.copyWith(
-                    color: AppColors.textDark,
-                  ),
-                ),
-              ),
-              // Rebuilds when a check changes.
-              ListenableBuilder(
-                listenable: _controller,
-                builder: (context, _) => _buildChecklist(),
-              ),
-            ],
+        // Rebuilds when a check changes, so the button can turn on.
+        child: ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) => LayoutBuilder(
+            builder: (context, constraints) {
+              final bool isBarFixed = BottomActionBar.fits(
+                context,
+                actions: _actions,
+                width: constraints.maxWidth,
+                height: constraints.maxHeight,
+              );
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // The checklist scrolls on its own and ends above the bar.
+                  Expanded(child: _buildContent(isBarFixed: isBarFixed)),
+                  if (isBarFixed)
+                    BottomActionBar(
+                      semanticLabel: _actionsLabel,
+                      actions: _actions,
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
 
-  Widget _buildChecklist() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Column(
-          spacing: 10,
-          children: [
-            for (final check in VerificationCheck.values)
-              ChecklistRow(
-                label: check.label,
-                isChecked: _controller.isChecked(check),
-                onTap: () => _controller.toggle(check),
+  /// Report summary and checklist. On short screens the button follows them.
+  Widget _buildContent({required bool isBarFixed}) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppConstants.personnelPadding,
+        8,
+        AppConstants.personnelPadding,
+        16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PersonnelTopBar(title: 'Verify Report', onBack: _controller.goBack),
+          _SummaryCard(report: _controller.report),
+          Padding(
+            padding: const EdgeInsets.only(top: 16, bottom: 8),
+            child: Text(
+              'Verification checklist',
+              style: AppTextStyles.itemTitle.copyWith(
+                color: AppColors.textDark,
               ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        PersonnelButton(
-          label: 'Verify Incident',
-          isGreyWhenDisabled: true,
-          onTap: _controller.isComplete ? _verify : null,
-        ),
-        if (!_controller.isComplete) ...[
-          const SizedBox(height: 8),
-          Text(
-            'Complete every check to continue',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.actionLink.copyWith(
-              color: AppColors.textMuted,
-              fontWeight: FontWeight.w400,
             ),
           ),
+          Column(
+            spacing: 10,
+            children: [
+              for (final check in VerificationCheck.values)
+                ChecklistRow(
+                  label: check.label,
+                  isChecked: _controller.isChecked(check),
+                  onTap: () => _controller.toggle(check),
+                ),
+            ],
+          ),
+          // Directly below the checklist, as in Figma.
+          if (!_controller.isComplete) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Complete every check to continue',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.actionLink.copyWith(
+                color: AppColors.textMuted,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ],
+          if (!isBarFixed)
+            BottomActionBar.inline(
+              semanticLabel: _actionsLabel,
+              actions: _actions,
+            ),
         ],
-      ],
+      ),
     );
   }
+
+  /// Read by screen readers.
+  static const String _actionsLabel = 'Verification';
+
+  /// Grey and disabled until every check is done.
+  List<ActionButton> get _actions => [
+    ActionButton(
+      label: 'Verify Incident',
+      kind: ActionKind.primary,
+      onTap: _controller.isComplete ? _verify : null,
+    ),
+  ];
 }
 
-/// Title, reference, reporter and evidence count.
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({required this.report});
 

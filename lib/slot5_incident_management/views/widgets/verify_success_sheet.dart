@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_text_styles.dart';
 import '../../models/incident_report.dart';
-import 'personnel_button.dart';
+import 'action_button.dart';
 import 'personnel_sheet.dart';
 
 /// Figma "Modal · Success confirmation", shown as a demonstration.
@@ -48,8 +48,9 @@ class VerifySuccessSheet extends StatelessWidget {
         const SizedBox(height: 10),
         _NotificationBox(report: report),
         const SizedBox(height: 8),
-        PersonnelButton(
+        ActionButton(
           label: 'Proceed to Incident Management',
+          kind: ActionKind.primary,
           onTap: () => Navigator.of(context).pop(true),
         ),
       ],

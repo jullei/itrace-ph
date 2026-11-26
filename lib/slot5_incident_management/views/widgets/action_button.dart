@@ -19,9 +19,10 @@ enum ActionKind {
   quiet,
 }
 
-/// Full-width action button for the personnel detail screens.
+/// Full-width action button for the personnel screens and sheets.
 ///
-/// It is at least 48 tall, and grows if its label wraps.
+/// It is at least 51 tall, as in Figma and the public screens, and grows if
+/// its label wraps. Quiet buttons are at least 48 tall.
 class ActionButton extends StatelessWidget {
   const ActionButton({
     super.key,
@@ -35,6 +36,10 @@ class ActionButton extends StatelessWidget {
   /// Space on the left and right of the label.
   static const double sidePadding = PersonnelSizes.space16;
   static const double _borderWidth = 1.5;
+
+  /// Smallest height of a button of [kind].
+  static double minHeightFor(ActionKind kind) =>
+      kind == ActionKind.quiet ? PersonnelSizes.tapTarget : 51;
 
   final String label;
 
@@ -76,9 +81,7 @@ class ActionButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: PersonnelSizes.tapTarget,
-            ),
+            constraints: BoxConstraints(minHeight: minHeightFor(kind)),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: sidePadding,

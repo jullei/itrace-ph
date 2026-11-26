@@ -12,7 +12,8 @@ import 'package:itraceph/slot5_incident_management/views/incident_reports_view.d
 import 'package:itraceph/slot5_incident_management/views/internal_notes_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/note_composer.dart';
-import 'package:itraceph/slot5_incident_management/views/widgets/small_button.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/bottom_action_bar.dart';
 
 const String demoNote =
     'Demo only. Notes cannot be written or saved, and this page is not '
@@ -20,7 +21,7 @@ const String demoNote =
 
 final Finder screen = find.byType(InternalNotesView);
 final Finder box = find.text('Write a management note');
-final Finder addButton = find.widgetWithText(SmallButton, 'Add Note');
+final Finder addButton = find.widgetWithText(ActionButton, 'Add Note');
 final Finder backArrow = find.descendant(
   of: find.byType(PersonnelTopBar),
   matching: find.byType(InkResponse),
@@ -163,10 +164,14 @@ void main() {
         'Internal – Authorized Personnel Only',
         'Not visible to the reporting user.',
         'Write a management note',
-        'Add Note',
         demoNote,
         'No internal notes yet',
       ],
+    );
+    // Add Note is in the bottom bar now, as in the revised Figma.
+    expect(
+      find.descendant(of: find.byType(BottomActionBar), matching: addButton),
+      findsOneWidget,
     );
   });
 
@@ -184,7 +189,7 @@ void main() {
 
     testWidgets('Add Note is grey, disabled, and does nothing', (tester) async {
       await openNotes(tester);
-      expect(tester.widget<SmallButton>(addButton).onTap, isNull);
+      expect(tester.widget<ActionButton>(addButton).onTap, isNull);
       final Color surface = tester
           .widget<Material>(
             find.descendant(of: addButton, matching: find.byType(Material)),
@@ -333,7 +338,21 @@ void main() {
   testWidgets('Matches the Figma sizes', (tester) async {
     await openNotes(tester);
     expect(tester.getSize(find.byType(NoteComposer)).width, 358);
-    expect(tester.getSize(addButton).height, 31);
+    // Figma's revised full-width button, in a bar fixed above the nav.
+    expect(tester.getSize(addButton), const Size(358, 51));
+    final Rect bar = tester.getRect(find.byType(BottomActionBar));
+    expect(bar.bottom, tester.getRect(find.byType(PersonnelBottomNav)).top);
+    expect(
+      tester
+          .getRect(
+            find.descendant(
+              of: screen,
+              matching: find.byType(SingleChildScrollView),
+            ),
+          )
+          .bottom,
+      bar.top,
+    );
   });
 
   const Map<String, (Size, double)> screens = {

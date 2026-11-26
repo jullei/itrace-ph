@@ -47,7 +47,7 @@ class _ReportDetailViewState extends State<ReportDetailView> {
           builder: (context, constraints) {
             final bool isBarFixed = BottomActionBar.fits(
               context,
-              labels: [for (final action in _actions) action.label],
+              actions: _actions,
               width: constraints.maxWidth,
               height: constraints.maxHeight,
             );
