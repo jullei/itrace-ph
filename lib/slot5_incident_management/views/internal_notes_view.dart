@@ -82,6 +82,7 @@ class _InternalNotesViewState extends State<InternalNotesView> {
             PersonnelTopBar(
               title: 'Internal Notes',
               onBack: _controller.goBack,
+              onHome: _controller.goHome,
             ),
             const NoteComposer(),
             const SizedBox(height: 10),

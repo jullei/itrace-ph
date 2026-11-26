@@ -35,8 +35,16 @@ final Finder saveButton = find.widgetWithText(
   SmallButton,
   'Save categorization',
 );
-final Finder backArrow = find.descendant(
-  of: find.byType(PersonnelTopBar),
+
+/// The back arrow, found by its icon: the top bar also has a Home icon.
+final Finder backArrow = find.ancestor(
+  of: find.byWidgetPredicate(
+    (widget) =>
+        widget is Image &&
+        widget.image is AssetImage &&
+        (widget.image as AssetImage).assetName ==
+            'assets/icons/arrow_left_32.png',
+  ),
   matching: find.byType(InkResponse),
 );
 
@@ -291,7 +299,7 @@ void main() {
       }, fields);
     });
 
-    testWidgets('Only the arrow and the five actions are tappable', (
+    testWidgets('Only the arrow, Home and the five actions are tappable', (
       tester,
     ) async {
       await openIncident(tester);
@@ -303,7 +311,7 @@ void main() {
             ),
           )
           .where((ink) => ink.onTap != null);
-      expect(tappable, hasLength(6));
+      expect(tappable, hasLength(7));
     });
 
     testWidgets('Save is grey, disabled, and does nothing', (tester) async {

@@ -62,6 +62,7 @@ class _IncidentManagementViewState extends State<IncidentManagementView> {
                 PersonnelTopBar(
                   title: 'Incident Management',
                   onBack: _controller.goBack,
+                  onHome: _controller.goHome,
                 ),
                 IncidentSummaryCard(record: _controller.record),
                 const SizedBox(height: PersonnelSizes.space12),

@@ -5,7 +5,6 @@ import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/app/app_theme.dart';
 import 'package:itraceph/shared/constants/app_colors.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
-import 'package:itraceph/shared/widgets/personnel_top_bar.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_management_view.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_records_view.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
@@ -22,8 +21,16 @@ const String demoNote =
 final Finder screen = find.byType(InternalNotesView);
 final Finder box = find.text('Write a management note');
 final Finder addButton = find.widgetWithText(ActionButton, 'Add Note');
-final Finder backArrow = find.descendant(
-  of: find.byType(PersonnelTopBar),
+
+/// The back arrow, found by its icon: the top bar also has a Home icon.
+final Finder backArrow = find.ancestor(
+  of: find.byWidgetPredicate(
+    (widget) =>
+        widget is Image &&
+        widget.image is AssetImage &&
+        (widget.image as AssetImage).assetName ==
+            'assets/icons/arrow_left_32.png',
+  ),
   matching: find.byType(InkResponse),
 );
 
@@ -211,7 +218,7 @@ void main() {
       expect(find.byType(BottomSheet), findsNothing);
     });
 
-    testWidgets('Only the back arrow is tappable in the content', (
+    testWidgets('Only the back arrow and Home are tappable in the content', (
       tester,
     ) async {
       await openNotes(tester);
@@ -223,7 +230,7 @@ void main() {
             ),
           )
           .where((ink) => ink.onTap != null);
-      expect(tappable, hasLength(1));
+      expect(tappable, hasLength(2));
     });
 
     testWidgets('Screen readers hear read-only and disabled', (tester) async {

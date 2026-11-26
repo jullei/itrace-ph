@@ -26,8 +26,16 @@ import 'package:itraceph/slot5_incident_management/views/widgets/report_summary_
 import 'package:itraceph/slot5_incident_management/views/widgets/reporter_card.dart';
 
 final Finder detail = find.byType(ReportDetailView);
-final Finder backArrow = find.descendant(
-  of: find.byType(PersonnelTopBar),
+
+/// The back arrow, found by its icon: the top bar also has a Home icon.
+final Finder backArrow = find.ancestor(
+  of: find.byWidgetPredicate(
+    (widget) =>
+        widget is Image &&
+        widget.image is AssetImage &&
+        (widget.image as AssetImage).assetName ==
+            'assets/icons/arrow_left_32.png',
+  ),
   matching: find.byType(InkResponse),
 );
 
@@ -291,7 +299,9 @@ void main() {
     });
   });
 
-  testWidgets('Only the arrow, link and buttons are tappable', (tester) async {
+  testWidgets('Only the arrow, Home, link and buttons are tappable', (
+    tester,
+  ) async {
     await openDetail(tester);
     for (final Type type in [ReportSummaryCard, ReporterCard, EvidenceTile]) {
       expect(
@@ -318,7 +328,7 @@ void main() {
         )
         .evaluate()
         .length;
-    expect(all - nav, 6);
+    expect(all - nav, 7);
   });
 
   group('Action bar', () {

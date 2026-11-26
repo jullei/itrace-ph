@@ -99,6 +99,7 @@ class _ProgressMonitoringViewState extends State<ProgressMonitoringView> {
             PersonnelTopBar(
               title: 'Progress Monitoring',
               onBack: _controller.goBack,
+              onHome: _controller.goHome,
             ),
             _IncidentHeader(controller: _controller),
             const SectionHeading(title: 'Timeline'),

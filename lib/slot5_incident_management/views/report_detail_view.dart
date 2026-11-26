@@ -87,6 +87,7 @@ class _ReportDetailViewState extends State<ReportDetailView> {
             PersonnelTopBar(
               title: _controller.report.reference,
               onBack: _controller.goBack,
+              onHome: _controller.goHome,
             ),
             ReportSummaryCard(
               report: _controller.report,
