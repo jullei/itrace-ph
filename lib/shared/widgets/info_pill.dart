@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
-import '../constants/app_text_styles.dart';
+import '../constants/personnel_text_styles.dart';
 
 /// Small pink label, for example "Internal". Not for statuses: those use
 /// StatusPill.
@@ -20,7 +20,7 @@ class InfoPill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppTextStyles.tag.copyWith(color: AppColors.deepBurgundy),
+        style: PersonnelTextStyles.pill.copyWith(color: AppColors.deepBurgundy),
       ),
     );
   }

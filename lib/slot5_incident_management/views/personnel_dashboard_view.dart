@@ -4,6 +4,7 @@ import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/info_pill.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/section_heading.dart';
 import '../controllers/personnel_dashboard_controller.dart';
 import 'widgets/function_row.dart';
@@ -44,31 +45,33 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
             AppConstants.personnelPadding,
             16,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OfficerGreeting(
-                officer: _controller.officer,
-                onNotifications: _controller.openNotifications,
-              ),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: InfoPill(label: 'Authorized Personnel'),
-              ),
-              const SizedBox(height: 12),
-              StatGrid(counts: _controller.statusCounts),
-              // Reports come first: they are the work to be done.
-              SectionHeading(
-                title: 'Latest submitted',
-                trailing: SectionLink(
-                  label: 'See all',
-                  onTap: _controller.openReports,
+          child: PersonnelContentWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OfficerGreeting(
+                  officer: _controller.officer,
+                  onNotifications: _controller.openNotifications,
                 ),
-              ),
-              _buildLatestReports(),
-              const SectionHeading(title: 'Administrative functions'),
-              _buildFunctions(),
-            ],
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: InfoPill(label: 'Authorized Personnel'),
+                ),
+                const SizedBox(height: 12),
+                StatGrid(counts: _controller.statusCounts),
+                // Reports come first: they are the work to be done.
+                SectionHeading(
+                  title: 'Latest submitted',
+                  trailing: SectionLink(
+                    label: 'See all',
+                    onTap: _controller.openReports,
+                  ),
+                ),
+                _buildLatestReports(),
+                const SectionHeading(title: 'Administrative functions'),
+                _buildFunctions(),
+              ],
+            ),
           ),
         ),
       ),

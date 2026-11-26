@@ -4,6 +4,7 @@ import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../controllers/verify_report_controller.dart';
 import '../models/incident_report.dart';
@@ -102,49 +103,51 @@ class _VerifyReportViewState extends State<VerifyReportView> {
         AppConstants.personnelPadding,
         16,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PersonnelTopBar(title: 'Verify Report', onBack: _controller.goBack),
-          _SummaryCard(report: _controller.report),
-          Padding(
-            padding: const EdgeInsets.only(top: 16, bottom: 8),
-            child: Text(
-              'Verification checklist',
-              style: AppTextStyles.itemTitle.copyWith(
-                color: AppColors.textDark,
-              ),
-            ),
-          ),
-          Column(
-            spacing: 10,
-            children: [
-              for (final check in VerificationCheck.values)
-                ChecklistRow(
-                  label: check.label,
-                  isChecked: _controller.isChecked(check),
-                  onTap: () => _controller.toggle(check),
+      child: PersonnelContentWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PersonnelTopBar(title: 'Verify Report', onBack: _controller.goBack),
+            _SummaryCard(report: _controller.report),
+            Padding(
+              padding: const EdgeInsets.only(top: 16, bottom: 8),
+              child: Text(
+                'Verification checklist',
+                style: AppTextStyles.itemTitle.copyWith(
+                  color: AppColors.textDark,
                 ),
-            ],
-          ),
-          // Directly below the checklist, as in Figma.
-          if (!_controller.isComplete) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Complete every check to continue',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.actionLink.copyWith(
-                color: AppColors.textMuted,
-                fontWeight: FontWeight.w400,
               ),
             ),
-          ],
-          if (!isBarFixed)
-            BottomActionBar.inline(
-              semanticLabel: _actionsLabel,
-              actions: _actions,
+            Column(
+              spacing: 10,
+              children: [
+                for (final check in VerificationCheck.values)
+                  ChecklistRow(
+                    label: check.label,
+                    isChecked: _controller.isChecked(check),
+                    onTap: () => _controller.toggle(check),
+                  ),
+              ],
             ),
-        ],
+            // Directly below the checklist, as in Figma.
+            if (!_controller.isComplete) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Complete every check to continue',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.actionLink.copyWith(
+                  color: AppColors.textMuted,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+            if (!isBarFixed)
+              BottomActionBar.inline(
+                semanticLabel: _actionsLabel,
+                actions: _actions,
+              ),
+          ],
+        ),
       ),
     );
   }

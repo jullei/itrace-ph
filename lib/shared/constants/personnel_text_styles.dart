@@ -45,11 +45,12 @@ abstract final class PersonnelTextStyles {
     letterSpacing: 0,
   );
 
+  /// Status and info pills. Figma: 12 px semibold, 15 line height.
   static const TextStyle pill = TextStyle(
     fontFamily: AppTextStyles.fontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w600,
-    height: 14 / 12,
+    height: 15 / 12,
     letterSpacing: 0,
   );
 }

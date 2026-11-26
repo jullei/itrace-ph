@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../controllers/evidence_review_controller.dart';
 import '../models/report_details.dart';
@@ -47,26 +48,28 @@ class _EvidenceReviewViewState extends State<EvidenceReviewView> {
             AppConstants.personnelPadding,
             16,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PersonnelTopBar(
-                title: 'Evidence Review',
-                onBack: _controller.goBack,
-              ),
-              Column(
-                spacing: PersonnelSizes.listGap,
-                children: [
-                  for (final file in _controller.files)
-                    EvidenceRow(
-                      file: file,
-                      onView: () => _controller.openPreview(
-                        () => EvidencePreviewSheet.show(context, file),
+          child: PersonnelContentWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PersonnelTopBar(
+                  title: 'Evidence Review',
+                  onBack: _controller.goBack,
+                ),
+                Column(
+                  spacing: PersonnelSizes.listGap,
+                  children: [
+                    for (final file in _controller.files)
+                      EvidenceRow(
+                        file: file,
+                        onView: () => _controller.openPreview(
+                          () => EvidencePreviewSheet.show(context, file),
+                        ),
                       ),
-                    ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
