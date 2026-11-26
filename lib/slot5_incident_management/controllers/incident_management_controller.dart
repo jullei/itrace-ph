@@ -31,6 +31,10 @@ class IncidentManagementController {
 
   void goBack() => _navigator.maybePop();
 
+  /// Same as the Home tab: leaves exactly one dashboard. A second tap finds
+  /// the dashboard already on top and does nothing.
+  void goHome() => _tabs.open(PersonnelTab.home);
+
   void openTab(PersonnelTab tab) => _tabs.open(tab);
 
   Future<void> reassign() => _pages.open(AppRoutes.assignIncident);

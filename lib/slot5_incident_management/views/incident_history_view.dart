@@ -96,6 +96,7 @@ class _IncidentHistoryViewState extends State<IncidentHistoryView> {
             PersonnelTopBar(
               title: 'Incident History',
               onBack: _controller.goBack,
+              onHome: _controller.returnToDashboard,
             ),
             _HistoryHeader(controller: _controller),
             // Figma: no heading, 10 below the card.

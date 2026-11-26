@@ -55,6 +55,7 @@ class _EvidenceReviewViewState extends State<EvidenceReviewView> {
                 PersonnelTopBar(
                   title: 'Evidence Review',
                   onBack: _controller.goBack,
+                  onHome: _controller.goHome,
                 ),
                 Column(
                   spacing: PersonnelSizes.listGap,

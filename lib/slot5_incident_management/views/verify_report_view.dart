@@ -107,7 +107,11 @@ class _VerifyReportViewState extends State<VerifyReportView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PersonnelTopBar(title: 'Verify Report', onBack: _controller.goBack),
+            PersonnelTopBar(
+              title: 'Verify Report',
+              onBack: _controller.goBack,
+              onHome: _controller.goHome,
+            ),
             _SummaryCard(report: _controller.report),
             Padding(
               padding: const EdgeInsets.only(top: 16, bottom: 8),
