@@ -19,7 +19,10 @@ abstract final class PersonnelSizes {
   static const double cardPadding = space12;
 
   /// Space between cards in a list.
-  static const double listGap = 10;
+  static const double listGap = space8;
+
+  /// Space between a search box and the list below it.
+  static const double belowSearch = 10;
 
   /// Space above and below a section heading.
   static const double sectionTop = space16;
