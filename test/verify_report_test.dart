@@ -17,7 +17,6 @@ import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart
 import 'package:itraceph/slot5_incident_management/views/verify_report_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/checklist_row.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/personnel_button.dart';
-import 'package:itraceph/slot5_incident_management/views/widgets/report_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_summary_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/stat_tile.dart';
@@ -510,7 +509,7 @@ void main() {
         find.descendant(of: parent, matching: find.byType(StatusPill)),
       );
       expect(
-        pillIn(find.byType(ReportCard).first).status,
+        pillIn(find.byType(ReportListCard).first).status,
         ReportStatus.newReport,
       );
       expect(

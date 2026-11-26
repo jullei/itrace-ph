@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/constants/app_constants.dart';
+import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/info_pill.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/section_heading.dart';
 import '../controllers/personnel_dashboard_controller.dart';
-import '../models/dashboard_summary.dart';
 import 'widgets/function_row.dart';
 import 'widgets/officer_greeting.dart';
-import 'widgets/report_card.dart';
+import 'widgets/report_list_card.dart';
 import 'widgets/stat_tile.dart';
 
 /// Figma 5.1 Dashboard (Authorized Personnel). Shows static sample data.
@@ -56,9 +56,8 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
                 child: InfoPill(label: 'Authorized Personnel'),
               ),
               const SizedBox(height: 12),
-              _buildStatTiles(),
-              const SectionHeading(title: 'Administrative functions'),
-              _buildFunctions(),
+              StatGrid(counts: _controller.statusCounts),
+              // Reports come first: they are the work to be done.
               SectionHeading(
                 title: 'Latest submitted',
                 trailing: SectionLink(
@@ -67,33 +66,12 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
                 ),
               ),
               _buildLatestReports(),
+              const SectionHeading(title: 'Administrative functions'),
+              _buildFunctions(),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  /// Two tiles per row.
-  Widget _buildStatTiles() {
-    final List<StatusCount> counts = _controller.statusCounts;
-
-    return Column(
-      spacing: 8,
-      children: [
-        for (int i = 0; i < counts.length; i += 2)
-          // IntrinsicHeight keeps both tiles equally tall if a label wraps.
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
-              children: [
-                for (final count in counts.skip(i).take(2))
-                  Expanded(child: StatTile(statusCount: count)),
-              ],
-            ),
-          ),
-      ],
     );
   }
 
@@ -132,12 +110,14 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
   Widget _buildLatestReports() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: PersonnelSizes.listGap,
       children: [
         for (final report in _controller.latestReports)
-          ReportCard(
+          ReportListCard(
             report: report,
-            onReview: () => _controller.reviewReport(report),
+            // The dashboard uses Figma's shorter category names.
+            categoryLabel: report.dashboardCategory,
+            onTap: () => _controller.reviewReport(report),
           ),
       ],
     );

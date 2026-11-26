@@ -17,6 +17,7 @@ class ReportListCard extends StatelessWidget {
     required this.onTap,
     this.actionLabel = 'Review Report',
     this.incidentNumber,
+    this.categoryLabel,
   });
 
   final IncidentReport report;
@@ -25,6 +26,9 @@ class ReportListCard extends StatelessWidget {
 
   /// Shown before the reference, for reports that became incidents.
   final String? incidentNumber;
+
+  /// Replaces the report's category, for example a shorter name.
+  final String? categoryLabel;
 
   /// Numbers and date. Non-breaking spaces keep the date on one line.
   String get _identifiers => [
@@ -75,7 +79,7 @@ class ReportListCard extends StatelessWidget {
             ),
             const SizedBox(height: PersonnelSizes.space2),
             Text(
-              '${report.category} · ${report.reporterName}',
+              '${categoryLabel ?? report.category} · ${report.reporterName}',
               style: metaStyle,
             ),
             const SizedBox(height: PersonnelSizes.space6),
