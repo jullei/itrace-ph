@@ -19,10 +19,13 @@ class ReportBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.88),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // Report now moves below the icon if very large text needs room.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 8.44,
             children: [
               Container(
                 width: 37.98,

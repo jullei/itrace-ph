@@ -99,9 +99,16 @@ class _Brand extends StatelessWidget {
         children: [
           const ITraceLogo(size: 37.98, fontSize: 9.495),
           const SizedBox(width: 8.44),
-          Text(
-            AppConstants.brandName,
-            style: AppTextStyles.title.copyWith(color: AppColors.textDark),
+          // Shrinks only if very large text would not fit. Never breaks.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                AppConstants.brandName,
+                style: AppTextStyles.title.copyWith(color: AppColors.textDark),
+              ),
+            ),
           ),
         ],
       ),
@@ -115,14 +122,16 @@ class _IllustrationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Grows if very large text needs more room.
     return Container(
-      height: 221.55,
+      constraints: const BoxConstraints(minHeight: 221.55),
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.paleBlush,
         borderRadius: BorderRadius.circular(21.1),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             width: 46.42,

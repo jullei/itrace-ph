@@ -32,10 +32,13 @@ class LoginOptions extends StatelessWidget {
               children: [
                 _CheckBox(isChecked: isRemembered),
                 const SizedBox(width: 8.44),
-                Text(
-                  'Remember me',
-                  style: AppTextStyles.small.copyWith(
-                    color: AppColors.textMuted,
+                // Wraps by word if very large text needs room.
+                Flexible(
+                  child: Text(
+                    'Remember me',
+                    style: AppTextStyles.small.copyWith(
+                      color: AppColors.textMuted,
+                    ),
                   ),
                 ),
               ],

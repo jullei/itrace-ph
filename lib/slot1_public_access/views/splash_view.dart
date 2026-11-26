@@ -47,10 +47,14 @@ class _SplashViewState extends State<SplashView> {
               children: [
                 const ITraceLogo(size: 101.28, fontSize: 26.375),
                 const SizedBox(height: 10.55),
-                Text(
-                  AppConstants.brandName,
-                  style: AppTextStyles.display.copyWith(
-                    color: AppColors.burgundy,
+                // Shrinks only if very large text would not fit. Never breaks.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    AppConstants.brandName,
+                    style: AppTextStyles.display.copyWith(
+                      color: AppColors.burgundy,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10.55),
