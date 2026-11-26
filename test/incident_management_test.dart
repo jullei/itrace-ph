@@ -12,12 +12,12 @@ import 'package:itraceph/slot5_incident_management/views/incident_management_vie
 import 'package:itraceph/slot5_incident_management/views/incident_records_view.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/assignment_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/categorization_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/checklist_row.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/incident_summary_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/labelled_box.dart';
-import 'package:itraceph/slot5_incident_management/views/widgets/personnel_button.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/small_button.dart';
 
@@ -247,12 +247,21 @@ void main() {
       'Assigned Nov 19, 2026 · Status: Active',
       'Reassign Incident',
     ]);
-    expect(textsIn(tester, PersonnelButton), [
-      'Internal notes',
-      'Monitor progress',
-      'Resolve Incident',
-      'Incident history',
-    ]);
+    // The main action first.
+    expect(
+      [
+        for (final button in tester.widgetList<ActionButton>(
+          find.byType(ActionButton),
+        ))
+          (button.label, button.kind),
+      ],
+      [
+        ('Resolve Incident', ActionKind.primary),
+        ('Internal notes', ActionKind.secondary),
+        ('Monitor progress', ActionKind.secondary),
+        ('Incident history', ActionKind.quiet),
+      ],
+    );
     for (final text in [
       'Categorization',
       'Assignment',
@@ -319,6 +328,8 @@ void main() {
 
     testWidgets('The demo note is visible and readable', (tester) async {
       await openIncident(tester);
+      await tester.ensureVisible(find.text(demoNote));
+      await tester.pumpAndSettle();
       expect(
         find.descendant(
           of: find.byType(CategorizationCard),
@@ -432,14 +443,84 @@ void main() {
     });
   });
 
-  testWidgets('Matches the Figma sizes', (tester) async {
+  testWidgets('Fields keep their height; Resolve is full width', (
+    tester,
+  ) async {
     await openIncident(tester);
     expect(tester.getSize(find.byType(LabelledBox).first).height, 61);
     expect(tester.getSize(saveButton).height, 31);
-    expect(
-      tester.getSize(find.widgetWithText(PersonnelButton, 'Resolve Incident')),
-      isA<Size>().having((size) => size.width, 'width', 175),
+    final Size resolve = tester.getSize(
+      find.widgetWithText(ActionButton, 'Resolve Incident'),
     );
+    expect(resolve.width, 358);
+    expect(resolve.height, greaterThanOrEqualTo(48));
+    for (int i = 0; i < 4; i++) {
+      expect(
+        tester.getSize(find.byType(ActionButton).at(i)).height,
+        greaterThanOrEqualTo(48),
+      );
+    }
+  });
+
+  testWidgets('Actions come right after the status, before the details', (
+    tester,
+  ) async {
+    await openIncident(tester);
+    final double status = tester.getRect(find.byType(LabelledBox).first).bottom;
+    final double resolve = tester
+        .getRect(find.widgetWithText(ActionButton, 'Resolve Incident'))
+        .top;
+    final double history = tester
+        .getRect(find.widgetWithText(ActionButton, 'Incident history'))
+        .bottom;
+    expect(resolve, closeTo(status + 16, 0.01));
+    expect(history, lessThan(tester.getRect(find.text('Categorization')).top));
+    // Reassign stays in the Assignment card.
+    expect(
+      find.descendant(
+        of: find.byType(AssignmentCard),
+        matching: find.text('Reassign Incident'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Resolve is visible without scrolling', (tester) async {
+    await openIncident(tester);
+    expect(
+      find.widgetWithText(ActionButton, 'Resolve Incident').hitTestable(),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .getRect(find.widgetWithText(ActionButton, 'Resolve Incident'))
+          .bottom,
+      lessThan(tester.getRect(find.byType(PersonnelBottomNav)).top),
+    );
+  });
+
+  testWidgets('Read-only fields are grey, with no down arrows', (tester) async {
+    await openIncident(tester);
+    expect(
+      find.descendant(
+        of: find.byType(LabelledBox),
+        matching: find.byType(Image),
+      ),
+      findsNothing,
+    );
+    for (final element
+        in find
+            .descendant(
+              of: find.byType(LabelledBox),
+              matching: find.byType(Container),
+            )
+            .evaluate()) {
+      final BoxDecoration? box =
+          (element.widget as Container).decoration as BoxDecoration?;
+      if (box == null) continue;
+      expect(box.color, AppColors.softGrey);
+      expect(box.border, isNull);
+    }
   });
 
   const Map<String, (Size, double)> screens = {
@@ -447,7 +528,10 @@ void main() {
     '412x915': (Size(412, 915), 1),
     '360x640': (Size(360, 640), 1),
     '320x568': (Size(320, 568), 1),
-    'large text': (Size(390, 844), 1.5),
+    'large text 390x844': (Size(390, 844), 1.5),
+    'large text 412x915': (Size(412, 915), 1.5),
+    'large text 360x640': (Size(360, 640), 1.5),
+    'large text 320x568': (Size(320, 568), 1.5),
     'landscape': (Size(844, 390), 1),
   };
 
@@ -466,8 +550,9 @@ void main() {
         const Offset(0, -5000),
       );
       await tester.pumpAndSettle();
+      // Reassign Incident is the last action on the page.
       expect(
-        tester.getRect(find.byType(PersonnelButton).last).bottom,
+        tester.getRect(find.text('Reassign Incident')).bottom,
         lessThanOrEqualTo(tester.getRect(find.byType(PersonnelBottomNav)).top),
       );
       expect(tester.takeException(), isNull);

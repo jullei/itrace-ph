@@ -4,7 +4,8 @@ import 'evidence_file.dart';
 class ReportDetails {
   const ReportDetails({
     required this.reference,
-    required this.incidentLabel,
+    required this.incidentTime,
+    required this.incidentPlace,
     required this.reporterEmail,
     required this.reporterPhone,
     required this.reporterNote,
@@ -15,8 +16,12 @@ class ReportDetails {
   /// Matches the reference of an IncidentReport.
   final String reference;
 
-  /// When and where the incident happened.
-  final String incidentLabel;
+  /// When the incident happened, for example "Nov 21, 2026, 8:15 PM".
+  final String incidentTime;
+
+  /// Where the incident happened.
+  final String incidentPlace;
+
   final String reporterEmail;
   final String reporterPhone;
 

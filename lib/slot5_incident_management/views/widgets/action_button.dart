@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+
+import '../../../shared/constants/app_colors.dart';
+import '../../../shared/constants/app_text_styles.dart';
+import '../../../shared/constants/personnel_sizes.dart';
+
+/// How important an action is, which decides its look.
+enum ActionKind {
+  /// The main action. Filled Burgundy.
+  primary,
+
+  /// Other actions. White with a Burgundy outline.
+  secondary,
+
+  /// Actions that turn something down, for example rejecting a report.
+  destructive,
+
+  /// Minor actions, for example viewing history. Text only.
+  quiet,
+}
+
+/// Full-width action button for the personnel detail screens.
+///
+/// It is at least 48 tall, and grows if its label wraps.
+class ActionButton extends StatelessWidget {
+  const ActionButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.kind = ActionKind.secondary,
+  });
+
+  static const TextStyle textStyle = AppTextStyles.personnelButton;
+
+  /// Space on the left and right of the label.
+  static const double sidePadding = PersonnelSizes.space16;
+  static const double _borderWidth = 1.5;
+
+  final String label;
+
+  /// Disabled when null.
+  final VoidCallback? onTap;
+  final ActionKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final (Color fill, Color text, Color? border) = switch (kind) {
+      ActionKind.primary => (AppColors.burgundy, AppColors.pureWhite, null),
+      ActionKind.secondary => (
+        AppColors.pureWhite,
+        AppColors.burgundy,
+        AppColors.burgundy,
+      ),
+      ActionKind.destructive => (
+        AppColors.paleBlush,
+        AppColors.deepBurgundy,
+        AppColors.deepBurgundy,
+      ),
+      ActionKind.quiet => (Colors.transparent, AppColors.burgundy, null),
+    };
+
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: Material(
+        color: fill,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(PersonnelSizes.controlRadius),
+          side: border == null
+              ? BorderSide.none
+              : BorderSide(color: border, width: _borderWidth),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: PersonnelSizes.tapTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: sidePadding,
+                vertical: PersonnelSizes.space12,
+              ),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: textStyle.copyWith(color: text),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Two actions side by side. They stack if either label would wrap.
+class ActionPair extends StatelessWidget {
+  const ActionPair({super.key, required this.first, required this.second});
+
+  static const double _gap = PersonnelSizes.space8;
+
+  final ActionButton first;
+  final ActionButton second;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double room =
+            (constraints.maxWidth - _gap) / 2 -
+            2 * (ActionButton.sidePadding + ActionButton._borderWidth);
+        final bool fits = [
+          first.label,
+          second.label,
+        ].every((label) => _width(label, scaler) <= room);
+
+        if (!fits) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: _gap,
+            children: [first, second],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: _gap,
+          children: [
+            Expanded(child: first),
+            Expanded(child: second),
+          ],
+        );
+      },
+    );
+  }
+
+  static double _width(String text, TextScaler scaler) {
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: text, style: ActionButton.textStyle),
+      textScaler: scaler,
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    final double width = painter.width;
+    painter.dispose();
+    return width;
+  }
+}

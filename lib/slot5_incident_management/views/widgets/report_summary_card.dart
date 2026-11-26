@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_text_styles.dart';
+import '../../../shared/constants/personnel_sizes.dart';
 import '../../../shared/widgets/status_pill.dart';
 import '../../models/incident_report.dart';
 import '../../models/report_details.dart';
@@ -55,10 +56,42 @@ class ReportSummaryCard extends StatelessWidget {
               color: AppColors.textDark,
             ),
           ),
-          const SizedBox(height: 8),
-          Text('Incident: ${details.incidentLabel}', style: metaStyle),
+          const SizedBox(height: PersonnelSizes.space8),
+          _DetailRow(label: 'When', value: details.incidentTime),
+          const SizedBox(height: PersonnelSizes.space2),
+          _DetailRow(label: 'Where', value: details.incidentPlace),
         ],
       ),
+    );
+  }
+}
+
+/// A muted label, such as "When", beside its value.
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({required this.label, required this.value});
+
+  /// Keeps the values lined up.
+  static const double _labelWidth = 48;
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle style = AppTextStyles.meta;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: _labelWidth),
+          child: Text(label, style: style.copyWith(color: AppColors.textMuted)),
+        ),
+        const SizedBox(width: PersonnelSizes.space8),
+        Expanded(
+          child: Text(value, style: style.copyWith(color: AppColors.textDark)),
+        ),
+      ],
     );
   }
 }

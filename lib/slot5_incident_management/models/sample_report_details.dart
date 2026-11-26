@@ -8,7 +8,8 @@ import 'report_details.dart';
 const Map<String, ReportDetails> sampleReportDetails = {
   'ITP-2026-0124': ReportDetails(
     reference: 'ITP-2026-0124',
-    incidentLabel: 'Nov 21, 2026, 8:15 PM · Facebook Marketplace, Quezon City',
+    incidentTime: 'Nov 21, 2026, 8:15 PM',
+    incidentPlace: 'Facebook Marketplace, Quezon City',
     reporterEmail: 'gabrielle.lim@email.com',
     reporterPhone: '+63 917 123 4567',
     reporterNote: 'Reporting User · Verified email',

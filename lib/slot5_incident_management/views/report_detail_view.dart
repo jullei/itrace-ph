@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
+import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../../shared/widgets/section_heading.dart';
 import '../controllers/report_detail_controller.dart';
 import '../models/report_details.dart';
 import 'widgets/evidence_tile.dart';
-import 'widgets/personnel_button.dart';
+import 'widgets/action_button.dart';
 import 'widgets/report_summary_card.dart';
 import 'widgets/reporter_card.dart';
 
@@ -89,28 +91,40 @@ class _ReportDetailViewState extends State<ReportDetailView> {
         spacing: 8,
         children: [
           for (final label in _controller.details.evidenceLabels)
-            Expanded(child: EvidenceTile(label: label)),
+            Expanded(
+              child: EvidenceTile(
+                label: label,
+                textColor: AppColors.deepBurgundy,
+              ),
+            ),
         ],
       ),
     );
   }
 
+  /// The main action first, then the others by importance.
   List<Widget> _buildActions() {
     return [
-      PersonnelButton.outlined(
+      ActionButton(
+        label: 'Verify Report',
+        kind: ActionKind.primary,
+        onTap: _controller.verifyReport,
+      ),
+      const SizedBox(height: PersonnelSizes.space8),
+      ActionButton(
         label: 'Request Additional Information',
         onTap: _controller.requestInformation,
       ),
-      const SizedBox(height: 8),
-      PersonnelButton.outlined(
+      const SizedBox(height: PersonnelSizes.space8),
+      ActionButton(
         label: 'Reject Report',
+        kind: ActionKind.destructive,
         onTap: _controller.rejectReport,
       ),
-      const SizedBox(height: 8),
-      PersonnelButton(label: 'Verify Report', onTap: _controller.verifyReport),
-      const SizedBox(height: 10),
-      PersonnelButton.outlined(
+      const SizedBox(height: PersonnelSizes.space8),
+      ActionButton(
         label: 'View incident history',
+        kind: ActionKind.quiet,
         onTap: _controller.viewHistory,
       ),
     ];

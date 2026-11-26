@@ -27,11 +27,7 @@ class CategorizationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
         children: [
-          LabelledBox(
-            label: 'Category',
-            value: record.report.category,
-            isSelect: true,
-          ),
+          LabelledBox(label: 'Category', value: record.report.category),
           LabelledBox(label: 'Subcategory', value: details.subcategory),
           LabelledBox(label: 'Tags', value: details.tags),
           const Align(

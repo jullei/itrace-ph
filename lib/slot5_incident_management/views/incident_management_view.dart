@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/constants/app_constants.dart';
+import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/info_pill.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
@@ -11,7 +12,7 @@ import 'widgets/assignment_card.dart';
 import 'widgets/categorization_card.dart';
 import 'widgets/incident_summary_card.dart';
 import 'widgets/labelled_box.dart';
-import 'widgets/personnel_button.dart';
+import 'widgets/action_button.dart';
 
 /// Figma 5.6 Incident Management.
 ///
@@ -26,9 +27,6 @@ class IncidentManagementView extends StatefulWidget {
 }
 
 class _IncidentManagementViewState extends State<IncidentManagementView> {
-  // Figma uses tighter headings on this screen.
-  static const EdgeInsets _headingPadding = EdgeInsets.only(top: 8, bottom: 4);
-
   late final IncidentManagementController _controller;
 
   @override
@@ -52,30 +50,27 @@ class _IncidentManagementViewState extends State<IncidentManagementView> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            4,
+            8,
             AppConstants.personnelPadding,
             16,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Figma uses a tighter top bar on this screen.
               PersonnelTopBar(
                 title: 'Incident Management',
-                padding: const EdgeInsets.only(top: 4, bottom: 6),
                 onBack: _controller.goBack,
               ),
               IncidentSummaryCard(record: _controller.record),
-              const SizedBox(height: 4),
+              const SizedBox(height: PersonnelSizes.space12),
               LabelledBox(
                 label: 'Incident status',
                 value: _controller.record.report.status.label,
-                isSelect: true,
               ),
-              const SectionHeading(
-                title: 'Categorization',
-                padding: _headingPadding,
-              ),
+              // Actions come first, so Resolve shows without scrolling.
+              const SizedBox(height: PersonnelSizes.space16),
+              ..._buildActions(),
+              const SectionHeading(title: 'Categorization'),
               CategorizationCard(
                 record: _controller.record,
                 details: _controller.details,
@@ -83,33 +78,10 @@ class _IncidentManagementViewState extends State<IncidentManagementView> {
               const SectionHeading(
                 title: 'Assignment',
                 trailing: InfoPill(label: 'Internal'),
-                padding: _headingPadding,
               ),
               AssignmentCard(
                 details: _controller.details,
                 onReassign: _controller.reassign,
-              ),
-              const SizedBox(height: 10),
-              _buildButtonRow(
-                PersonnelButton.outlined(
-                  label: 'Internal notes',
-                  onTap: _controller.openNotes,
-                ),
-                PersonnelButton.outlined(
-                  label: 'Monitor progress',
-                  onTap: _controller.monitorProgress,
-                ),
-              ),
-              const SizedBox(height: 8),
-              _buildButtonRow(
-                PersonnelButton(
-                  label: 'Resolve Incident',
-                  onTap: _controller.resolve,
-                ),
-                PersonnelButton.outlined(
-                  label: 'Incident history',
-                  onTap: _controller.viewHistory,
-                ),
               ),
             ],
           ),
@@ -118,14 +90,31 @@ class _IncidentManagementViewState extends State<IncidentManagementView> {
     );
   }
 
-  Widget _buildButtonRow(Widget left, Widget right) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        Expanded(child: left),
-        Expanded(child: right),
-      ],
-    );
+  /// Resolve first, then the other actions by importance.
+  List<Widget> _buildActions() {
+    return [
+      ActionButton(
+        label: 'Resolve Incident',
+        kind: ActionKind.primary,
+        onTap: _controller.resolve,
+      ),
+      const SizedBox(height: PersonnelSizes.space8),
+      ActionPair(
+        first: ActionButton(
+          label: 'Internal notes',
+          onTap: _controller.openNotes,
+        ),
+        second: ActionButton(
+          label: 'Monitor progress',
+          onTap: _controller.monitorProgress,
+        ),
+      ),
+      const SizedBox(height: PersonnelSizes.space8),
+      ActionButton(
+        label: 'Incident history',
+        kind: ActionKind.quiet,
+        onTap: _controller.viewHistory,
+      ),
+    ];
   }
 }
