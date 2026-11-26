@@ -16,7 +16,8 @@ import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_vie
 import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
 import 'package:itraceph/slot5_incident_management/views/verify_report_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/checklist_row.dart';
-import 'package:itraceph/slot5_incident_management/views/widgets/personnel_button.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/bottom_action_bar.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_summary_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/stat_tile.dart';
@@ -60,7 +61,7 @@ final Finder confirmSheet = find.byType(VerifyConfirmSheet);
 final Finder successSheet = find.byType(VerifySuccessSheet);
 final Finder placeholder = find.widgetWithText(AppBar, 'Incident Management');
 final Finder verifyButton = find.widgetWithText(
-  PersonnelButton,
+  ActionButton,
   'Verify Incident',
 );
 final Finder backArrow = find.descendant(
@@ -141,7 +142,7 @@ List<String> checkedLabels(WidgetTester tester) => [
 ];
 
 bool isEnabled(WidgetTester tester) =>
-    tester.widget<PersonnelButton>(verifyButton).onTap != null;
+    tester.widget<ActionButton>(verifyButton).onTap != null;
 
 Future<void> checkAll(WidgetTester tester) async {
   for (final label in labels) {
@@ -257,9 +258,44 @@ void main() {
         tester.getSize(find.byType(ChecklistRow).at(1)),
         const Size(358, 46),
       );
-      expect(tester.getSize(verifyButton).height, 43);
+      // Figma's revised full-width size, enabled or not.
+      expect(tester.getSize(verifyButton), const Size(358, 51));
       await checkAll(tester);
-      expect(tester.getSize(verifyButton).height, 44);
+      expect(tester.getSize(verifyButton), const Size(358, 51));
+    });
+
+    testWidgets('Verify Incident is in a bar fixed above the nav', (
+      tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await openVerify(tester);
+      final Finder bar = find.byType(BottomActionBar);
+      final Finder page = find.descendant(
+        of: screen,
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(find.descendant(of: bar, matching: verifyButton), findsOneWidget);
+      expect(find.descendant(of: page, matching: bar), findsNothing);
+      expect(
+        tester.getRect(bar).bottom,
+        tester.getRect(find.byType(PersonnelBottomNav)).top,
+      );
+      expect(tester.getRect(page).bottom, tester.getRect(bar).top);
+      expect(tester.getSemantics(bar), isSemantics(label: 'Verification'));
+      handle.dispose();
+    });
+
+    testWidgets('The helper sits directly below the checklist', (tester) async {
+      await openVerify(tester);
+      final Finder helper = find.text('Complete every check to continue');
+      await tester.ensureVisible(helper);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(helper).top,
+        tester.getRect(find.byType(ChecklistRow).last).bottom + 8,
+      );
+      await checkAll(tester);
+      expect(helper, findsNothing);
     });
 
     testWidgets('Missing or unknown reports show a safe placeholder', (

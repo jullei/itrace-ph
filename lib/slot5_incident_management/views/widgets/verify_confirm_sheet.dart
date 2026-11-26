@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_text_styles.dart';
-import 'personnel_button.dart';
+import 'action_button.dart';
 import 'personnel_sheet.dart';
 
 /// Figma "Modal · Verify this incident?".
@@ -35,12 +35,13 @@ class VerifyConfirmSheet extends StatelessWidget {
           style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
         ),
         const SizedBox(height: 10),
-        PersonnelButton(
+        ActionButton(
           label: 'Confirm Verification',
+          kind: ActionKind.primary,
           onTap: () => Navigator.of(context).pop(true),
         ),
         const SizedBox(height: 8),
-        PersonnelButton.outlined(
+        ActionButton(
           label: 'Cancel',
           onTap: () => Navigator.of(context).pop(false),
         ),

@@ -4,9 +4,10 @@ import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_text_styles.dart';
 import 'dashed_border.dart';
 import 'shadow_card.dart';
-import 'small_button.dart';
 
 /// Card for writing an internal note. Read-only.
+///
+/// Its Add Note button is in the screen's bottom bar.
 class NoteComposer extends StatelessWidget {
   const NoteComposer({super.key});
 
@@ -34,8 +35,11 @@ class NoteComposer extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Internal – Authorized Personnel Only',
+                    // Figma: 12 px semibold.
                     style: AppTextStyles.navLabel.copyWith(
                       color: AppColors.burgundy,
+                      fontSize: 12,
+                      height: 15 / 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -49,12 +53,6 @@ class NoteComposer extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             const _ReadOnlyBox(),
-            const SizedBox(height: 10),
-            const Align(
-              alignment: Alignment.centerLeft,
-              // Disabled: nothing can be saved.
-              child: SmallButton(label: 'Add Note', onTap: null),
-            ),
           ],
         ),
       ),

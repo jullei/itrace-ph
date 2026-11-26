@@ -448,7 +448,21 @@ void main() {
   ) async {
     await openIncident(tester);
     expect(tester.getSize(find.byType(LabelledBox).first).height, 61);
-    expect(tester.getSize(saveButton).height, 31);
+    // Small buttons look 40 tall and can be tapped 44 tall.
+    for (final Finder button in [
+      saveButton,
+      find.widgetWithText(SmallButton, 'Reassign Incident'),
+    ]) {
+      expect(tester.getSize(button).height, 44);
+      expect(
+        tester
+            .getSize(
+              find.descendant(of: button, matching: find.byType(Material)),
+            )
+            .height,
+        40,
+      );
+    }
     final Size resolve = tester.getSize(
       find.widgetWithText(ActionButton, 'Resolve Incident'),
     );
@@ -460,6 +474,23 @@ void main() {
         greaterThanOrEqualTo(48),
       );
     }
+  });
+
+  testWidgets('Reassign opens once from the edge of its tap area', (
+    tester,
+  ) async {
+    await openIncident(tester);
+    final Finder reassign = find.widgetWithText(
+      SmallButton,
+      'Reassign Incident',
+    );
+    await tester.ensureVisible(reassign);
+    await tester.pumpAndSettle();
+    final Rect area = tester.getRect(reassign);
+    await tester.tapAt(Offset(area.center.dx, area.top + 1));
+    await tester.tapAt(Offset(area.center.dx, area.top + 1));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Assign Incident'), findsOneWidget);
   });
 
   testWidgets('Actions come right after the status, before the details', (

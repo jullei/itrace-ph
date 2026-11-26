@@ -36,11 +36,11 @@ class BottomActionBar extends StatelessWidget {
   /// Whether the fixed bar leaves the page at least half of [height].
   ///
   /// [width] is the screen width. The bar's height is worked out from its
-  /// button labels, so the choice is made before anything is drawn and the
+  /// buttons, so the choice is made before anything is drawn and the
   /// layout does not jump.
   static bool fits(
     BuildContext context, {
-    required List<String> labels,
+    required List<ActionButton> actions,
     required double width,
     required double height,
   }) {
@@ -51,16 +51,16 @@ class BottomActionBar extends StatelessWidget {
         2 * PersonnelSizes.screenMargin -
         2 * (ActionButton.sidePadding + 1.5);
 
-    double barHeight = 2 * _padding + _lineWidth + _gap * (labels.length - 1);
-    for (final label in labels) {
+    double barHeight = 2 * _padding + _lineWidth + _gap * (actions.length - 1);
+    for (final action in actions) {
       final TextPainter painter = TextPainter(
-        text: TextSpan(text: label, style: ActionButton.textStyle),
+        text: TextSpan(text: action.label, style: ActionButton.textStyle),
         textScaler: scaler,
         textDirection: TextDirection.ltr,
         textAlign: TextAlign.center,
       )..layout(maxWidth: labelWidth);
       barHeight += _max(
-        PersonnelSizes.tapTarget,
+        ActionButton.minHeightFor(action.kind),
         painter.height + 2 * PersonnelSizes.space12,
       );
       painter.dispose();
