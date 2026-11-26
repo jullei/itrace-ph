@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
@@ -10,7 +14,7 @@ import 'package:itraceph/slot1_public_access/views/personnel_login_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/function_row.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/officer_greeting.dart';
-import 'package:itraceph/slot5_incident_management/views/widgets/report_card.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/stat_tile.dart';
 
 final Finder bell = find.descendant(
@@ -55,6 +59,22 @@ Future<void> openDashboard(
   await tester.tap(logIn, warnIfMissed: false);
   await tester.pumpAndSettle();
   expect(find.byType(PersonnelDashboardView), findsOneWidget);
+}
+
+/// The test font is much wider than Inter, so word widths are measured with
+/// the bundled Inter font.
+Future<void> loadInter(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    final FontLoader loader = FontLoader('Inter');
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      loader.addFont(
+        File(
+          'assets/fonts/Inter-$weight.ttf',
+        ).readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
+      );
+    }
+    await loader.load();
+  });
 }
 
 Future<void> show(WidgetTester tester, Finder target) async {
@@ -127,60 +147,57 @@ void main() {
     );
   });
 
-  /// Exact text of each card from Figma, including below the fold.
+  /// Text of each card. The description is not shown (Option A), and the
+  /// dashboard keeps Figma's shorter category names.
   const List<List<String>> cards = [
     [
-      'New',
-      'ITP-2026-0124',
       'Online selling scam',
-      'Online selling scam · Nov 21, 2026 · Gabrielle Lim',
-      'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
-          'right after payment and stopped replying.',
+      'New',
+      'ITP-2026-0124 · Nov 21, 2026',
+      'Online selling scam · Gabrielle Lim',
       '4 files · Priority: High',
       'Review Report',
     ],
     [
-      'Needs information',
-      'ITP-2026-0123',
       'Phishing link',
-      'Phishing · Nov 20, 2026 · Marco Dela Cruz',
-      'Received an SMS saying my bank account was locked and clicked the '
-          'link. Entered my login details.',
+      'Needs information',
+      'ITP-2026-0123 · Nov 20, 2026',
+      'Phishing · Marco Dela Cruz',
       '2 files',
       'Review Report',
     ],
     [
-      'Verified',
-      'ITP-2026-0122',
       'Identity theft',
-      'Identity theft · Nov 19, 2026 · Ana Reyes',
-      'Someone opened a loan app account using my name and government ID.',
+      'Verified',
+      'ITP-2026-0122 · Nov 19, 2026',
+      'Identity theft · Ana Reyes',
       '3 files · Priority: High',
       'Review Report',
     ],
     [
-      'Verified',
-      'ITP-2026-0121',
       'Investment scam',
-      'Investment scam · Nov 18, 2026 · Paolo Santos',
-      'Invited into a crypto group promising 30% weekly returns. Lost '
-          '₱25,000.',
+      'Verified',
+      'ITP-2026-0121 · Nov 18, 2026',
+      'Investment scam · Paolo Santos',
       '5 files',
       'Review Report',
     ],
   ];
 
-  testWidgets('Shows the report cards from Figma, in order', (tester) async {
+  testWidgets('Shows the report cards, in order', (tester) async {
     await openDashboard(tester);
-    expect(find.byType(ReportCard), findsNWidgets(cards.length));
+    expect(find.byType(ReportListCard), findsNWidgets(cards.length));
     for (int i = 0; i < cards.length; i++) {
       final Iterable<Text> texts = tester.widgetList<Text>(
         find.descendant(
-          of: find.byType(ReportCard).at(i),
+          of: find.byType(ReportListCard).at(i),
           matching: find.byType(Text),
         ),
       );
-      expect([for (final text in texts) text.data], cards[i]);
+      // Dates use non-breaking spaces.
+      expect([
+        for (final text in texts) text.data!.replaceAll('\u00A0', ' '),
+      ], cards[i]);
     }
   });
 
@@ -256,15 +273,125 @@ void main() {
       ),
       findsNothing,
     );
-    // Only "Review Report" in each card.
+    // Each card is one button.
     expect(
       find.descendant(
-        of: find.byType(ReportCard),
+        of: find.byType(ReportListCard),
         matching: find.bySubtype<InkResponse>(),
       ),
       findsNWidgets(cards.length),
     );
   });
+
+  testWidgets('Latest submitted comes before the functions', (tester) async {
+    await openDashboard(tester);
+    final double latest = tester.getRect(find.text('Latest submitted')).top;
+    final double lastCard = tester
+        .getRect(find.byType(ReportListCard).last)
+        .bottom;
+    final double functions = tester
+        .getRect(find.text('Administrative functions'))
+        .top;
+    expect(
+      latest,
+      lessThan(tester.getRect(find.byType(ReportListCard).first).top),
+    );
+    expect(lastCard, lessThan(functions));
+    expect(
+      functions,
+      lessThan(tester.getRect(find.byType(FunctionRow).first).top),
+    );
+  });
+
+  testWidgets('Each card opens its report once, from anywhere on it', (
+    tester,
+  ) async {
+    await openDashboard(tester);
+    for (final spot in [Alignment(-0.9, -0.8), Alignment(0.9, 0.8)]) {
+      final Finder card = find.byType(ReportListCard).at(1);
+      await show(tester, card);
+      final Offset point = spot.withinRect(tester.getRect(card));
+      await tester.tapAt(point);
+      await tester.tapAt(point);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Report Detail'), findsOneWidget);
+      expect(
+        ModalRoute.of(
+          tester.element(find.text('Not implemented yet')),
+        )!.settings.arguments,
+        'ITP-2026-0123',
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(PersonnelDashboardView), findsOneWidget);
+    }
+  });
+
+  testWidgets('Tiles and cards are read as single items', (tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await openDashboard(tester);
+    final SemanticsNode tile = tester.getSemantics(find.byType(StatTile).at(1));
+    expect(tile.label, '2\nNeeds information');
+    expect(tile, isSemantics(hasTapAction: false));
+    final SemanticsNode card = tester.getSemantics(
+      find.byType(ReportListCard).first,
+    );
+    expect(card, isSemantics(isButton: true, hasTapAction: true));
+    expect(card.label, contains('Online selling scam'));
+    handle.dispose();
+  });
+
+  testWidgets('Tiles in a row share one layout and height', (tester) async {
+    await openDashboard(tester);
+    final List<StatTile> tiles = tester
+        .widgetList<StatTile>(find.byType(StatTile))
+        .toList();
+    expect(tiles.map((tile) => tile.isCompact).toSet(), hasLength(1));
+    for (int i = 0; i < tiles.length; i += 2) {
+      final Rect left = tester.getRect(find.byType(StatTile).at(i));
+      final Rect right = tester.getRect(find.byType(StatTile).at(i + 1));
+      expect(left.top, right.top);
+      expect(left.height, right.height);
+    }
+  });
+
+  for (final (Size size, double scale) in [
+    (const Size(320, 568), 1.5),
+    (const Size(320, 568), 2.0),
+    (const Size(320, 568), 3.0),
+    (const Size(360, 640), 2.0),
+  ]) {
+    testWidgets('Tiles never break a word: ${size.width} at ${scale}x', (
+      tester,
+    ) async {
+      // Measured with the app's real font, Inter.
+      await loadInter(tester);
+      // Scaled after logging in: the login is tested separately.
+      await openDashboard(tester, size: size);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final grid = find.byType(StatGrid);
+      expect(grid, findsOneWidget);
+      for (final element
+          in find
+              .descendant(of: grid, matching: find.byType(Text))
+              .evaluate()) {
+        final Text text = element.widget as Text;
+        final RenderParagraph paragraph =
+            element.renderObject! as RenderParagraph;
+        for (final word in text.data!.split(' ')) {
+          final TextPainter painter = TextPainter(
+            text: TextSpan(text: word, style: paragraph.text.style),
+            textScaler: paragraph.textScaler,
+            textDirection: TextDirection.ltr,
+          )..layout();
+          expect(painter.width, lessThanOrEqualTo(paragraph.size.width + 0.01));
+          painter.dispose();
+        }
+      }
+    });
+  }
 
   test('Every status has the Figma colors', () {
     const Map<ReportStatus, (Color, Color)> colors = {
@@ -287,11 +414,15 @@ void main() {
     '412x915': (Size(412, 915), 1),
     '360x640': (Size(360, 640), 1),
     '320x568': (Size(320, 568), 1),
-    'large text': (Size(390, 844), 1.5),
+    'large text 390x844': (Size(390, 844), 1.5),
+    'large text 412x915': (Size(412, 915), 1.5),
+    'large text 360x640': (Size(360, 640), 1.5),
+    'large text 320x568': (Size(320, 568), 1.5),
+    'landscape': (Size(844, 390), 1),
   };
 
   screens.forEach((name, screen) {
-    testWidgets('No overflow, and the last card clears the nav: $name', (
+    testWidgets('No overflow, and the last function clears the nav: $name', (
       tester,
     ) async {
       await openDashboard(tester, size: screen.$1, textScale: screen.$2);
@@ -304,7 +435,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(
-        tester.getRect(find.byType(ReportCard).last).bottom,
+        tester.getRect(find.byType(FunctionRow).last).bottom,
         lessThanOrEqualTo(tester.getRect(find.byType(PersonnelBottomNav)).top),
       );
     });

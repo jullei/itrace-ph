@@ -8,7 +8,6 @@ import 'package:itraceph/shared/constants/app_colors.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
-import 'package:itraceph/slot5_incident_management/views/widgets/report_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_filter_chip.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
 
@@ -405,11 +404,14 @@ void main() {
       tester,
     ) async {
       await openDashboard(tester);
-      expect(find.byType(ReportCard), findsNWidgets(4));
       expect(
-        find.text('Phishing · Nov 20, 2026 · Marco Dela Cruz'),
-        findsOneWidget,
+        find.descendant(
+          of: find.byType(PersonnelDashboardView),
+          matching: find.byType(ReportListCard),
+        ),
+        findsNWidgets(4),
       );
+      expect(find.text('Phishing · Marco Dela Cruz'), findsOneWidget);
       expect(find.textContaining('0119'), findsNothing);
     });
 
