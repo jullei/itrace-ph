@@ -11,8 +11,10 @@ import '../slot1_public_access/views/scam_alerts_view.dart';
 import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
 import '../slot5_incident_management/models/incident_details.dart';
+import '../slot5_incident_management/models/progress_event.dart';
 import '../slot5_incident_management/models/report_details.dart';
 import '../slot5_incident_management/models/sample_incident_details.dart';
+import '../slot5_incident_management/models/sample_progress_events.dart';
 import '../slot5_incident_management/models/sample_report_details.dart';
 import '../slot5_incident_management/views/evidence_review_view.dart';
 import '../slot5_incident_management/views/incident_management_view.dart';
@@ -20,6 +22,7 @@ import '../slot5_incident_management/views/incident_records_view.dart';
 import '../slot5_incident_management/views/incident_reports_view.dart';
 import '../slot5_incident_management/views/internal_notes_view.dart';
 import '../slot5_incident_management/views/personnel_dashboard_view.dart';
+import '../slot5_incident_management/views/progress_monitoring_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
 import '../slot5_incident_management/views/verify_report_view.dart';
 import 'app_routes.dart';
@@ -63,6 +66,8 @@ abstract final class AppRouter {
         return _page(_incidentManagement(settings.arguments), settings);
       case AppRoutes.internalNotes:
         return _page(_internalNotes(settings.arguments), settings);
+      case AppRoutes.progressMonitoring:
+        return _page(_progressMonitoring(settings.arguments), settings);
 
       // TODO: Replace these placeholders with the real screens.
       case AppRoutes.reportingUserLogin:
@@ -88,11 +93,6 @@ abstract final class AppRouter {
       case AppRoutes.resolveIncident:
         return _page(
           const RoutePlaceholder(title: 'Resolve Incident'),
-          settings,
-        );
-      case AppRoutes.progressMonitoring:
-        return _page(
-          const RoutePlaceholder(title: 'Progress Monitoring'),
           settings,
         );
       case AppRoutes.incidentHistory:
@@ -160,6 +160,17 @@ abstract final class AppRouter {
     return sampleIncidentDetails.containsKey(incidentNumber)
         ? const InternalNotesView()
         : const RoutePlaceholder(title: 'Internal Notes');
+  }
+
+  /// Only incidents with a sample timeline get the real screen.
+  static Widget _progressMonitoring(Object? incidentNumber) {
+    final List<ProgressEvent>? events = sampleProgressEvents[incidentNumber];
+    return events == null
+        ? const RoutePlaceholder(title: 'Progress Monitoring')
+        : ProgressMonitoringView(
+            incidentNumber: incidentNumber! as String,
+            events: events,
+          );
   }
 
   static MaterialPageRoute<dynamic> _page(
