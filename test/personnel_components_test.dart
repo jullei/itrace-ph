@@ -22,6 +22,7 @@ const Map<String, (String, Object?)> screens = {
   'Verify Report': (AppRoutes.verifyReport, 'ITP-2026-0124'),
   'Incident Management': (AppRoutes.incidentManagement, 'INC-00122'),
   'Internal Notes': (AppRoutes.internalNotes, 'INC-00122'),
+  'Progress Monitoring': (AppRoutes.progressMonitoring, 'INC-00122'),
 };
 
 Future<void> open(
