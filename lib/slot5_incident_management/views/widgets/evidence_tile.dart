@@ -5,7 +5,15 @@ import '../../../shared/constants/app_text_styles.dart';
 
 /// Label standing in for an evidence picture, as drawn in Figma.
 class EvidenceTile extends StatelessWidget {
-  const EvidenceTile({super.key, required this.label, this.minHeight = 64});
+  const EvidenceTile({
+    super.key,
+    required this.label,
+    this.minHeight = 64,
+    this.textColor = AppColors.burgundy,
+  });
+
+  /// Report Detail uses Deep Burgundy, which is easier to read on pink.
+  final Color textColor;
 
   final String label;
   final double minHeight;
@@ -25,7 +33,7 @@ class EvidenceTile extends StatelessWidget {
         label,
         textAlign: TextAlign.center,
         style: AppTextStyles.navLabel.copyWith(
-          color: AppColors.burgundy,
+          color: textColor,
           fontWeight: FontWeight.w600,
         ),
       ),

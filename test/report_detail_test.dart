@@ -3,16 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/app/app_theme.dart';
+import 'package:itraceph/shared/constants/app_colors.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
 import 'package:itraceph/shared/widgets/personnel_top_bar.dart';
+import 'package:itraceph/slot5_incident_management/models/report_details.dart';
 import 'package:itraceph/slot5_incident_management/models/sample_personnel_data.dart';
 import 'package:itraceph/slot5_incident_management/models/sample_report_details.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_records_view.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/evidence_tile.dart';
-import 'package:itraceph/slot5_incident_management/views/widgets/personnel_button.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_filter_chip.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_summary_card.dart';
@@ -107,6 +109,11 @@ Future<void> expectDashboardResponds(WidgetTester tester) async {
   expect(detail, findsOneWidget);
   await back(tester);
   expectOnlyDashboard();
+}
+
+double contrast(Color a, Color b) {
+  final List<double> l = [a.computeLuminance(), b.computeLuminance()]..sort();
+  return (l.last + 0.05) / (l.first + 0.05);
 }
 
 void main() {
@@ -204,11 +211,15 @@ void main() {
       'Online selling scam · Submitted Nov 21, 2026',
       'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
           'right after payment and stopped replying.',
-      'Incident: Nov 21, 2026, 8:15 PM · Facebook Marketplace, Quezon City',
+      'When',
+      'Nov 21, 2026, 8:15 PM',
+      'Where',
+      'Facebook Marketplace, Quezon City',
     ]);
     expect(textsIn(ReporterCard), [
       'Gabrielle Lim',
-      'gabrielle.lim@email.com · +63 917 123 4567',
+      'gabrielle.lim@email.com',
+      '+63 917 123 4567',
       'Reporting User · Verified email',
     ]);
     expect(textsIn(EvidenceTile), [
@@ -216,12 +227,21 @@ void main() {
       'Payment receipt',
       'Seller profile',
     ]);
-    expect(textsIn(PersonnelButton), [
-      'Request Additional Information',
-      'Reject Report',
-      'Verify Report',
-      'View incident history',
-    ]);
+    // The main action first.
+    expect(
+      [
+        for (final button in tester.widgetList<ActionButton>(
+          find.byType(ActionButton),
+        ))
+          (button.label, button.kind),
+      ],
+      [
+        ('Verify Report', ActionKind.primary),
+        ('Request Additional Information', ActionKind.secondary),
+        ('Reject Report', ActionKind.destructive),
+        ('View incident history', ActionKind.quiet),
+      ],
+    );
     for (final text in [
       'Reporting user',
       'Evidence (4)',
@@ -323,18 +343,79 @@ void main() {
     });
   });
 
-  testWidgets('Buttons match the Figma sizes', (tester) async {
+  testWidgets('Buttons are full width and at least 48 tall', (tester) async {
     await openDetail(tester);
-    final Iterable<double> heights = [
-      // The test font is wider than Inter, so the first label wraps here.
-      for (int i = 1; i < 4; i++)
-        tester.getSize(find.byType(PersonnelButton).at(i)).height,
-    ];
-    expect(heights, [47, 44, 47]);
+    for (int i = 0; i < 4; i++) {
+      final Size size = tester.getSize(find.byType(ActionButton).at(i));
+      expect(size.width, 358);
+      expect(size.height, greaterThanOrEqualTo(48));
+    }
     expect(
       tester.getSize(find.byType(EvidenceTile).first),
       const Size(114, 64),
     );
+  });
+
+  testWidgets('Each style is readable, and Reject looks different', (
+    tester,
+  ) async {
+    await openDetail(tester);
+    final Map<String, (Color, Color)> colors = {
+      for (final label in [
+        'Verify Report',
+        'Request Additional Information',
+        'Reject Report',
+        'View incident history',
+      ])
+        label: (
+          tester
+              .widget<Material>(
+                find.descendant(
+                  of: find.widgetWithText(ActionButton, label),
+                  matching: find.byType(Material),
+                ),
+              )
+              .color!,
+          tester.widget<Text>(find.text(label)).style!.color!,
+        ),
+    };
+    for (final MapEntry(key: label, value: (fill, text)) in colors.entries) {
+      // The quiet button sits on the page background.
+      final Color background = fill.a == 0 ? AppColors.mistWhite : fill;
+      expect(contrast(text, background), greaterThan(4.5), reason: label);
+    }
+    expect(
+      colors['Reject Report'],
+      isNot(colors['Request Additional Information']),
+    );
+    expect(colors['Reject Report'], isNot(colors['Verify Report']));
+  });
+
+  testWidgets('When and Where come from separate fields', (tester) async {
+    await openDetail(tester);
+    final ReportDetails details = sampleReportDetails['ITP-2026-0124']!;
+    expect(details.incidentTime, 'Nov 21, 2026, 8:15 PM');
+    expect(details.incidentPlace, 'Facebook Marketplace, Quezon City');
+    expect(
+      tester.getRect(find.text('When')).top,
+      tester.getRect(find.text(details.incidentTime)).top,
+    );
+    expect(
+      tester.getRect(find.text('Where')).top,
+      tester.getRect(find.text(details.incidentPlace)).top,
+    );
+  });
+
+  testWidgets('Evidence tiles use the more readable Deep Burgundy', (
+    tester,
+  ) async {
+    await openDetail(tester);
+    final Color text = tester
+        .widget<Text>(find.text('Chat screenshot'))
+        .style!
+        .color!;
+    expect(text, AppColors.deepBurgundy);
+    expect(contrast(text, AppColors.blushPink), greaterThan(4.5));
   });
 
   const Map<String, (Size, double)> screens = {
@@ -342,7 +423,11 @@ void main() {
     '412x915': (Size(412, 915), 1),
     '360x640': (Size(360, 640), 1),
     '320x568': (Size(320, 568), 1),
-    'large text': (Size(390, 844), 1.5),
+    'large text 390x844': (Size(390, 844), 1.5),
+    'large text 412x915': (Size(412, 915), 1.5),
+    'large text 360x640': (Size(360, 640), 1.5),
+    'large text 320x568': (Size(320, 568), 1.5),
+    'landscape': (Size(844, 390), 1),
   };
 
   screens.forEach((name, screen) {
@@ -352,7 +437,7 @@ void main() {
       await openDetail(tester, size: screen.$1, textScale: screen.$2);
       expect(tester.takeException(), isNull);
 
-      final Finder last = find.byType(PersonnelButton).last;
+      final Finder last = find.byType(ActionButton).last;
       await tester.ensureVisible(last);
       await tester.pumpAndSettle();
       expect(

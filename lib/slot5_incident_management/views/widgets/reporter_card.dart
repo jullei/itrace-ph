@@ -27,10 +27,9 @@ class ReporterCard extends StatelessWidget {
             name,
             style: AppTextStyles.itemTitle.copyWith(color: AppColors.textDark),
           ),
-          Text(
-            '${details.reporterEmail} · ${details.reporterPhone}',
-            style: metaStyle,
-          ),
+          // One detail per line, so none is split.
+          Text(details.reporterEmail, style: metaStyle),
+          Text(details.reporterPhone, style: metaStyle),
           Text(details.reporterNote, style: metaStyle),
         ],
       ),
