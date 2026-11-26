@@ -379,7 +379,6 @@ void main() {
   const Map<String, String> actions = {
     'Reassign Incident': 'Assign Incident',
     'Resolve Incident': 'Resolve Incident',
-    'Incident history': 'Incident History',
   };
 
   actions.forEach((label, title) {
