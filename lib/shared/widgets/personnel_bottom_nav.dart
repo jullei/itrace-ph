@@ -106,7 +106,8 @@ class _NavItem extends StatelessWidget {
                   tab.label,
                   maxLines: 1,
                   style: AppTextStyles.navLabel.copyWith(
-                    color: color,
+                    // Deep Burgundy is readable on Pale Blush; Burgundy is not.
+                    color: isSelected ? AppColors.deepBurgundy : color,
                     fontWeight: isSelected ? FontWeight.w600 : null,
                   ),
                 ),

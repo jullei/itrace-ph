@@ -5,6 +5,7 @@ import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
 import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../../shared/widgets/personnel_content_width.dart';
 import '../controllers/incident_records_controller.dart';
 import '../models/incident_record.dart';
 import 'widgets/report_list_card.dart';
@@ -49,32 +50,36 @@ class _IncidentRecordsViewState extends State<IncidentRecordsView> {
             AppConstants.personnelPadding,
             16,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Incident Records',
-                style: AppTextStyles.personnelTitle.copyWith(
-                  color: AppColors.textDark,
+          child: PersonnelContentWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Incident Records',
+                  style: AppTextStyles.personnelTitle.copyWith(
+                    color: AppColors.textDark,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Verified incidents with an INC- record',
-                style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
-              ),
-              const SizedBox(height: 10),
-              ReportSearchField(
-                hint: 'Search INC-, ITP- or title',
-                onChanged: _controller.search,
-              ),
-              const SizedBox(height: PersonnelSizes.belowSearch),
-              // Rebuilds when the search changes.
-              ListenableBuilder(
-                listenable: _controller,
-                builder: (context, _) => _buildRecords(),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  'Verified incidents with an INC- record',
+                  style: AppTextStyles.meta.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ReportSearchField(
+                  hint: 'Search INC-, ITP- or title',
+                  onChanged: _controller.search,
+                ),
+                const SizedBox(height: PersonnelSizes.belowSearch),
+                // Rebuilds when the search changes.
+                ListenableBuilder(
+                  listenable: _controller,
+                  builder: (context, _) => _buildRecords(),
+                ),
+              ],
+            ),
           ),
         ),
       ),

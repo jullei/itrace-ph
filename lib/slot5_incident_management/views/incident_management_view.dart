@@ -4,6 +4,7 @@ import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/info_pill.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../../shared/widgets/section_heading.dart';
 import '../controllers/incident_management_controller.dart';
@@ -54,36 +55,38 @@ class _IncidentManagementViewState extends State<IncidentManagementView> {
             AppConstants.personnelPadding,
             16,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PersonnelTopBar(
-                title: 'Incident Management',
-                onBack: _controller.goBack,
-              ),
-              IncidentSummaryCard(record: _controller.record),
-              const SizedBox(height: PersonnelSizes.space12),
-              LabelledBox(
-                label: 'Incident status',
-                value: _controller.record.report.status.label,
-              ),
-              // Actions come first, so Resolve shows without scrolling.
-              const SizedBox(height: PersonnelSizes.space16),
-              ..._buildActions(),
-              const SectionHeading(title: 'Categorization'),
-              CategorizationCard(
-                record: _controller.record,
-                details: _controller.details,
-              ),
-              const SectionHeading(
-                title: 'Assignment',
-                trailing: InfoPill(label: 'Internal'),
-              ),
-              AssignmentCard(
-                details: _controller.details,
-                onReassign: _controller.reassign,
-              ),
-            ],
+          child: PersonnelContentWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PersonnelTopBar(
+                  title: 'Incident Management',
+                  onBack: _controller.goBack,
+                ),
+                IncidentSummaryCard(record: _controller.record),
+                const SizedBox(height: PersonnelSizes.space12),
+                LabelledBox(
+                  label: 'Incident status',
+                  value: _controller.record.report.status.label,
+                ),
+                // Actions come first, so Resolve shows without scrolling.
+                const SizedBox(height: PersonnelSizes.space16),
+                ..._buildActions(),
+                const SectionHeading(title: 'Categorization'),
+                CategorizationCard(
+                  record: _controller.record,
+                  details: _controller.details,
+                ),
+                const SectionHeading(
+                  title: 'Assignment',
+                  trailing: InfoPill(label: 'Internal'),
+                ),
+                AssignmentCard(
+                  details: _controller.details,
+                  onReassign: _controller.reassign,
+                ),
+              ],
+            ),
           ),
         ),
       ),

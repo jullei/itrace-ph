@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
-import '../constants/app_text_styles.dart';
+import '../constants/personnel_text_styles.dart';
 import '../models/report_status.dart';
 
 /// Colors of each report status.
@@ -41,7 +41,7 @@ class StatusPill extends StatelessWidget {
       ),
       child: Text(
         status.label,
-        style: AppTextStyles.tag.copyWith(color: status.textColor),
+        style: PersonnelTextStyles.pill.copyWith(color: status.textColor),
       ),
     );
   }

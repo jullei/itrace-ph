@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../shared/constants/app_constants.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../../shared/widgets/section_heading.dart';
 import '../controllers/report_detail_controller.dart';
@@ -79,36 +80,38 @@ class _ReportDetailViewState extends State<ReportDetailView> {
         AppConstants.personnelPadding,
         16,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PersonnelTopBar(
-            title: _controller.report.reference,
-            onBack: _controller.goBack,
-          ),
-          ReportSummaryCard(
-            report: _controller.report,
-            details: _controller.details,
-          ),
-          const SectionHeading(title: 'Reporting user'),
-          ReporterCard(
-            name: _controller.report.reporterName,
-            details: _controller.details,
-          ),
-          SectionHeading(
-            title: 'Evidence (${_controller.report.fileCount})',
-            trailing: SectionLink(
-              label: 'Review all',
-              onTap: _controller.reviewEvidence,
+      child: PersonnelContentWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PersonnelTopBar(
+              title: _controller.report.reference,
+              onBack: _controller.goBack,
             ),
-          ),
-          _buildEvidence(),
-          if (!isBarFixed)
-            BottomActionBar.inline(
-              semanticLabel: _actionsLabel,
-              actions: _actions,
+            ReportSummaryCard(
+              report: _controller.report,
+              details: _controller.details,
             ),
-        ],
+            const SectionHeading(title: 'Reporting user'),
+            ReporterCard(
+              name: _controller.report.reporterName,
+              details: _controller.details,
+            ),
+            SectionHeading(
+              title: 'Evidence (${_controller.report.fileCount})',
+              trailing: SectionLink(
+                label: 'Review all',
+                onTap: _controller.reviewEvidence,
+              ),
+            ),
+            _buildEvidence(),
+            if (!isBarFixed)
+              BottomActionBar.inline(
+                semanticLabel: _actionsLabel,
+                actions: _actions,
+              ),
+          ],
+        ),
       ),
     );
   }

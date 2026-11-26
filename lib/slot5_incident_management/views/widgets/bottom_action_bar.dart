@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/personnel_sizes.dart';
+import '../../../shared/widgets/personnel_content_width.dart';
 import 'action_button.dart';
 
 /// A screen's main actions, stacked in a bar above the personnel navigation.
@@ -46,10 +47,12 @@ class BottomActionBar extends StatelessWidget {
   }) {
     final TextScaler scaler = MediaQuery.textScalerOf(context);
     // Room for a label: the bar's margins, the button's padding and border.
+    final double buttonWidth = _min(
+      width - 2 * PersonnelSizes.screenMargin,
+      PersonnelSizes.maxContentWidth,
+    );
     final double labelWidth =
-        width -
-        2 * PersonnelSizes.screenMargin -
-        2 * (ActionButton.sidePadding + 1.5);
+        buttonWidth - 2 * (ActionButton.sidePadding + 1.5);
 
     double barHeight = 2 * _padding + _lineWidth + _gap * (actions.length - 1);
     for (final action in actions) {
@@ -69,6 +72,8 @@ class BottomActionBar extends StatelessWidget {
   }
 
   static double _max(double a, double b) => a > b ? a : b;
+
+  static double _min(double a, double b) => a < b ? a : b;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +105,8 @@ class BottomActionBar extends StatelessWidget {
                   PersonnelSizes.screenMargin,
                   _padding,
                 ),
-                child: buttons,
+                // Lines up with the page content in landscape.
+                child: PersonnelContentWidth(child: buttons),
               ),
             ),
     );

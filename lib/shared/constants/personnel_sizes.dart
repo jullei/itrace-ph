@@ -28,6 +28,9 @@ abstract final class PersonnelSizes {
   static const double sectionTop = space16;
   static const double sectionBottom = space8;
 
+  /// Widest the content of a personnel page gets, for landscape.
+  static const double maxContentWidth = 600;
+
   // Corners.
   static const double cardRadius = 14;
   static const double controlRadius = 12;

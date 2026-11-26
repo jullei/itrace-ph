@@ -5,6 +5,7 @@ import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
 import '../../shared/widgets/demo_note.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../controllers/internal_notes_controller.dart';
 import 'widgets/action_button.dart';
@@ -74,34 +75,39 @@ class _InternalNotesViewState extends State<InternalNotesView> {
         AppConstants.personnelPadding,
         16,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PersonnelTopBar(title: 'Internal Notes', onBack: _controller.goBack),
-          const NoteComposer(),
-          const SizedBox(height: 10),
-          const DemoNote(
-            message:
-                'Demo only. Notes cannot be written or saved, and this page '
-                'is not protected yet.',
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 36),
-            child: Text(
-              'No internal notes yet',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.fileName.copyWith(
-                color: AppColors.textMuted,
-                fontWeight: FontWeight.w400,
+      child: PersonnelContentWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PersonnelTopBar(
+              title: 'Internal Notes',
+              onBack: _controller.goBack,
+            ),
+            const NoteComposer(),
+            const SizedBox(height: 10),
+            const DemoNote(
+              message:
+                  'Demo only. Notes cannot be written or saved, and this page '
+                  'is not protected yet.',
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 36),
+              child: Text(
+                'No internal notes yet',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.fileName.copyWith(
+                  color: AppColors.textMuted,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
             ),
-          ),
-          if (!isBarFixed)
-            BottomActionBar.inline(
-              semanticLabel: _actionsLabel,
-              actions: _actions,
-            ),
-        ],
+            if (!isBarFixed)
+              BottomActionBar.inline(
+                semanticLabel: _actionsLabel,
+                actions: _actions,
+              ),
+          ],
+        ),
       ),
     );
   }
