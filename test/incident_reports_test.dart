@@ -573,6 +573,17 @@ void main() {
       expect(tester.getSize(searchField).height, greaterThanOrEqualTo(44));
     });
 
+    testWidgets('Cards are 8 apart', (tester) async {
+      await openReports(tester);
+      for (int i = 1; i < allIds.length; i++) {
+        expect(
+          tester.getRect(find.byType(ReportListCard).at(i)).top -
+              tester.getRect(find.byType(ReportListCard).at(i - 1)).bottom,
+          closeTo(8, 0.01),
+        );
+      }
+    });
+
     testWidgets('Usable with the keyboard open', (tester) async {
       await openReports(tester, size: const Size(360, 640));
       await tester.tap(searchField);

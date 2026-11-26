@@ -68,7 +68,7 @@ class _IncidentRecordsViewState extends State<IncidentRecordsView> {
                 hint: 'Search INC-, ITP- or title',
                 onChanged: _controller.search,
               ),
-              const SizedBox(height: PersonnelSizes.listGap),
+              const SizedBox(height: PersonnelSizes.belowSearch),
               // Rebuilds when the search changes.
               ListenableBuilder(
                 listenable: _controller,
