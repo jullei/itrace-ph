@@ -20,10 +20,15 @@ class DashboardHeader extends StatelessWidget {
         children: [
           const ITraceLogo(size: 33.76, fontSize: 9.495),
           const SizedBox(width: 8.44),
+          // Shrinks only if large text would not fit. Never breaks.
           Expanded(
-            child: Text(
-              AppConstants.brandName,
-              style: AppTextStyles.brand.copyWith(color: AppColors.textDark),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                AppConstants.brandName,
+                style: AppTextStyles.brand.copyWith(color: AppColors.textDark),
+              ),
             ),
           ),
           PillButton(
