@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
@@ -84,21 +83,9 @@ class _ReportDetailViewState extends State<ReportDetailView> {
   }
 
   Widget _buildEvidence() {
-    // IntrinsicHeight keeps the tiles equally tall if a label wraps.
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          for (final label in _controller.details.evidenceLabels)
-            Expanded(
-              child: EvidenceTile(
-                label: label,
-                textColor: AppColors.deepBurgundy,
-              ),
-            ),
-        ],
-      ),
+    return EvidenceTileRow(
+      labels: _controller.details.evidenceLabels,
+      moreCount: _controller.moreEvidenceCount,
     );
   }
 

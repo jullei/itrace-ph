@@ -38,13 +38,15 @@ class ActionButton extends StatelessWidget {
 
   final String label;
 
-  /// Disabled when null.
+  /// Disabled when null. Disabled buttons are grey, whatever their [kind].
   final VoidCallback? onTap;
   final ActionKind kind;
 
   @override
   Widget build(BuildContext context) {
     final (Color fill, Color text, Color? border) = switch (kind) {
+      // Text Muted on Soft Grey is still readable (contrast 4.8).
+      _ when onTap == null => (AppColors.softGrey, AppColors.textMuted, null),
       ActionKind.primary => (AppColors.burgundy, AppColors.pureWhite, null),
       ActionKind.secondary => (
         AppColors.pureWhite,

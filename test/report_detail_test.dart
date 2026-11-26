@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
@@ -116,6 +120,22 @@ double contrast(Color a, Color b) {
   return (l.last + 0.05) / (l.first + 0.05);
 }
 
+/// The test font is much wider than Inter, so word widths are measured with
+/// the bundled Inter font.
+Future<void> loadInter(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    final FontLoader loader = FontLoader('Inter');
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      loader.addFont(
+        File(
+          'assets/fonts/Inter-$weight.ttf',
+        ).readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
+      );
+    }
+    await loader.load();
+  });
+}
+
 void main() {
   group('Opening', () {
     testWidgets('From the dashboard, and both back actions return', (
@@ -226,6 +246,7 @@ void main() {
       'Chat screenshot',
       'Payment receipt',
       'Seller profile',
+      '+1 more',
     ]);
     // The main action first.
     expect(
@@ -350,10 +371,15 @@ void main() {
       expect(size.width, 358);
       expect(size.height, greaterThanOrEqualTo(48));
     }
-    expect(
-      tester.getSize(find.byType(EvidenceTile).first),
-      const Size(114, 64),
-    );
+    // Four tiles in one row (83.5 wide), or two rows of two if a word would
+    // not fit. The test font is wider than Inter, so here it is two rows.
+    final List<Size> tiles = [
+      for (int i = 0; i < 4; i++)
+        tester.getSize(find.byType(EvidenceTile).at(i)),
+    ];
+    expect(tiles.map((size) => size.width).toSet(), hasLength(1));
+    expect(tiles.first.width, anyOf(83.5, 175));
+    expect(tiles.first.height, 64);
   });
 
   testWidgets('Each style is readable, and Reject looks different', (
@@ -390,6 +416,61 @@ void main() {
     );
     expect(colors['Reject Report'], isNot(colors['Verify Report']));
   });
+
+  testWidgets('"+1 more" counts the files without a tile', (tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await openDetail(tester);
+    final ReportDetails details = sampleReportDetails['ITP-2026-0124']!;
+    expect(details.evidenceFiles.length - details.evidenceLabels.length, 1);
+    final Finder more = find.widgetWithText(EvidenceTile, '+1 more');
+    expect(
+      tester.getSemantics(more),
+      isSemantics(label: '1 more file', hasTapAction: false),
+    );
+    // Not tappable: "Review all" is the only way to the files.
+    expect(
+      find.ancestor(of: more, matching: find.bySubtype<InkResponse>()),
+      findsNothing,
+    );
+    handle.dispose();
+  });
+
+  for (final (Size size, double scale) in [
+    (const Size(320, 568), 1.0),
+    (const Size(320, 568), 1.5),
+    (const Size(320, 568), 2.0),
+    (const Size(390, 844), 1.5),
+  ]) {
+    testWidgets('Evidence tiles never break a word: '
+        '${size.width} at ${scale}x', (tester) async {
+      await loadInter(tester);
+      await openDetail(tester, size: size, textScale: scale);
+      expect(tester.takeException(), isNull);
+      for (final element
+          in find
+              .descendant(
+                of: find.byType(EvidenceTile),
+                matching: find.byType(Text),
+              )
+              .evaluate()) {
+        final RenderParagraph paragraph =
+            element.renderObject! as RenderParagraph;
+        for (final word in (element.widget as Text).data!.split(' ')) {
+          final TextPainter painter = TextPainter(
+            text: TextSpan(text: word, style: paragraph.text.style),
+            textScaler: paragraph.textScaler,
+            textDirection: TextDirection.ltr,
+          )..layout();
+          expect(
+            painter.width,
+            lessThanOrEqualTo(paragraph.size.width + 0.01),
+            reason: word,
+          );
+          painter.dispose();
+        }
+      }
+    });
+  }
 
   testWidgets('When and Where come from separate fields', (tester) async {
     await openDetail(tester);

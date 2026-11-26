@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
@@ -16,7 +20,8 @@ import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart
 import 'package:itraceph/slot5_incident_management/views/widgets/evidence_preview_sheet.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/evidence_row.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/evidence_tile.dart';
-import 'package:itraceph/slot5_incident_management/views/widgets/personnel_button.dart';
+import 'package:itraceph/shared/widgets/demo_note.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
 
 const Map<String, String> files = {
   'Chat_screenshot.png': 'PNG',
@@ -37,15 +42,42 @@ Finder inNav(String label) => find.descendant(
   matching: find.text(label),
 );
 
-Finder viewOf(String name) => find.descendant(
-  of: find.widgetWithText(EvidenceRow, name),
-  matching: find.text('View'),
+const String demoNote = 'Demo only. Files cannot be downloaded.';
+
+/// The row for one file. The whole row opens its preview.
+Finder viewOf(String name) => find.byWidgetPredicate(
+  (widget) => widget is EvidenceRow && widget.file.name == name,
 );
 
 Finder sheetButton(String label) => find.descendant(
   of: sheet,
-  matching: find.widgetWithText(PersonnelButton, label),
+  matching: find.widgetWithText(ActionButton, label),
 );
+
+/// Text as read, without the invisible break and no-break characters.
+String plain(String text) =>
+    text.replaceAll('\u200B', '').replaceAll('\u00A0', ' ');
+
+double contrast(Color a, Color b) {
+  final List<double> l = [a.computeLuminance(), b.computeLuminance()]..sort();
+  return (l.last + 0.05) / (l.first + 0.05);
+}
+
+/// The test font is much wider than Inter, so line breaks are checked with
+/// the bundled Inter font.
+Future<void> loadInter(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    final FontLoader loader = FontLoader('Inter');
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      loader.addFont(
+        File(
+          'assets/fonts/Inter-$weight.ttf',
+        ).readAsBytes().then((bytes) => ByteData.sublistView(bytes)),
+      );
+    }
+    await loader.load();
+  });
+}
 
 Future<void> openRoute(
   WidgetTester tester,
@@ -153,7 +185,7 @@ void main() {
       expect(find.byType(ReportDetailView), findsOneWidget);
     });
 
-    testWidgets('Matches the Figma text in order', (tester) async {
+    testWidgets('Shows each file in order', (tester) async {
       await openReview(tester);
       expect(find.text('Evidence Review'), findsOneWidget);
       final Iterable<Text> texts = tester.widgetList<Text>(
@@ -163,12 +195,13 @@ void main() {
         ),
       );
       expect(
-        [for (final text in texts) text.data],
+        [for (final text in texts) plain(text.data!)],
         [
+          // The type is only in the tile now, not repeated below the name.
           for (final MapEntry(key: name, value: type) in files.entries) ...[
             type,
             name,
-            '$type · Uploaded Nov 21, 2026',
+            'Uploaded Nov 21, 2026',
             'View',
           ],
         ],
@@ -183,7 +216,7 @@ void main() {
       expect(details.evidenceFiles, hasLength(report.fileCount));
     });
 
-    testWidgets('Only the arrow and View are tappable', (tester) async {
+    testWidgets('Only the arrow and the rows are tappable', (tester) async {
       await openReview(tester);
       expect(
         find.descendant(
@@ -192,24 +225,91 @@ void main() {
         ),
         findsNWidgets(1 + files.length),
       );
+      // Tiles have no tap of their own; only their row's.
       for (final tile in find.byType(EvidenceTile).evaluate()) {
         expect(
           find.ancestor(
             of: find.byWidget(tile.widget),
             matching: find.bySubtype<InkResponse>(),
           ),
-          findsNothing,
+          findsOneWidget,
         );
       }
     });
 
-    testWidgets('Each View tells screen readers its file', (tester) async {
+    testWidgets('Each row is one button that names its file and type', (
+      tester,
+    ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await openReview(tester);
-      for (final name in files.keys) {
-        expect(find.bySemanticsLabel('View $name'), findsOneWidget);
+      for (final MapEntry(key: name, value: type) in files.entries) {
+        expect(
+          tester.getSemantics(viewOf(name)),
+          isSemantics(
+            label: 'View $name, $type, uploaded Nov 21, 2026',
+            isButton: true,
+            hasTapAction: true,
+          ),
+        );
       }
       handle.dispose();
+    });
+
+    // Edges and corners, not only the View label.
+    const Map<String, Alignment> spots = {
+      'top left': Alignment(-0.9, -0.8),
+      'center': Alignment.center,
+      'bottom right': Alignment(0.9, 0.8),
+    };
+
+    spots.forEach((spot, alignment) {
+      testWidgets('Tapping a row at the $spot opens one preview', (
+        tester,
+      ) async {
+        await openReview(tester);
+        final Offset point = alignment.withinRect(
+          tester.getRect(viewOf('Payment_receipt.jpg')),
+        );
+        await tester.tapAt(point);
+        await tester.tapAt(point);
+        await tester.pumpAndSettle();
+        expect(sheet, findsOneWidget);
+        expect(
+          tester.widget<EvidencePreviewSheet>(sheet).file.name,
+          'Payment_receipt.jpg',
+        );
+        await tester.tap(sheetButton('Cancel'));
+        await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
+      });
+    });
+
+    testWidgets('Dragging from a row opens nothing', (tester) async {
+      await openReview(tester);
+      await tester.drag(viewOf('Seller_profile.png'), const Offset(0, -100));
+      await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
+    });
+
+    testWidgets('Rows are at least 48 tall, and tiles are readable', (
+      tester,
+    ) async {
+      await openReview(tester);
+      for (final name in files.keys) {
+        expect(tester.getSize(viewOf(name)).height, greaterThanOrEqualTo(48));
+      }
+      for (final element
+          in find
+              .descendant(
+                of: find.byType(EvidenceTile),
+                matching: find.byType(Text),
+              )
+              .evaluate()) {
+        expect(
+          contrast((element.widget as Text).style!.color!, AppColors.blushPink),
+          greaterThan(4.5),
+        );
+      }
     });
 
     testWidgets('Missing or unknown reports show a safe placeholder', (
@@ -238,8 +338,8 @@ void main() {
         );
         // The same layout for every file. Only the name changes.
         expect(
-          [for (final text in texts) text.data],
-          [name, 'Evidence preview', 'Download', 'Cancel'],
+          [for (final text in texts) plain(text.data!)],
+          [name, 'Evidence preview', 'Download', demoNote, 'Cancel'],
         );
         expect(
           find.descendant(of: sheet, matching: find.byType(Image)),
@@ -353,24 +453,49 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
       expect(find.byType(Dialog), findsNothing);
 
-      // It looks the same as Cancel, as in Figma.
+      // Unlike Figma, it looks disabled: grey, and different from Cancel.
       Material look(String label) => tester.widget<Material>(
         find.descendant(
           of: sheetButton(label),
           matching: find.byType(Material),
         ),
       );
-      expect(look('Download').color, look('Cancel').color);
-      expect(look('Download').shape, look('Cancel').shape);
+      expect(look('Download').color, AppColors.softGrey);
+      expect(look('Download').color, isNot(look('Cancel').color));
+      expect(
+        contrast(
+          tester.widget<Text>(find.text('Download')).style!.color!,
+          AppColors.softGrey,
+        ),
+        greaterThan(4.5),
+      );
+
+      // The demo note sits between Download and Cancel.
+      final Rect note = tester.getRect(find.byType(DemoNote));
+      expect(
+        note.top,
+        greaterThan(tester.getRect(sheetButton('Download')).bottom),
+      );
+      expect(note.bottom, lessThan(tester.getRect(sheetButton('Cancel')).top));
       handle.dispose();
     });
 
-    testWidgets('Matches the Figma sizes', (tester) async {
+    testWidgets('Keeps the Figma preview size, and fits on screen', (
+      tester,
+    ) async {
       await openReview(tester);
       await openPreview(tester);
       final Rect rect = tester.getRect(sheet);
-      expect(rect.height, closeTo(391, 0.5));
+      // Taller than Figma's 391 because of the demo note.
+      expect(rect.height, greaterThan(391));
+      expect(rect.top, greaterThan(0));
       expect(rect.bottom, 844);
+      for (final label in ['Download', 'Cancel']) {
+        expect(
+          tester.getSize(sheetButton(label)).height,
+          greaterThanOrEqualTo(48),
+        );
+      }
       expect(
         tester.getSize(
           find.descendant(of: sheet, matching: find.byType(EvidenceTile)),
@@ -455,7 +580,10 @@ void main() {
       '412x915': (Size(412, 915), 1),
       '360x640': (Size(360, 640), 1),
       '320x568': (Size(320, 568), 1),
-      'large text': (Size(390, 844), 1.5),
+      'large text 390x844': (Size(390, 844), 1.5),
+      'large text 412x915': (Size(412, 915), 1.5),
+      'large text 360x640': (Size(360, 640), 1.5),
+      'large text 320x568': (Size(320, 568), 1.5),
       'landscape': (Size(844, 390), 1),
     };
 
@@ -486,6 +614,50 @@ void main() {
         expect(review, findsOneWidget);
       });
     });
+
+    for (final (Size size, double scale) in [
+      (const Size(320, 568), 1.5),
+      (const Size(320, 568), 2.0),
+      (const Size(360, 640), 2.0),
+    ]) {
+      testWidgets('Names break only at _ or the dot, dates never: '
+          '${size.width} at ${scale}x', (tester) async {
+        await loadInter(tester);
+        await openReview(tester, size: size, textScale: scale);
+        expect(tester.takeException(), isNull);
+        for (final element
+            in find
+                .descendant(
+                  of: find.byType(EvidenceRow),
+                  matching: find.byType(Text),
+                )
+                .evaluate()) {
+          final RenderParagraph paragraph =
+              element.renderObject! as RenderParagraph;
+          final String text = (element.widget as Text).data!;
+          final TextPainter painter = TextPainter(
+            text: TextSpan(text: text, style: paragraph.text.style),
+            textScaler: paragraph.textScaler,
+            textDirection: TextDirection.ltr,
+          )..layout(maxWidth: paragraph.size.width);
+          // Every line must end where a break is allowed.
+          for (final line in painter.computeLineMetrics().skip(1)) {
+            final int start = painter
+                .getPositionForOffset(
+                  Offset(0, line.baseline - line.ascent + 1),
+                )
+                .offset;
+            final String before = text.substring(0, start);
+            expect(
+              before.endsWith('\u200B') || before.endsWith(' '),
+              isTrue,
+              reason: 'Broke "${plain(text)}" after "${plain(before)}"',
+            );
+          }
+          painter.dispose();
+        }
+      });
+    }
 
     testWidgets('Long file names wrap without overflow', (tester) async {
       tester.view.physicalSize = const Size(320, 568);
