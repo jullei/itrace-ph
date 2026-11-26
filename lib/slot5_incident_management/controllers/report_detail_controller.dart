@@ -29,6 +29,10 @@ class ReportDetailController {
     (report) => report.reference == details.reference,
   );
 
+  /// Files without their own tile, shown as "+1 more".
+  int get moreEvidenceCount =>
+      details.evidenceFiles.length - details.evidenceLabels.length;
+
   void goBack() => _navigator.maybePop();
 
   void openTab(PersonnelTab tab) => _tabs.open(tab);
