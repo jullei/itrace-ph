@@ -8,7 +8,12 @@ class ReportComparison {
     required this.matchReference,
     required this.confidence,
     required this.fields,
+    this.caseNumber,
   });
+
+  /// The case the suggested match is already in, if any. Confirming the
+  /// link adds this report to it.
+  final String? caseNumber;
 
   /// The report being checked, for example "ITP-2026-0131".
   final String thisReference;

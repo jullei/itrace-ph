@@ -13,6 +13,8 @@ const Map<String, ReportComparison> sampleReportComparisons = {
     thisReference: 'ITP-2026-0131',
     matchReference: 'ITP-2026-0098',
     confidence: MatchConfidence.high,
+    // Figma 6.3: "ITP-2026-0098 is already in CASE-021."
+    caseNumber: 'CASE-021',
     fields: [
       ComparisonField(
         label: 'Name',

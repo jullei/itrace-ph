@@ -5,6 +5,7 @@ import 'package:itraceph/app/itrace_app.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/controllers/related_incidents_controller.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/controllers/related_links_scope.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/controllers/related_links_session.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/models/case_link.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/models/match_confidence.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
 
@@ -47,6 +48,31 @@ void main() {
       session.restore('ITP-2026-0098');
       expect(session.isDismissed('ITP-2026-0098'), isFalse);
       expect(session.reasonFor('ITP-2026-0098'), isNull);
+    });
+
+    test('A link is kept once, with no Undo', () {
+      final RelatedLinksSession session = RelatedLinksSession();
+      addTearDown(session.dispose);
+      int notified = 0;
+      session.addListener(() => notified++);
+      final CaseLink link = CaseLink(
+        caseNumber: 'CASE-021',
+        addedReference: 'ITP-2026-0131',
+        confirmedBy: 'J. Reyes',
+        confirmedAt: DateTime(2026, 11, 27, 10, 42),
+      );
+
+      expect(session.link('ITP-2026-0098', link), isTrue);
+      expect(session.link('ITP-2026-0098', link), isFalse);
+      expect(notified, 1);
+      expect(session.isLinked('ITP-2026-0098'), isTrue);
+      expect(session.linkFor('ITP-2026-0098'), same(link));
+      expect(session.linksInto('CASE-021'), [link]);
+      expect(session.linksInto('CASE-999'), isEmpty);
+
+      // Restore is for dismissals only: it does not undo a link.
+      session.restore('ITP-2026-0098');
+      expect(session.isLinked('ITP-2026-0098'), isTrue);
     });
 
     test('Each new session starts empty', () {
