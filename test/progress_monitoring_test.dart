@@ -22,6 +22,7 @@ import 'package:itraceph/slot5_incident_management/views/widgets/action_button.d
 import 'package:itraceph/slot5_incident_management/views/widgets/bottom_action_bar.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/progress_timeline.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/views/evidence_access_view.dart';
 
 const String demoNote = 'Demo only. Progress cannot be updated or saved.';
 
@@ -398,7 +399,7 @@ void main() {
   group('Tabs', () {
     final Map<String, Finder> tabs = {
       'Related': find.byType(RelatedIncidentsView),
-      'Access': find.widgetWithText(AppBar, 'Manage Evidence & Access'),
+      'Access': find.byType(EvidenceAccessView),
     };
 
     tabs.forEach((label, page) {

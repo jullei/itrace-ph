@@ -11,6 +11,7 @@ import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_vie
 import 'package:itraceph/slot5_incident_management/views/widgets/report_filter_chip.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/views/evidence_access_view.dart';
 
 const List<String> allIds = ['0124', '0123', '0122', '0121', '0119', '0115'];
 
@@ -162,7 +163,7 @@ void main() {
 
     final Map<String, Finder> tabs = {
       'Related': find.byType(RelatedIncidentsView),
-      'Access': find.widgetWithText(AppBar, 'Manage Evidence & Access'),
+      'Access': find.byType(EvidenceAccessView),
     };
 
     tabs.forEach((label, page) {
@@ -174,9 +175,6 @@ void main() {
         await tester.tap(inNav(label), warnIfMissed: false);
         await tester.pumpAndSettle();
         expect(page, findsOneWidget);
-        if (label == 'Access') {
-          expect(find.text('Not implemented yet'), findsOneWidget);
-        }
 
         await back(tester);
         expectOnDashboard();

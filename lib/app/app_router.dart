@@ -26,13 +26,18 @@ import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import '../slot5_incident_management/views/progress_monitoring_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
 import '../slot5_incident_management/views/verify_report_view.dart';
+import '../slot6_access_control_connection_detection/models/evidence_access.dart';
 import '../slot6_access_control_connection_detection/models/report_access.dart';
+import '../slot6_access_control_connection_detection/models/sample_evidence_access.dart';
 import '../slot6_access_control_connection_detection/models/report_comparison.dart';
 import '../slot6_access_control_connection_detection/models/sample_incident_cases.dart';
 import '../slot6_access_control_connection_detection/models/sample_report_comparisons.dart';
 import '../slot6_access_control_connection_detection/views/case_details_view.dart';
 import '../slot6_access_control_connection_detection/views/compare_reports_view.dart';
+import '../slot6_access_control_connection_detection/services/evidence_access_source.dart';
 import '../slot6_access_control_connection_detection/services/report_access_source.dart';
+import '../slot6_access_control_connection_detection/views/access_denied_view.dart';
+import '../slot6_access_control_connection_detection/views/evidence_access_view.dart';
 import '../slot6_access_control_connection_detection/views/related_incidents_view.dart';
 import '../slot6_access_control_connection_detection/views/report_access_view.dart';
 import 'app_routes.dart';
@@ -124,10 +129,10 @@ abstract final class AppRouter {
       case AppRoutes.reportAccess:
         return _page(_reportAccess(settings.arguments), settings);
       case AppRoutes.evidenceAccess:
-        return _page(
-          const RoutePlaceholder(title: 'Manage Evidence & Access'),
-          settings,
-        );
+        return _page(_evidenceAccess(settings.arguments), settings);
+      // Route only: no screen links here. A server refusing access would.
+      case AppRoutes.accessDenied:
+        return _page(const AccessDeniedView(), settings);
       case AppRoutes.register:
         return _page(const RoutePlaceholder(title: 'Registration'), settings);
       case AppRoutes.reportingGuide:
@@ -220,6 +225,17 @@ abstract final class AppRouter {
     return report == null
         ? const RoutePlaceholder(title: 'Report Details')
         : ReportAccessView(report: report);
+  }
+
+  /// Figma 6.10. Without a reference, as from the Access tab or the
+  /// dashboard, it shows the sample report's evidence.
+  static Widget _evidenceAccess(Object? reference) {
+    final EvidenceAccess? access = evidenceAccessSource.find(
+      reference is String ? reference : defaultEvidenceReference,
+    );
+    return access == null
+        ? const RoutePlaceholder(title: 'Manage Evidence & Access')
+        : EvidenceAccessView(access: access);
   }
 
   static MaterialPageRoute<dynamic> _page(

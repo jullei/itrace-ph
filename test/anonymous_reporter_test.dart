@@ -5,12 +5,12 @@ import 'package:itraceph/shared/models/report_status.dart';
 import 'package:itraceph/shared/widgets/demo_note.dart';
 import 'package:itraceph/shared/widgets/info_pill.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
-import 'package:itraceph/shared/widgets/route_placeholder.dart';
 import 'package:itraceph/shared/widgets/status_pill.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/models/report_access.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/models/reporter_view.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/services/report_access_source.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/case_details_view.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/views/evidence_access_view.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/report_access_view.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/widgets/access_note_card.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/widgets/evidence_viewer_card.dart';
@@ -158,7 +158,7 @@ void main() {
     }
   });
 
-  testWidgets('View evidence opens the 6.10 placeholder once', (tester) async {
+  testWidgets('View evidence opens 6.10 once', (tester) async {
     final SemanticsHandle handle = tester.ensureSemantics();
     await open68(tester);
     expect(find.text('View evidence · 3 files'), findsOneWidget);
@@ -193,13 +193,14 @@ void main() {
     );
 
     await doubleTap(tester, evidenceButton);
+    // Since S5, the real Figma 6.10 screen.
+    expect(find.byType(EvidenceAccessView), findsOneWidget);
     expect(
-      find.widgetWithText(AppBar, 'Manage Evidence & Access'),
+      find.byType(EvidenceAccessView, skipOffstage: false),
       findsOneWidget,
     );
-    expect(find.byType(RoutePlaceholder), findsOneWidget);
     final RouteSettings settings = ModalRoute.of(
-      tester.element(find.byType(RoutePlaceholder)),
+      tester.element(find.byType(EvidenceAccessView)),
     )!.settings;
     expect(settings.name, AppRoutes.evidenceAccess);
     expect(settings.arguments, 'ITP-2026-0131');
