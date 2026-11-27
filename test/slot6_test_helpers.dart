@@ -11,11 +11,13 @@ import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
 import 'package:itraceph/shared/widgets/personnel_top_bar.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/shadow_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/small_button.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/controllers/related_links_scope.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/controllers/related_links_session.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/compare_reports_view.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/views/widgets/grouped_reports_card.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/widgets/suggestion_card.dart';
 
 // Shared by the Slot 6 tests from Batch S2 on.
@@ -126,6 +128,27 @@ Future<void> confirmLinkVia(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Dashboard → Related → Compare 0098 → Confirm link → 6.6 Case Details.
+Future<RelatedLinksSession> openLinkedCase(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+}) async {
+  final RelatedLinksSession session = await openCompare(
+    tester,
+    size: size,
+    textScale: textScale,
+  );
+  await confirmLinkVia(tester);
+  return session;
+}
+
+/// A grouped report row in 6.6, by reference.
+Finder caseRowOf(String reference) => find.byWidgetPredicate(
+  (widget) =>
+      widget is GroupedReportRow && widget.report.reference == reference,
+);
+
 /// Dismiss, type [reason], then confirm.
 Future<void> dismissWithReason(WidgetTester tester, String reason) async {
   await doubleTap(tester, dismissButton);
@@ -153,6 +176,48 @@ Finder homeIcon() => find.descendant(
   of: find.byType(PersonnelTopBar),
   matching: find.bySemanticsLabel('Back to dashboard'),
 );
+
+/// No text inside [scope] runs past the screen's edges: nothing is cut
+/// off, even where no overflow is reported (for example inside a Wrap).
+void expectNothingClipped(WidgetTester tester, Finder scope) {
+  final double width =
+      tester.view.physicalSize.width / tester.view.devicePixelRatio;
+  for (final element
+      in find
+          .descendant(of: scope, matching: find.byType(RichText))
+          .evaluate()) {
+    final RenderBox box = element.renderObject! as RenderBox;
+    if (!box.hasSize || !box.attached) continue;
+    final Rect rect = box.localToGlobal(Offset.zero) & box.size;
+    final String text = (element.widget as RichText).text.toPlainText();
+    expect(
+      rect.left,
+      greaterThanOrEqualTo(-0.5),
+      reason: '"$text" starts off screen',
+    );
+    expect(
+      rect.right,
+      lessThanOrEqualTo(width + 0.5),
+      reason: '"$text" runs off screen',
+    );
+    // Nor past the card it is in, which would hide it.
+    final Finder card = find.ancestor(
+      of: find.byWidget(element.widget),
+      matching: find.byType(ShadowCard),
+    );
+    if (card.evaluate().isNotEmpty) {
+      final Rect cardRect = tester.getRect(card.first);
+      expect(
+        rect.right,
+        lessThanOrEqualTo(cardRect.right + 0.5),
+        reason: '"$text" runs past its card',
+      );
+    }
+    // The text's own box is as wide as the text needs, so nothing is cut.
+    final RenderParagraph paragraph = element.renderObject! as RenderParagraph;
+    expect(paragraph.didExceedMaxLines, isFalse, reason: '"$text" is cut');
+  }
+}
 
 /// The test font is wider than Inter, so layout checks use the real font.
 Future<void> loadInter(WidgetTester tester) async {

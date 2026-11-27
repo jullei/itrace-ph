@@ -99,6 +99,11 @@ class CaseDetailsController extends ChangeNotifier {
 
   Future<void> addReport() => _pages.open(AppRoutes.addReport);
 
+  /// Figma 6.7 or 6.8 for reports with details; the router shows a
+  /// placeholder for the others. A double tap opens one page.
+  Future<void> openReport(String reference) =>
+      _pages.open(AppRoutes.reportAccess, arguments: reference);
+
   @override
   void dispose() {
     _session.removeListener(notifyListeners);
