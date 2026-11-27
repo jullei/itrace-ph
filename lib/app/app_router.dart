@@ -26,12 +26,15 @@ import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import '../slot5_incident_management/views/progress_monitoring_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
 import '../slot5_incident_management/views/verify_report_view.dart';
+import '../slot6_access_control_connection_detection/models/report_access.dart';
 import '../slot6_access_control_connection_detection/models/report_comparison.dart';
 import '../slot6_access_control_connection_detection/models/sample_incident_cases.dart';
 import '../slot6_access_control_connection_detection/models/sample_report_comparisons.dart';
 import '../slot6_access_control_connection_detection/views/case_details_view.dart';
 import '../slot6_access_control_connection_detection/views/compare_reports_view.dart';
+import '../slot6_access_control_connection_detection/services/report_access_source.dart';
 import '../slot6_access_control_connection_detection/views/related_incidents_view.dart';
+import '../slot6_access_control_connection_detection/views/report_access_view.dart';
 import 'app_routes.dart';
 
 /// Decides which screen to show for each route name.
@@ -118,6 +121,8 @@ abstract final class AppRouter {
         );
       case AppRoutes.addReport:
         return _page(const RoutePlaceholder(title: 'Add Report'), settings);
+      case AppRoutes.reportAccess:
+        return _page(_reportAccess(settings.arguments), settings);
       case AppRoutes.evidenceAccess:
         return _page(
           const RoutePlaceholder(title: 'Manage Evidence & Access'),
@@ -205,6 +210,16 @@ abstract final class AppRouter {
     return comparison == null
         ? const RoutePlaceholder(title: 'Compare Reports')
         : CompareReportsView(comparison: comparison);
+  }
+
+  /// Figma 6.7 or 6.8 for reports with details; others keep a placeholder.
+  static Widget _reportAccess(Object? reference) {
+    final ReportAccess? report = reference is String
+        ? reportAccessSource.find(reference)
+        : null;
+    return report == null
+        ? const RoutePlaceholder(title: 'Report Details')
+        : ReportAccessView(report: report);
   }
 
   static MaterialPageRoute<dynamic> _page(

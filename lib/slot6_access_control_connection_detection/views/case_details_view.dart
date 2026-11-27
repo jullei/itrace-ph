@@ -96,6 +96,7 @@ class _CaseDetailsViewState extends State<CaseDetailsView>
                     GroupedReportsCard(
                       reports: incidentCase.reports,
                       newlyLinked: controller.newlyLinked,
+                      onOpen: controller.openReport,
                     ),
                     const SizedBox(height: PersonnelSizes.space12),
                     SharedIdentifiersCard(

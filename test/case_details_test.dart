@@ -144,22 +144,20 @@ void main() {
 
       // Only the newly linked report is highlighted, and only it has a
       // lock: its reporter is anonymous.
-      Color? fill(String reference) =>
-          (tester
-                      .widget<Container>(
-                        find
-                            .descendant(
-                              of: rowOf(reference),
-                              matching: find.byType(Container),
-                            )
-                            .first,
-                      )
-                      .decoration
-                  as BoxDecoration?)
-              ?.color;
+      // Since S4 the row is a button: its fill is on its Material.
+      Color fill(String reference) => tester
+          .widget<Material>(
+            find
+                .descendant(
+                  of: rowOf(reference),
+                  matching: find.byType(Material),
+                )
+                .first,
+          )
+          .color!;
       expect(fill('ITP-2026-0131'), AppColors.paleBlush);
-      expect(fill('ITP-2026-0098'), isNull);
-      expect(fill('ITP-2026-0071'), isNull);
+      expect(fill('ITP-2026-0098'), Colors.transparent);
+      expect(fill('ITP-2026-0071'), Colors.transparent);
       expect(
         find.descendant(
           of: find.byType(GroupedReportsCard),
@@ -251,20 +249,28 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('Rows cannot be tapped yet', (tester) async {
+    // Since S4 each row opens its report; see report_access_test.dart and
+    // anonymous_reporter_test.dart for the screens themselves.
+    testWidgets('Each row is a button that opens its report', (tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
       await openCaseAfterLink(tester);
-      final Finder card = find.byType(GroupedReportsCard);
-      expect(
-        find.descendant(of: card, matching: find.byType(InkWell)),
-        findsNothing,
-      );
-      expect(
-        find.descendant(of: card, matching: find.byType(GestureDetector)),
-        findsNothing,
-      );
-      await tester.tap(rowOf('ITP-2026-0098'));
-      await tester.pumpAndSettle();
-      expect(caseScreen, findsOneWidget);
+      for (final reference in [
+        'ITP-2026-0131',
+        'ITP-2026-0098',
+        'ITP-2026-0071',
+      ]) {
+        final Finder row = rowOf(reference);
+        expect(
+          find.descendant(of: row, matching: find.byType(InkWell)),
+          findsOneWidget,
+        );
+        expect(
+          tester.getSemantics(row),
+          isSemantics(isButton: true, hasTapAction: true),
+        );
+        expect(tester.getSize(row).height, greaterThanOrEqualTo(44));
+      }
+      handle.dispose();
     });
   });
 
