@@ -317,11 +317,9 @@ void main() {
       expect(bar.onHome, isNull);
     });
 
-    const List<String> references = [
-      'ITP-2026-0098',
-      'ITP-2026-0071',
-      'ITP-2026-0044',
-    ];
+    // ITP-2026-0098 has comparison data and opens the real Figma 6.2 screen,
+    // tested in compare_reports_test.dart. The others keep a placeholder.
+    const List<String> references = ['ITP-2026-0071', 'ITP-2026-0044'];
 
     for (final reference in references) {
       testWidgets('Compare on $reference opens the placeholder once', (

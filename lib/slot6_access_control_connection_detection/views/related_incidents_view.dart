@@ -8,15 +8,16 @@ import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../controllers/related_incidents_controller.dart';
-import '../controllers/related_links_scope.dart';
-import '../controllers/related_links_session.dart';
+import 'related_links_session_holder.dart';
 import 'widgets/link_summary_card.dart';
 import 'widgets/no_links_card.dart';
 import 'widgets/suggestion_card.dart';
+import 'widgets/undo_banner.dart';
 
 /// Figma 6.1 Related Incident Suggestions. Shows static sample data.
 ///
-/// After every suggestion is dismissed it shows Figma's empty state.
+/// Right after a dismissal it shows Figma 6.5's banner with Undo. After
+/// every suggestion is dismissed it shows Figma's empty state.
 class RelatedIncidentsView extends StatefulWidget {
   const RelatedIncidentsView({super.key});
 
@@ -24,31 +25,47 @@ class RelatedIncidentsView extends StatefulWidget {
   State<RelatedIncidentsView> createState() => _RelatedIncidentsViewState();
 }
 
-class _RelatedIncidentsViewState extends State<RelatedIncidentsView> {
+class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
+    with RelatedLinksSessionHolder {
   RelatedIncidentsController? _controller;
 
-  /// Only set when there is no RelatedLinksScope above this screen, which
-  /// happens in some tests. The app's shared session is never disposed here.
-  RelatedLinksSession? _ownSession;
+  /// The banner when it is inside the page, so it can be scrolled into view.
+  final GlobalKey _inlineBannerKey = GlobalKey();
+
+  /// The dismissal whose inline banner was last scrolled into view.
+  String? _revealedFor;
 
   RelatedIncidentsController get controller => _controller!;
+
+  /// The page may still be scrolled to where Compare was tapped, so an
+  /// inline banner at the top would be out of sight. Scroll to it once.
+  void _revealInlineBanner(String reference) {
+    if (_revealedFor == reference) return;
+    _revealedFor = reference;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? banner = _inlineBannerKey.currentContext;
+      if (!mounted || banner == null) return;
+      Scrollable.ensureVisible(
+        banner,
+        duration: const Duration(milliseconds: 200),
+      );
+    });
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Runs again when dependencies change. The controller is made only once.
-    if (_controller != null) return;
-
-    final RelatedLinksSession session =
-        RelatedLinksScope.maybeOf(context) ??
-        (_ownSession = RelatedLinksSession());
-    _controller = RelatedIncidentsController(Navigator.of(context), session);
+    _controller ??= RelatedIncidentsController(
+      Navigator.of(context),
+      findSession(),
+    );
   }
 
   @override
   void dispose() {
     _controller?.dispose();
-    _ownSession?.dispose();
+    disposeOwnSession();
     super.dispose();
   }
 
@@ -61,35 +78,97 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView> {
       ),
       body: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppConstants.personnelPadding,
-            8,
-            AppConstants.personnelPadding,
-            16,
-          ),
-          child: PersonnelContentWidth(
-            child: ListenableBuilder(
-              listenable: controller,
-              builder: (context, _) => Column(
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => LayoutBuilder(
+            builder: (context, constraints) {
+              final bool hasBanner = controller.recentlyDismissed != null;
+              // As with BottomActionBar: fixed only while it leaves the page
+              // at least half of the height.
+              final double width = constraints.maxWidth.clamp(
+                0,
+                PersonnelSizes.maxContentWidth +
+                    2 * AppConstants.personnelPadding,
+              );
+              final bool isBannerFixed =
+                  hasBanner &&
+                  UndoBanner.estimateHeight(
+                            context,
+                            width - 2 * AppConstants.personnelPadding,
+                          ) +
+                          PersonnelSizes.space12 <=
+                      constraints.maxHeight / 2;
+
+              return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // A tab page: Back already returns to the dashboard, so
-                  // there is no Home icon.
-                  PersonnelTopBar(
-                    title: 'Related Incidents',
-                    onBack: controller.goBack,
+                  Expanded(
+                    child: _buildPage(
+                      inlineBanner: hasBanner && !isBannerFixed,
+                    ),
                   ),
-                  LinkSummaryCard(
-                    headline: controller.headline,
-                    check: controller.check,
-                  ),
-                  const _SuggestionsHeading(),
-                  _buildSuggestions(),
+                  // Figma 6.5: above the navigation. The page ends above it,
+                  // so nothing is hidden behind the banner.
+                  if (isBannerFixed)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppConstants.personnelPadding,
+                        0,
+                        AppConstants.personnelPadding,
+                        PersonnelSizes.space12,
+                      ),
+                      child: PersonnelContentWidth(
+                        child: UndoBanner(onUndo: controller.undo),
+                      ),
+                    ),
                 ],
-              ),
-            ),
+              );
+            },
           ),
+        ),
+      ),
+    );
+  }
+
+  /// [inlineBanner]: with very large text the banner is too tall to stay
+  /// fixed, so it goes at the top of the page instead.
+  Widget _buildPage({required bool inlineBanner}) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AppConstants.personnelPadding,
+        8,
+        AppConstants.personnelPadding,
+        16,
+      ),
+      child: PersonnelContentWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // A tab page: Back already returns to the dashboard, so there is
+            // no Home icon.
+            PersonnelTopBar(
+              title: 'Related Incidents',
+              onBack: controller.goBack,
+            ),
+            if (inlineBanner) ...[
+              Builder(
+                builder: (context) {
+                  _revealInlineBanner(controller.recentlyDismissed!);
+                  return UndoBanner(
+                    key: _inlineBannerKey,
+                    onUndo: controller.undo,
+                  );
+                },
+              ),
+              const SizedBox(height: PersonnelSizes.space12),
+            ],
+            LinkSummaryCard(
+              headline: controller.headline,
+              check: controller.check,
+            ),
+            const _SuggestionsHeading(),
+            _buildSuggestions(),
+          ],
         ),
       ),
     );

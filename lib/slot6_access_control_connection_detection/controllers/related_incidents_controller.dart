@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_routes.dart';
@@ -9,7 +11,7 @@ import '../models/related_suggestion.dart';
 import '../models/sample_related_incidents.dart';
 import 'related_links_session.dart';
 
-/// Handles Figma 6.1 Related Incident Suggestions.
+/// Handles Figma 6.1 Related Incident Suggestions and its 6.5 state.
 ///
 /// It shows static sample suggestions until the backend exists. Dismissed
 /// suggestions come from [session], which is never saved.
@@ -23,12 +25,19 @@ class RelatedIncidentsController extends ChangeNotifier {
     _session.addListener(notifyListeners);
   }
 
+  /// How long the 6.5 banner stays. Not specified in Figma.
+  static const Duration bannerDuration = Duration(seconds: 5);
+
   final NavigatorState _navigator;
   final PageOpener _pages;
   final PersonnelTabs _tabs;
 
   /// Shared with other screens. This controller does not own it.
   final RelatedLinksSession _session;
+
+  String? _recentlyDismissed;
+  Timer? _bannerTimer;
+  bool _isDisposed = false;
 
   LinkCheck get check => sampleLinkCheck;
 
@@ -49,17 +58,57 @@ class RelatedIncidentsController extends ChangeNotifier {
     return '$count $links ${hasDismissed ? 'left' : 'found'}';
   }
 
+  /// The suggestion just dismissed, while the 6.5 banner offers Undo.
+  String? get recentlyDismissed => _recentlyDismissed;
+
   void goBack() => _navigator.maybePop();
 
   void openTab(PersonnelTab tab) => _tabs.open(tab);
 
-  /// Only ITP-2026-0098 has comparison data in Figma. The router shows a
-  /// placeholder for the others.
-  Future<void> compare(RelatedSuggestion suggestion) =>
-      _pages.open(AppRoutes.compareReports, arguments: suggestion.reference);
+  /// Opens the comparison. Only ITP-2026-0098 has comparison data in Figma;
+  /// the router shows a placeholder for the others.
+  ///
+  /// The page closes with the reference only after a confirmed dismissal.
+  /// Back or Cancel return nothing, so no banner is shown.
+  Future<void> compare(RelatedSuggestion suggestion) async {
+    final Object? result = await _pages.openForResult(
+      AppRoutes.compareReports,
+      arguments: suggestion.reference,
+    );
+    if (_isDisposed) return;
+    if (result == suggestion.reference &&
+        _session.isDismissed(suggestion.reference)) {
+      _showBanner(suggestion.reference);
+    }
+  }
+
+  /// Brings the dismissed suggestion back and hides the banner.
+  void undo() {
+    final String? reference = _recentlyDismissed;
+    if (reference == null) return;
+    _hideBanner();
+    _session.restore(reference);
+  }
+
+  void _showBanner(String reference) {
+    _bannerTimer?.cancel();
+    _recentlyDismissed = reference;
+    _bannerTimer = Timer(bannerDuration, _hideBanner);
+    notifyListeners();
+  }
+
+  void _hideBanner() {
+    _bannerTimer?.cancel();
+    _bannerTimer = null;
+    if (_recentlyDismissed == null) return;
+    _recentlyDismissed = null;
+    if (!_isDisposed) notifyListeners();
+  }
 
   @override
   void dispose() {
+    _isDisposed = true;
+    _bannerTimer?.cancel();
     _session.removeListener(notifyListeners);
     super.dispose();
   }

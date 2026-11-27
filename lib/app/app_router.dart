@@ -26,6 +26,9 @@ import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import '../slot5_incident_management/views/progress_monitoring_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
 import '../slot5_incident_management/views/verify_report_view.dart';
+import '../slot6_access_control_connection_detection/models/report_comparison.dart';
+import '../slot6_access_control_connection_detection/models/sample_report_comparisons.dart';
+import '../slot6_access_control_connection_detection/views/compare_reports_view.dart';
 import '../slot6_access_control_connection_detection/views/related_incidents_view.dart';
 import 'app_routes.dart';
 
@@ -101,13 +104,10 @@ abstract final class AppRouter {
         );
       case AppRoutes.incidentHistory:
         return _page(_incidentHistory(settings.arguments), settings);
-      // Slot 6. Comparison data exists only for ITP-2026-0098, which gets
-      // the real screen in a later batch; until then all show a placeholder.
+      // Slot 6. Comparison data exists only for ITP-2026-0098; the other
+      // suggestions keep a placeholder.
       case AppRoutes.compareReports:
-        return _page(
-          const RoutePlaceholder(title: 'Compare Reports'),
-          settings,
-        );
+        return _page(_compareReports(settings.arguments), settings);
       case AppRoutes.evidenceAccess:
         return _page(
           const RoutePlaceholder(title: 'Manage Evidence & Access'),
@@ -186,6 +186,15 @@ abstract final class AppRouter {
             incidentNumber: incidentNumber! as String,
             events: events,
           );
+  }
+
+  /// Only suggestions with sample comparison data get the real screen.
+  static Widget _compareReports(Object? matchReference) {
+    final ReportComparison? comparison =
+        sampleReportComparisons[matchReference];
+    return comparison == null
+        ? const RoutePlaceholder(title: 'Compare Reports')
+        : CompareReportsView(comparison: comparison);
   }
 
   static MaterialPageRoute<dynamic> _page(
