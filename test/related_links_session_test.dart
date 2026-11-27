@@ -36,6 +36,19 @@ void main() {
       expect(notified, 2);
     });
 
+    test('A dismissal keeps its reason until it is restored', () {
+      final RelatedLinksSession session = RelatedLinksSession();
+      addTearDown(session.dispose);
+
+      session.dismiss('ITP-2026-0098', reason: 'Different person');
+      expect(session.reasonFor('ITP-2026-0098'), 'Different person');
+      expect(session.reasonFor('ITP-2026-0071'), isNull);
+
+      session.restore('ITP-2026-0098');
+      expect(session.isDismissed('ITP-2026-0098'), isFalse);
+      expect(session.reasonFor('ITP-2026-0098'), isNull);
+    });
+
     test('Each new session starts empty', () {
       final RelatedLinksSession first = RelatedLinksSession()
         ..dismiss('ITP-2026-0044');

@@ -20,4 +20,19 @@ class PageOpener {
       _isNavigating = false;
     }
   }
+
+  /// Like [open], but completes with the value the page closed with.
+  ///
+  /// Completes with null when the page closes without a value, for example
+  /// with Back, or when an extra call is ignored.
+  Future<Object?> openForResult(String route, {Object? arguments}) async {
+    if (_isNavigating) return null;
+
+    _isNavigating = true;
+    try {
+      return await _navigator.pushNamed<Object?>(route, arguments: arguments);
+    } finally {
+      _isNavigating = false;
+    }
+  }
 }
