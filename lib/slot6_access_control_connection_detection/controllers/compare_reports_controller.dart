@@ -1,36 +1,52 @@
 import 'package:flutter/widgets.dart';
 
+import '../../app/app_routes.dart';
 import '../../shared/utils/personnel_tabs.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
+import '../models/case_link.dart';
+import '../models/incident_case.dart';
 import '../models/report_comparison.dart';
+import '../models/sample_incident_cases.dart';
 import 'related_links_session.dart';
 
-/// Handles Figma 6.2 Compare Reports and the 6.4 Dismiss sheet.
+/// Handles Figma 6.2 Compare Reports, the 6.3 Confirm sheet and the 6.4
+/// Dismiss sheet.
 ///
-/// Dismissing changes only [session], which is never saved. Confirm link
-/// (Figma 6.3) comes in a later batch.
+/// Dismissing and linking change only [session], which is never saved, and
+/// no one is notified.
 ///
 /// NOT PROTECTED: real authentication must guard this page before release.
 class CompareReportsController extends ChangeNotifier {
   CompareReportsController(
     NavigatorState navigator,
     this._session,
-    this.comparison,
-  ) : _navigator = navigator,
-      _tabs = PersonnelTabs(navigator);
+    this.comparison, {
+    DateTime Function()? clock,
+  }) : _navigator = navigator,
+       _tabs = PersonnelTabs(navigator),
+       _clock = clock ?? DateTime.now;
 
   final NavigatorState _navigator;
   final PersonnelTabs _tabs;
+  final DateTime Function() _clock;
 
   /// Shared with other screens. This controller does not own it.
   final RelatedLinksSession _session;
   final ReportComparison comparison;
 
-  bool _isDismissing = false;
+  /// Set while a sheet is open, so Dismiss and Confirm link never overlap.
+  bool _isBusy = false;
   bool _isDisposed = false;
 
   /// A reason is required: anything other than spaces.
   static bool isValidReason(String text) => text.trim().isNotEmpty;
+
+  /// The case the suggested match is already in, from sample data.
+  IncidentCase? get existingCase => sampleIncidentCases[comparison.caseNumber];
+
+  /// Linking needs an existing case. Figma shows no other path.
+  bool get canConfirmLink =>
+      existingCase != null && !_session.isLinked(comparison.matchReference);
 
   void goBack() => _navigator.maybePop();
 
@@ -43,9 +59,9 @@ class CompareReportsController extends ChangeNotifier {
   /// [askReason] completes with null when the sheet is cancelled or closed:
   /// then nothing changes and this page stays open.
   Future<void> dismiss({required Future<String?> Function() askReason}) async {
-    if (_isDismissing) return;
+    if (_isBusy) return;
 
-    _isDismissing = true;
+    _isBusy = true;
     try {
       final String? reason = (await askReason())?.trim();
       if (_isDisposed || reason == null || !isValidReason(reason)) return;
@@ -53,7 +69,35 @@ class CompareReportsController extends ChangeNotifier {
       _session.dismiss(comparison.matchReference, reason: reason);
       _navigator.pop(comparison.matchReference);
     } finally {
-      _isDismissing = false;
+      _isBusy = false;
+    }
+  }
+
+  /// Asks for confirmation, then links this report into the existing case
+  /// and opens Case Details (Figma 6.6) with only the dashboard below.
+  ///
+  /// [confirm] completes with false when the sheet is cancelled or closed:
+  /// then nothing changes and this page stays open.
+  Future<void> confirmLink({required Future<bool> Function() confirm}) async {
+    final IncidentCase? incidentCase = existingCase;
+    if (_isBusy || incidentCase == null || !canConfirmLink) return;
+
+    _isBusy = true;
+    try {
+      if (!await confirm() || _isDisposed) return;
+
+      final bool isNew = _session.link(
+        comparison.matchReference,
+        CaseLink(
+          caseNumber: incidentCase.caseNumber,
+          addedReference: comparison.thisReference,
+          confirmedBy: sampleConfirmingOfficer,
+          confirmedAt: _clock(),
+        ),
+      );
+      if (isNew) _tabs.openAboveDashboard(AppRoutes.caseDetails);
+    } finally {
+      _isBusy = false;
     }
   }
 

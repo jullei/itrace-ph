@@ -11,6 +11,7 @@ import '../models/report_comparison.dart';
 import 'related_links_session_holder.dart';
 import 'widgets/compare_header_card.dart';
 import 'widgets/comparison_table.dart';
+import 'widgets/confirm_link_sheet.dart';
 import 'widgets/decision_buttons.dart';
 import 'widgets/dismiss_reason_sheet.dart';
 import 'widgets/report_pair_tiles.dart';
@@ -54,6 +55,15 @@ class _CompareReportsViewState extends State<CompareReportsView>
   void _dismiss() =>
       controller.dismiss(askReason: () => DismissReasonSheet.show(context));
 
+  void _confirmLink() => controller.confirmLink(
+    confirm: () => ConfirmLinkSheet.show(
+      context,
+      thisReference: controller.comparison.thisReference,
+      matchReference: controller.comparison.matchReference,
+      incidentCase: controller.existingCase!,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final ReportComparison comparison = controller.comparison;
@@ -89,11 +99,11 @@ class _CompareReportsViewState extends State<CompareReportsView>
                 const SizedBox(height: PersonnelSizes.space16),
                 DecisionButtons(
                   first: ActionButton(label: 'Dismiss', onTap: _dismiss),
-                  // Figma 6.3 comes in the next batch.
-                  second: const ActionButton(
+                  // Figma 6.3. Needs the match's existing case.
+                  second: ActionButton(
                     label: 'Confirm link',
                     kind: ActionKind.primary,
-                    onTap: null,
+                    onTap: controller.canConfirmLink ? _confirmLink : null,
                   ),
                 ),
               ],

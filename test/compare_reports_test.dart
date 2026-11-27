@@ -271,13 +271,15 @@ void main() {
       );
     });
 
-    testWidgets('Dismiss and Confirm link sit side by side; Confirm is off', (
+    // Since S3, Confirm link is on: it opens Figma 6.3, tested in
+    // confirm_link_test.dart.
+    testWidgets('Dismiss and Confirm link sit side by side; both work', (
       tester,
     ) async {
       await loadInter(tester);
       await openCompare(tester);
       final Finder confirm = find.widgetWithText(ActionButton, 'Confirm link');
-      expect(tester.widget<ActionButton>(confirm).onTap, isNull);
+      expect(tester.widget<ActionButton>(confirm).onTap, isNotNull);
       expect(tester.widget<ActionButton>(dismissButton).onTap, isNotNull);
       expect(tester.getCenter(dismissButton).dy, tester.getCenter(confirm).dy);
       expect(
@@ -287,13 +289,6 @@ void main() {
       for (final button in [dismissButton, confirm]) {
         expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
       }
-
-      // Tapping the disabled button changes nothing.
-      await tester.ensureVisible(confirm);
-      await tester.tap(confirm, warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(compareScreen, findsOneWidget);
-      expect(sheet, findsNothing);
     });
   });
 

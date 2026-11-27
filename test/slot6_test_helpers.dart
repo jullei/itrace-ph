@@ -105,6 +105,27 @@ final Finder confirmDismissButton = find.widgetWithText(
   'Dismiss and record reason',
 );
 
+/// 6.2's Confirm link button.
+final Finder confirmLinkButton = find.widgetWithText(
+  ActionButton,
+  'Confirm link',
+);
+
+/// 6.3's main button.
+final Finder confirmCaseButton = find.widgetWithText(
+  ActionButton,
+  'Confirm and update case',
+);
+
+/// Confirm link, then Confirm and update case.
+Future<void> confirmLinkVia(WidgetTester tester) async {
+  await doubleTap(tester, confirmLinkButton);
+  await tester.ensureVisible(confirmCaseButton);
+  await tester.pumpAndSettle();
+  await tester.tap(confirmCaseButton);
+  await tester.pumpAndSettle();
+}
+
 /// Dismiss, type [reason], then confirm.
 Future<void> dismissWithReason(WidgetTester tester, String reason) async {
   await doubleTap(tester, dismissButton);

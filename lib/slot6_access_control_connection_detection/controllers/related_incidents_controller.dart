@@ -41,10 +41,14 @@ class RelatedIncidentsController extends ChangeNotifier {
 
   LinkCheck get check => sampleLinkCheck;
 
-  /// Suggestions not dismissed, most likely first.
+  /// Suggestions not dismissed or linked, most likely first.
   List<RelatedSuggestion> get visibleSuggestions =>
       sampleRelatedSuggestions
-          .where((suggestion) => !_session.isDismissed(suggestion.reference))
+          .where(
+            (suggestion) =>
+                !_session.isDismissed(suggestion.reference) &&
+                !_session.isLinked(suggestion.reference),
+          )
           .toList()
         ..sort((a, b) => a.confidence.index.compareTo(b.confidence.index));
 

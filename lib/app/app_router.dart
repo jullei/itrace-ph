@@ -27,7 +27,9 @@ import '../slot5_incident_management/views/progress_monitoring_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
 import '../slot5_incident_management/views/verify_report_view.dart';
 import '../slot6_access_control_connection_detection/models/report_comparison.dart';
+import '../slot6_access_control_connection_detection/models/sample_incident_cases.dart';
 import '../slot6_access_control_connection_detection/models/sample_report_comparisons.dart';
+import '../slot6_access_control_connection_detection/views/case_details_view.dart';
 import '../slot6_access_control_connection_detection/views/compare_reports_view.dart';
 import '../slot6_access_control_connection_detection/views/related_incidents_view.dart';
 import 'app_routes.dart';
@@ -108,6 +110,14 @@ abstract final class AppRouter {
       // suggestions keep a placeholder.
       case AppRoutes.compareReports:
         return _page(_compareReports(settings.arguments), settings);
+      // The only sample case, opened after a link is confirmed.
+      case AppRoutes.caseDetails:
+        return _page(
+          CaseDetailsView(incidentCase: sampleIncidentCases['CASE-021']!),
+          settings,
+        );
+      case AppRoutes.addReport:
+        return _page(const RoutePlaceholder(title: 'Add Report'), settings);
       case AppRoutes.evidenceAccess:
         return _page(
           const RoutePlaceholder(title: 'Manage Evidence & Access'),
