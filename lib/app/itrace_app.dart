@@ -1,13 +1,29 @@
 import 'package:flutter/material.dart';
 
 import '../shared/constants/app_constants.dart';
+import '../slot6_access_control_connection_detection/controllers/related_links_scope.dart';
+import '../slot6_access_control_connection_detection/controllers/related_links_session.dart';
 import 'app_router.dart';
 import 'app_routes.dart';
 import 'app_theme.dart';
 
 /// Root widget: connects the theme and the navigation.
-class ITraceApp extends StatelessWidget {
+class ITraceApp extends StatefulWidget {
   const ITraceApp({super.key});
+
+  @override
+  State<ITraceApp> createState() => _ITraceAppState();
+}
+
+class _ITraceAppState extends State<ITraceApp> {
+  /// Related-incident choices for as long as the app runs. Never saved.
+  final RelatedLinksSession _relatedLinks = RelatedLinksSession();
+
+  @override
+  void dispose() {
+    _relatedLinks.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +33,9 @@ class ITraceApp extends StatelessWidget {
       theme: AppTheme.light,
       initialRoute: AppRoutes.splash,
       onGenerateRoute: AppRouter.onGenerateRoute,
+      // Above the navigator, so every page shares the same session.
+      builder: (context, child) =>
+          RelatedLinksScope(session: _relatedLinks, child: child!),
     );
   }
 }

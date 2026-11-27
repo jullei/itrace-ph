@@ -24,6 +24,7 @@ import 'package:itraceph/slot5_incident_management/views/widgets/report_filter_c
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_summary_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/reporter_card.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
 
 final Finder detail = find.byType(ReportDetailView);
 
@@ -424,19 +425,19 @@ void main() {
       'dashboard': openDetail,
       'list': openDetailFromList,
     };
-    const Map<String, String> tabs = {
-      'Related': 'Related Incidents',
-      'Access': 'Manage Evidence & Access',
+    final Map<String, Finder> tabs = {
+      'Related': find.byType(RelatedIncidentsView),
+      'Access': find.widgetWithText(AppBar, 'Manage Evidence & Access'),
     };
 
     entries.forEach((from, open) {
-      tabs.forEach((label, title) {
+      tabs.forEach((label, page) {
         testWidgets('$label, opened from the $from, clears to the dashboard', (
           tester,
         ) async {
           await open(tester);
           await doubleTap(tester, inNav(label));
-          expect(find.widgetWithText(AppBar, title), findsOneWidget);
+          expect(page, findsOneWidget);
           for (final Type page in [IncidentReportsView, ReportDetailView]) {
             expect(find.byType(page, skipOffstage: false), findsNothing);
           }

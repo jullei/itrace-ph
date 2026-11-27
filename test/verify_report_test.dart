@@ -22,6 +22,7 @@ import 'package:itraceph/slot5_incident_management/views/widgets/report_summary_
 import 'package:itraceph/slot5_incident_management/views/widgets/stat_tile.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/verify_confirm_sheet.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/verify_success_sheet.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
 
 const List<String> labels = [
   'Submitted information reviewed',
@@ -580,21 +581,21 @@ void main() {
   });
 
   group('Tabs', () {
-    const Map<String, String> tabs = {
-      'Related': 'Related Incidents',
-      'Access': 'Manage Evidence & Access',
+    final Map<String, Finder> tabs = {
+      'Related': find.byType(RelatedIncidentsView),
+      'Access': find.widgetWithText(AppBar, 'Manage Evidence & Access'),
     };
 
     for (final fromList in [false, true]) {
       final String from = fromList ? 'list' : 'dashboard';
 
-      tabs.forEach((label, title) {
+      tabs.forEach((label, page) {
         testWidgets('$label, opened from the $from, clears to the dashboard', (
           tester,
         ) async {
           await openVerify(tester, fromList: fromList);
           await doubleTap(tester, inNav(label));
-          expect(find.widgetWithText(AppBar, title), findsOneWidget);
+          expect(page, findsOneWidget);
           await back(tester);
           expectOnlyDashboard();
         });
