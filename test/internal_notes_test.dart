@@ -13,6 +13,7 @@ import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_vie
 import 'package:itraceph/slot5_incident_management/views/widgets/note_composer.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/bottom_action_bar.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
 
 const String demoNote =
     'Demo only. Notes cannot be written or saved, and this page is not '
@@ -296,16 +297,16 @@ void main() {
   });
 
   group('Tabs', () {
-    const Map<String, String> tabs = {
-      'Related': 'Related Incidents',
-      'Access': 'Manage Evidence & Access',
+    final Map<String, Finder> tabs = {
+      'Related': find.byType(RelatedIncidentsView),
+      'Access': find.widgetWithText(AppBar, 'Manage Evidence & Access'),
     };
 
-    tabs.forEach((label, title) {
+    tabs.forEach((label, page) {
       testWidgets('$label clears to the dashboard', (tester) async {
         await openNotes(tester);
         await doubleTap(tester, inNav(label));
-        expect(find.widgetWithText(AppBar, title), findsOneWidget);
+        expect(page, findsOneWidget);
         await back(tester);
         expectOnlyDashboard();
         await doubleTap(tester, inNav('Records'));

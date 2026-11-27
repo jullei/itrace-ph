@@ -203,12 +203,9 @@ void main() {
 
   final Map<String, (Finder, String)> actions = {
     'Bell': (bell, 'Notifications'),
-    'Related tab': (inNav('Related'), 'Related Incidents'),
+    // The Related tab and "Identify Related Incidents" open the real Figma
+    // 6.1 screen. They are tested in related_incidents_test.dart.
     'Access tab': (inNav('Access'), 'Manage Evidence & Access'),
-    'Identify Related Incidents': (
-      find.text('Identify Related Incidents'),
-      'Related Incidents',
-    ),
     'Manage Evidence & Access': (
       find.text('Manage Evidence & Access'),
       'Manage Evidence & Access',

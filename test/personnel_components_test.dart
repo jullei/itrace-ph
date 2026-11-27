@@ -24,6 +24,7 @@ const Map<String, (String, Object?)> screens = {
   'Internal Notes': (AppRoutes.internalNotes, 'INC-00122'),
   'Progress Monitoring': (AppRoutes.progressMonitoring, 'INC-00122'),
   'Incident History': (AppRoutes.incidentHistory, 'INC-00122'),
+  'Related Incidents': (AppRoutes.relatedIncidents, null),
 };
 
 Future<void> open(

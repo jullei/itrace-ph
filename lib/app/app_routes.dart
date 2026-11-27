@@ -21,6 +21,7 @@ abstract final class AppRoutes {
   static const String incidentHistory = '/incident-history';
   static const String incidentRecords = '/incident-records';
   static const String relatedIncidents = '/related-incidents';
+  static const String compareReports = '/compare-reports';
   static const String evidenceAccess = '/evidence-access';
   static const String register = '/register';
   static const String publicDashboard = '/public-dashboard';

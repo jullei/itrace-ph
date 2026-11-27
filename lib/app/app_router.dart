@@ -26,6 +26,7 @@ import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import '../slot5_incident_management/views/progress_monitoring_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
 import '../slot5_incident_management/views/verify_report_view.dart';
+import '../slot6_access_control_connection_detection/views/related_incidents_view.dart';
 import 'app_routes.dart';
 
 /// Decides which screen to show for each route name.
@@ -69,6 +70,8 @@ abstract final class AppRouter {
         return _page(_internalNotes(settings.arguments), settings);
       case AppRoutes.progressMonitoring:
         return _page(_progressMonitoring(settings.arguments), settings);
+      case AppRoutes.relatedIncidents:
+        return _page(const RelatedIncidentsView(), settings);
 
       // TODO: Replace these placeholders with the real screens.
       case AppRoutes.reportingUserLogin:
@@ -98,9 +101,11 @@ abstract final class AppRouter {
         );
       case AppRoutes.incidentHistory:
         return _page(_incidentHistory(settings.arguments), settings);
-      case AppRoutes.relatedIncidents:
+      // Slot 6. Comparison data exists only for ITP-2026-0098, which gets
+      // the real screen in a later batch; until then all show a placeholder.
+      case AppRoutes.compareReports:
         return _page(
-          const RoutePlaceholder(title: 'Related Incidents'),
+          const RoutePlaceholder(title: 'Compare Reports'),
           settings,
         );
       case AppRoutes.evidenceAccess:

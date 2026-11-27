@@ -10,6 +10,7 @@ import 'package:itraceph/slot5_incident_management/views/incident_reports_view.d
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_filter_chip.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
 
 const List<String> allIds = ['0124', '0123', '0122', '0121', '0119', '0115'];
 
@@ -159,12 +160,12 @@ void main() {
       expect(reports, findsOneWidget);
     });
 
-    const Map<String, String> tabs = {
-      'Related': 'Related Incidents',
-      'Access': 'Manage Evidence & Access',
+    final Map<String, Finder> tabs = {
+      'Related': find.byType(RelatedIncidentsView),
+      'Access': find.widgetWithText(AppBar, 'Manage Evidence & Access'),
     };
 
-    tabs.forEach((label, title) {
+    tabs.forEach((label, page) {
       testWidgets('$label replaces this tab, with the dashboard underneath', (
         tester,
       ) async {
@@ -172,8 +173,10 @@ void main() {
         await tester.tap(inNav(label));
         await tester.tap(inNav(label), warnIfMissed: false);
         await tester.pumpAndSettle();
-        expect(find.widgetWithText(AppBar, title), findsOneWidget);
-        expect(find.text('Not implemented yet'), findsOneWidget);
+        expect(page, findsOneWidget);
+        if (label == 'Access') {
+          expect(find.text('Not implemented yet'), findsOneWidget);
+        }
 
         await back(tester);
         expectOnDashboard();
