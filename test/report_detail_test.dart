@@ -25,6 +25,7 @@ import 'package:itraceph/slot5_incident_management/views/widgets/report_list_car
 import 'package:itraceph/slot5_incident_management/views/widgets/report_summary_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/reporter_card.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/views/evidence_access_view.dart';
 
 final Finder detail = find.byType(ReportDetailView);
 
@@ -427,7 +428,7 @@ void main() {
     };
     final Map<String, Finder> tabs = {
       'Related': find.byType(RelatedIncidentsView),
-      'Access': find.widgetWithText(AppBar, 'Manage Evidence & Access'),
+      'Access': find.byType(EvidenceAccessView),
     };
 
     entries.forEach((from, open) {

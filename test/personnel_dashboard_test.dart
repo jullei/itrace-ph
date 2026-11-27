@@ -205,11 +205,8 @@ void main() {
     'Bell': (bell, 'Notifications'),
     // The Related tab and "Identify Related Incidents" open the real Figma
     // 6.1 screen. They are tested in related_incidents_test.dart.
-    'Access tab': (inNav('Access'), 'Manage Evidence & Access'),
-    'Manage Evidence & Access': (
-      find.text('Manage Evidence & Access'),
-      'Manage Evidence & Access',
-    ),
+    // The Access tab and "Manage Evidence & Access" open the real Figma
+    // 6.10 screen. They are tested in evidence_access_test.dart.
     // The first report has a real detail screen, tested separately.
     for (int i = 1; i < cards.length; i++)
       'Review Report ${i + 1}': (

@@ -23,6 +23,7 @@ import 'package:itraceph/slot5_incident_management/views/widgets/stat_tile.dart'
 import 'package:itraceph/slot5_incident_management/views/widgets/verify_confirm_sheet.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/verify_success_sheet.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
+import 'package:itraceph/slot6_access_control_connection_detection/views/evidence_access_view.dart';
 
 const List<String> labels = [
   'Submitted information reviewed',
@@ -583,7 +584,7 @@ void main() {
   group('Tabs', () {
     final Map<String, Finder> tabs = {
       'Related': find.byType(RelatedIncidentsView),
-      'Access': find.widgetWithText(AppBar, 'Manage Evidence & Access'),
+      'Access': find.byType(EvidenceAccessView),
     };
 
     for (final fromList in [false, true]) {
