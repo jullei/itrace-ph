@@ -25,7 +25,7 @@ import 'package:itraceph/slot5_incident_management/views/widgets/report_list_car
 import 'package:itraceph/slot5_incident_management/views/widgets/report_summary_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/reporter_card.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
-import 'package:itraceph/slot6_access_control_connection_detection/views/evidence_access_view.dart';
+import 'package:itraceph/slot5_incident_management/views/personnel_access_view.dart';
 
 final Finder detail = find.byType(ReportDetailView);
 
@@ -174,7 +174,8 @@ void main() {
       await doubleTap(tester, find.text('Review Report'));
       expect(detail, findsOneWidget);
 
-      await tester.tap(backArrow);
+      // The arrow is Figma's Back to Home; the system Back returns here.
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(IncidentReportsView), findsOneWidget);
       expect(find.text('gabrielle'), findsOneWidget);
@@ -301,7 +302,7 @@ void main() {
     });
   });
 
-  testWidgets('Only the arrow, Home, link and buttons are tappable', (
+  testWidgets('Only the arrow, link and buttons are tappable', (
     tester,
   ) async {
     await openDetail(tester);
@@ -314,8 +315,9 @@ void main() {
         findsNothing,
       );
     }
-    // Back arrow and "Review all" in the page, four actions in the bar.
-    // The nav is counted separately.
+    // The Back to Home arrow and "Review all" in the page, four actions in
+    // the bar. Figma 5.3 has no separate Home icon. The nav is counted
+    // separately.
     final int all = find
         .descendant(
           of: find.byType(ReportDetailView),
@@ -330,7 +332,7 @@ void main() {
         )
         .evaluate()
         .length;
-    expect(all - nav, 7);
+    expect(all - nav, 6);
   });
 
   group('Action bar', () {
@@ -428,7 +430,8 @@ void main() {
     };
     final Map<String, Finder> tabs = {
       'Related': find.byType(RelatedIncidentsView),
-      'Access': find.byType(EvidenceAccessView),
+      // The Access tab opens Figma 5.12 Personnel Access, not 6.10.
+      'Access': find.byType(PersonnelAccessView),
     };
 
     entries.forEach((from, open) {

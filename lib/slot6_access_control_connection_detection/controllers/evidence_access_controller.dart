@@ -32,8 +32,8 @@ class EvidenceAccessController extends ChangeNotifier {
   final Map<String, bool> _changed = {};
   bool _isOpening = false;
 
-  /// For example "For ITP-2026-0131".
-  String get subtitle => 'For ${access.reportReference}';
+  /// Figma: for example "ITP-2026-0131 · Fake loan app: upfront fee".
+  String get subtitle => '${access.reportReference} · ${access.reportTitle}';
 
   bool canOpen(AccessPermission permission) =>
       _changed[permission.id] ?? permission.canOpen;

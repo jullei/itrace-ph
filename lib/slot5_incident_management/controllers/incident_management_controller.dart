@@ -6,7 +6,7 @@ import '../../shared/utils/personnel_tabs.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../models/incident_details.dart';
 import '../models/incident_record.dart';
-import '../models/sample_incident_records.dart';
+import '../services/incident_record_source.dart';
 
 /// Provides one incident's information and handles the screen's actions.
 ///
@@ -15,9 +15,13 @@ import '../models/sample_incident_records.dart';
 ///
 /// NOT PROTECTED: real authentication must guard this page before release.
 class IncidentManagementController {
-  IncidentManagementController(this._navigator, this.details)
-    : _pages = PageOpener(_navigator),
-      _tabs = PersonnelTabs(_navigator);
+  IncidentManagementController(
+    this._navigator,
+    this.details, {
+    IncidentRecordSource source = incidentRecordSource,
+  }) : _pages = PageOpener(_navigator),
+       _tabs = PersonnelTabs(_navigator),
+       record = source.find(details.incidentNumber)!;
 
   final NavigatorState _navigator;
   final PageOpener _pages;
@@ -25,9 +29,7 @@ class IncidentManagementController {
 
   final IncidentDetails details;
 
-  late final IncidentRecord record = sampleIncidentRecords.firstWhere(
-    (record) => record.incidentNumber == details.incidentNumber,
-  );
+  final IncidentRecord record;
 
   void goBack() => _navigator.maybePop();
 

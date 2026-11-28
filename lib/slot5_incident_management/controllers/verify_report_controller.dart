@@ -5,8 +5,8 @@ import '../../shared/utils/personnel_tabs.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../models/incident_report.dart';
 import '../models/report_details.dart';
-import '../models/sample_personnel_data.dart';
 import '../models/verification_check.dart';
+import '../services/incident_report_source.dart';
 
 /// Keeps the checklist and runs the verification steps.
 ///
@@ -16,11 +16,12 @@ import '../models/verification_check.dart';
 ///
 /// NOT PROTECTED: real authentication must guard this page before release.
 class VerifyReportController extends ChangeNotifier {
-  VerifyReportController(this._navigator, ReportDetails details)
-    : _tabs = PersonnelTabs(_navigator),
-      report = sampleReports.firstWhere(
-        (report) => report.reference == details.reference,
-      );
+  VerifyReportController(
+    this._navigator,
+    ReportDetails details, {
+    IncidentReportSource source = incidentReportSource,
+  }) : _tabs = PersonnelTabs(_navigator),
+       report = source.find(details.reference)!;
 
   final NavigatorState _navigator;
   final PersonnelTabs _tabs;

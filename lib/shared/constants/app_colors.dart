@@ -23,6 +23,11 @@ abstract final class AppColors {
   static const Color statusNewBackground = Color(0xFFFFEBD9);
   static const Color statusNewText = Color(0xFFA3460A);
 
+  // Figma 5.12 permission lists. No color style names in Figma.
+  static const Color allowedText = Color(0xFF2E7A3E);
+  static const Color allowedTint = Color(0xFFDDEFE0);
+  static const Color restrictedText = Color(0xFF7D7371);
+
   // "Needs information" status. No color style name in Figma.
   static const Color statusInfoBackground = Color(0xFFE3EEFB);
   static const Color statusInfoText = Color(0xFF1F4E8C);

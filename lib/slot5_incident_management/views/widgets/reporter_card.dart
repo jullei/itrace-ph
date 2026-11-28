@@ -27,9 +27,14 @@ class ReporterCard extends StatelessWidget {
             name,
             style: AppTextStyles.itemTitle.copyWith(color: AppColors.textDark),
           ),
-          // One detail per line, so none is split.
-          Text(details.reporterEmail, style: metaStyle),
-          Text(details.reporterPhone, style: metaStyle),
+          // Figma: email and phone on one line. When there is no room the
+          // phone moves to the next line whole, so neither is split.
+          Wrap(
+            children: [
+              Text('${details.reporterEmail} · ', style: metaStyle),
+              Text(details.reporterPhone, style: metaStyle),
+            ],
+          ),
           Text(details.reporterNote, style: metaStyle),
         ],
       ),

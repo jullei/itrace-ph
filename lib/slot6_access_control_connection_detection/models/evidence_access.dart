@@ -6,6 +6,7 @@ import 'evidence_record.dart';
 class EvidenceAccess {
   const EvidenceAccess({
     required this.reportReference,
+    required this.reportTitle,
     required this.files,
     required this.permissions,
     required this.log,
@@ -13,6 +14,9 @@ class EvidenceAccess {
 
   /// For example "ITP-2026-0131".
   final String reportReference;
+
+  /// For example "Fake loan app: upfront fee".
+  final String reportTitle;
   final List<EvidenceRecord> files;
   final List<AccessPermission> permissions;
 

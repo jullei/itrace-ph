@@ -6,7 +6,7 @@ import '../../shared/utils/personnel_tabs.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../models/evidence_item.dart';
 import '../models/report_access.dart';
-import '../models/sample_report_access.dart';
+import '../services/report_access_source.dart';
 
 /// Handles Figma 6.7 Report, Evidence & Status and 6.8 Anonymous Reporter.
 ///
@@ -19,11 +19,14 @@ class ReportAccessController extends ChangeNotifier {
     NavigatorState navigator,
     this.report, {
     DateTime Function()? clock,
-  }) : _navigator = navigator,
+    ReportAccessSource source = reportAccessSource,
+  }) : _viewingOfficer = source.viewingOfficer,
+       _navigator = navigator,
        _pages = PageOpener(navigator),
        _tabs = PersonnelTabs(navigator),
        openedAt = (clock ?? DateTime.now)();
 
+  final String _viewingOfficer;
   final NavigatorState _navigator;
   final PageOpener _pages;
   final PersonnelTabs _tabs;
@@ -47,7 +50,7 @@ class ReportAccessController extends ChangeNotifier {
     final String time =
         '${openedAt.hour.toString().padLeft(2, '0')}:'
         '${openedAt.minute.toString().padLeft(2, '0')}';
-    return '$sampleViewingOfficer viewed this report · Today $time';
+    return '$_viewingOfficer viewed this report · Today $time';
   }
 
   /// Shows another file in the preview. Nothing else changes.

@@ -8,7 +8,7 @@ import '../models/case_activity.dart';
 import '../models/case_link.dart';
 import '../models/case_report.dart';
 import '../models/incident_case.dart';
-import '../models/sample_incident_cases.dart';
+import '../services/incident_case_source.dart';
 import 'related_links_session.dart';
 
 /// Handles Figma 6.6 Case Details.
@@ -23,6 +23,7 @@ class CaseDetailsController extends ChangeNotifier {
     this._session,
     this._case, {
     DateTime Function()? clock,
+    this._cases = incidentCaseSource,
   }) : _navigator = navigator,
        _pages = PageOpener(navigator),
        _tabs = PersonnelTabs(navigator),
@@ -30,6 +31,7 @@ class CaseDetailsController extends ChangeNotifier {
     _session.addListener(notifyListeners);
   }
 
+  final IncidentCaseSource _cases;
   final NavigatorState _navigator;
   final PageOpener _pages;
   final PersonnelTabs _tabs;
@@ -47,7 +49,7 @@ class CaseDetailsController extends ChangeNotifier {
   IncidentCase get incidentCase {
     IncidentCase current = _case;
     for (final link in _links) {
-      final CaseReport? report = sampleLinkableReports[link.addedReference];
+      final CaseReport? report = _cases.findLinkableReport(link.addedReference);
       if (report != null) current = current.withReportAdded(report);
     }
     return current;

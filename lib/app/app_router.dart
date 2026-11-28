@@ -13,9 +13,8 @@ import '../slot1_public_access/views/welcome_view.dart';
 import '../slot5_incident_management/models/incident_details.dart';
 import '../slot5_incident_management/models/progress_event.dart';
 import '../slot5_incident_management/models/report_details.dart';
-import '../slot5_incident_management/models/sample_incident_details.dart';
-import '../slot5_incident_management/models/sample_progress_events.dart';
-import '../slot5_incident_management/models/sample_report_details.dart';
+import '../slot5_incident_management/services/incident_record_source.dart';
+import '../slot5_incident_management/services/incident_report_source.dart';
 import '../slot5_incident_management/views/evidence_review_view.dart';
 import '../slot5_incident_management/views/incident_history_view.dart';
 import '../slot5_incident_management/views/incident_management_view.dart';
@@ -25,22 +24,24 @@ import '../slot5_incident_management/views/internal_notes_view.dart';
 import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import '../slot5_incident_management/views/progress_monitoring_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
+import '../slot5_incident_management/views/personnel_access_view.dart';
+import '../slot5_incident_management/views/personnel_notifications_view.dart';
 import '../slot5_incident_management/views/verify_report_view.dart';
 import '../slot6_access_control_connection_detection/models/evidence_access.dart';
 import '../slot6_access_control_connection_detection/models/report_access.dart';
-import '../slot6_access_control_connection_detection/models/sample_evidence_access.dart';
 import '../slot6_access_control_connection_detection/models/report_comparison.dart';
-import '../slot6_access_control_connection_detection/models/sample_incident_cases.dart';
-import '../slot6_access_control_connection_detection/models/sample_report_comparisons.dart';
 import '../slot6_access_control_connection_detection/views/case_details_view.dart';
 import '../slot6_access_control_connection_detection/views/compare_reports_view.dart';
 import '../slot6_access_control_connection_detection/services/evidence_access_source.dart';
+import '../slot6_access_control_connection_detection/services/incident_case_source.dart';
+import '../slot6_access_control_connection_detection/services/related_incidents_source.dart';
 import '../slot6_access_control_connection_detection/services/report_access_source.dart';
 import '../slot6_access_control_connection_detection/views/access_denied_view.dart';
 import '../slot6_access_control_connection_detection/views/evidence_access_view.dart';
 import '../slot6_access_control_connection_detection/views/related_incidents_view.dart';
 import '../slot6_access_control_connection_detection/views/report_access_view.dart';
 import 'app_routes.dart';
+import 'placeholder_pages.dart';
 
 /// Decides which screen to show for each route name.
 abstract final class AppRouter {
@@ -89,29 +90,23 @@ abstract final class AppRouter {
       // TODO: Replace these placeholders with the real screens.
       case AppRoutes.reportingUserLogin:
         return _page(
-          const RoutePlaceholder(title: 'Reporting User Login'),
+          _placeholder(PlaceholderPages.reportingUserLogin),
           settings,
         );
-      // Personnel placeholders. These are not protected either.
+      // Figma 5.11 — Personnel Notifications.
       case AppRoutes.personnelNotifications:
-        return _page(const RoutePlaceholder(title: 'Notifications'), settings);
+        return _page(const PersonnelNotificationsView(), settings);
       case AppRoutes.requestInformation:
         return _page(
-          const RoutePlaceholder(title: 'Request Additional Information'),
+          _placeholder(PlaceholderPages.requestInformation),
           settings,
         );
       case AppRoutes.rejectReport:
-        return _page(const RoutePlaceholder(title: 'Reject Report'), settings);
+        return _page(_placeholder(PlaceholderPages.rejectReport), settings);
       case AppRoutes.assignIncident:
-        return _page(
-          const RoutePlaceholder(title: 'Assign Incident'),
-          settings,
-        );
+        return _page(_placeholder(PlaceholderPages.assignIncident), settings);
       case AppRoutes.resolveIncident:
-        return _page(
-          const RoutePlaceholder(title: 'Resolve Incident'),
-          settings,
-        );
+        return _page(_placeholder(PlaceholderPages.resolveIncident), settings);
       case AppRoutes.incidentHistory:
         return _page(_incidentHistory(settings.arguments), settings);
       // Slot 6. Comparison data exists only for ITP-2026-0098; the other
@@ -121,25 +116,25 @@ abstract final class AppRouter {
       // The only sample case, opened after a link is confirmed.
       case AppRoutes.caseDetails:
         return _page(
-          CaseDetailsView(incidentCase: sampleIncidentCases['CASE-021']!),
+          CaseDetailsView(incidentCase: incidentCaseSource.find('CASE-021')!),
           settings,
         );
       case AppRoutes.addReport:
-        return _page(const RoutePlaceholder(title: 'Add Report'), settings);
+        return _page(_placeholder(PlaceholderPages.addReport), settings);
       case AppRoutes.reportAccess:
         return _page(_reportAccess(settings.arguments), settings);
       case AppRoutes.evidenceAccess:
         return _page(_evidenceAccess(settings.arguments), settings);
+      // Figma 5.12 — Personnel Access (account, role, permissions, logout).
+      case AppRoutes.personnelAccess:
+        return _page(const PersonnelAccessView(), settings);
       // Route only: no screen links here. A server refusing access would.
       case AppRoutes.accessDenied:
         return _page(const AccessDeniedView(), settings);
       case AppRoutes.register:
-        return _page(const RoutePlaceholder(title: 'Registration'), settings);
+        return _page(_placeholder(PlaceholderPages.register), settings);
       case AppRoutes.reportingGuide:
-        return _page(
-          const RoutePlaceholder(title: 'Reporting Guide'),
-          settings,
-        );
+        return _page(_placeholder(PlaceholderPages.reportingGuide), settings);
 
       default:
         return _page(
@@ -151,45 +146,56 @@ abstract final class AppRouter {
 
   /// Reports without sample details keep a placeholder.
   static Widget _reportDetail(Object? reference) {
-    final ReportDetails? details = sampleReportDetails[reference];
+    final ReportDetails? details = reference is String
+        ? incidentReportSource.findDetails(reference)
+        : null;
     return details == null
-        ? const RoutePlaceholder(title: 'Report Detail')
+        ? _placeholder(PlaceholderPages.reportDetail)
         : ReportDetailView(details: details);
   }
 
   static Widget _evidenceReview(Object? reference) {
-    final ReportDetails? details = sampleReportDetails[reference];
+    final ReportDetails? details = reference is String
+        ? incidentReportSource.findDetails(reference)
+        : null;
     return details == null
-        ? const RoutePlaceholder(title: 'Evidence Review')
+        ? _placeholder(PlaceholderPages.evidenceReview)
         : EvidenceReviewView(details: details);
   }
 
   static Widget _verifyReport(Object? reference) {
-    final ReportDetails? details = sampleReportDetails[reference];
+    final ReportDetails? details = reference is String
+        ? incidentReportSource.findDetails(reference)
+        : null;
     return details == null
-        ? const RoutePlaceholder(title: 'Verify Report')
+        ? _placeholder(PlaceholderPages.verifyReport)
         : VerifyReportView(details: details);
   }
 
   /// Records without sample details, and 5.5's Proceed, keep a placeholder.
   static Widget _incidentManagement(Object? incidentNumber) {
-    final IncidentDetails? details = sampleIncidentDetails[incidentNumber];
+    final IncidentDetails? details = incidentNumber is String
+        ? incidentRecordSource.findDetails(incidentNumber)
+        : null;
     return details == null
-        ? const RoutePlaceholder(title: 'Incident Management')
+        ? _placeholder(PlaceholderPages.incidentManagement)
         : IncidentManagementView(details: details);
   }
 
   static Widget _internalNotes(Object? incidentNumber) {
-    return sampleIncidentDetails.containsKey(incidentNumber)
+    return incidentNumber is String &&
+            incidentRecordSource.findDetails(incidentNumber) != null
         ? const InternalNotesView()
-        : const RoutePlaceholder(title: 'Internal Notes');
+        : _placeholder(PlaceholderPages.internalNotes);
   }
 
   /// Only incidents with a sample timeline get the real screen.
   static Widget _progressMonitoring(Object? incidentNumber) {
-    final List<ProgressEvent>? events = sampleProgressEvents[incidentNumber];
+    final List<ProgressEvent>? events = incidentNumber is String
+        ? incidentRecordSource.findEvents(incidentNumber)
+        : null;
     return events == null
-        ? const RoutePlaceholder(title: 'Progress Monitoring')
+        ? _placeholder(PlaceholderPages.progressMonitoring)
         : ProgressMonitoringView(
             incidentNumber: incidentNumber! as String,
             events: events,
@@ -199,9 +205,11 @@ abstract final class AppRouter {
   /// Only incidents with a sample event log get the real screen. 5.3 passes
   /// no incident, so it keeps the placeholder.
   static Widget _incidentHistory(Object? incidentNumber) {
-    final List<ProgressEvent>? events = sampleProgressEvents[incidentNumber];
+    final List<ProgressEvent>? events = incidentNumber is String
+        ? incidentRecordSource.findEvents(incidentNumber)
+        : null;
     return events == null
-        ? const RoutePlaceholder(title: 'Incident History')
+        ? _placeholder(PlaceholderPages.incidentHistory)
         : IncidentHistoryView(
             incidentNumber: incidentNumber! as String,
             events: events,
@@ -210,10 +218,11 @@ abstract final class AppRouter {
 
   /// Only suggestions with sample comparison data get the real screen.
   static Widget _compareReports(Object? matchReference) {
-    final ReportComparison? comparison =
-        sampleReportComparisons[matchReference];
+    final ReportComparison? comparison = matchReference is String
+        ? relatedIncidentsSource.findComparison(matchReference)
+        : null;
     return comparison == null
-        ? const RoutePlaceholder(title: 'Compare Reports')
+        ? _placeholder(PlaceholderPages.compareReports)
         : CompareReportsView(comparison: comparison);
   }
 
@@ -223,20 +232,23 @@ abstract final class AppRouter {
         ? reportAccessSource.find(reference)
         : null;
     return report == null
-        ? const RoutePlaceholder(title: 'Report Details')
+        ? _placeholder(PlaceholderPages.reportAccess)
         : ReportAccessView(report: report);
   }
 
-  /// Figma 6.10. Without a reference, as from the Access tab or the
-  /// dashboard, it shows the sample report's evidence.
+  /// Figma 6.10. Without a reference, as from the dashboard row, it shows
+  /// the source's default report.
   static Widget _evidenceAccess(Object? reference) {
     final EvidenceAccess? access = evidenceAccessSource.find(
-      reference is String ? reference : defaultEvidenceReference,
+      reference is String ? reference : evidenceAccessSource.defaultReference,
     );
     return access == null
-        ? const RoutePlaceholder(title: 'Manage Evidence & Access')
+        ? _placeholder(PlaceholderPages.evidenceAccess)
         : EvidenceAccessView(access: access);
   }
+
+  static Widget _placeholder(PlaceholderPage page) =>
+      RoutePlaceholder(title: page.title);
 
   static MaterialPageRoute<dynamic> _page(
     Widget screen,

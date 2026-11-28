@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/constants/app_constants.dart';
-import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/info_pill.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
@@ -59,7 +58,9 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
                 ),
                 const SizedBox(height: 12),
                 StatGrid(counts: _controller.statusCounts),
-                // Reports come first: they are the work to be done.
+                // Figma 5.1: the functions, then the latest reports.
+                const SectionHeading(title: 'Administrative functions'),
+                _buildFunctions(),
                 SectionHeading(
                   title: 'Latest submitted',
                   trailing: SectionLink(
@@ -68,8 +69,6 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
                   ),
                 ),
                 _buildLatestReports(),
-                const SectionHeading(title: 'Administrative functions'),
-                _buildFunctions(),
               ],
             ),
           ),
@@ -113,10 +112,11 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
   Widget _buildLatestReports() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PersonnelSizes.listGap,
+      // Figma: 10 px between the latest reports.
+      spacing: 10,
       children: [
         for (final report in _controller.latestReports)
-          ReportListCard(
+          ReportListCard.latest(
             report: report,
             // The dashboard uses Figma's shorter category names.
             categoryLabel: report.dashboardCategory,

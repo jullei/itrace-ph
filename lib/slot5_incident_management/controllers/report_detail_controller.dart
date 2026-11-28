@@ -6,7 +6,7 @@ import '../../shared/utils/personnel_tabs.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../models/incident_report.dart';
 import '../models/report_details.dart';
-import '../models/sample_personnel_data.dart';
+import '../services/incident_report_source.dart';
 
 /// Provides one report's information and handles the screen's actions.
 ///
@@ -15,28 +15,25 @@ import '../models/sample_personnel_data.dart';
 /// NOT PROTECTED: real authentication must guard this page before release,
 /// because it shows a person's contact details.
 class ReportDetailController {
-  ReportDetailController(this._navigator, this.details)
-    : _pages = PageOpener(_navigator),
-      _tabs = PersonnelTabs(_navigator);
+  ReportDetailController(
+    NavigatorState navigator,
+    this.details, {
+    IncidentReportSource source = incidentReportSource,
+  }) : report = source.find(details.reference)!,
+       _pages = PageOpener(navigator),
+       _tabs = PersonnelTabs(navigator);
 
-  final NavigatorState _navigator;
   final PageOpener _pages;
   final PersonnelTabs _tabs;
 
   final ReportDetails details;
 
-  late final IncidentReport report = sampleReports.firstWhere(
-    (report) => report.reference == details.reference,
-  );
+  final IncidentReport report;
 
-  /// Files without their own tile, shown as "+1 more".
-  int get moreEvidenceCount =>
-      details.evidenceFiles.length - details.evidenceLabels.length;
 
-  void goBack() => _navigator.maybePop();
-
-  /// Same as the Home tab: leaves exactly one dashboard. A second tap finds
-  /// the dashboard already on top and does nothing.
+  /// Figma 5.3's Back to Home. Same as the Home tab: leaves exactly one
+  /// dashboard. A second tap finds the dashboard already on top and does
+  /// nothing. The system Back still returns to the previous page.
   void goHome() => _tabs.open(PersonnelTab.home);
 
   void openTab(PersonnelTab tab) => _tabs.open(tab);

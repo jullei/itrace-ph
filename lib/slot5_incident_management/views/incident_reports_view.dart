@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
-import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../controllers/incident_reports_controller.dart';
 import '../models/incident_report.dart';
 import '../models/report_filter.dart';
 import 'widgets/report_filter_chip.dart';
+import 'widgets/back_to_home_title.dart';
 import 'widgets/report_list_card.dart';
 import 'widgets/report_search_field.dart';
 
@@ -46,9 +46,10 @@ class _IncidentReportsViewState extends State<IncidentReportsView> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
+          // Figma: the Back to Home arrow is 4 px from the top.
           padding: const EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            8,
+            4,
             AppConstants.personnelPadding,
             16,
           ),
@@ -56,18 +57,10 @@ class _IncidentReportsViewState extends State<IncidentReportsView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Incident Reports',
-                  style: AppTextStyles.personnelTitle.copyWith(
-                    color: AppColors.textDark,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Review and manage submitted reports',
-                  style: AppTextStyles.meta.copyWith(
-                    color: AppColors.textMuted,
-                  ),
+                BackToHomeTitle(
+                  title: 'Incident Reports',
+                  subtitle: 'Review and manage submitted reports',
+                  onBackToHome: _controller.goHome,
                 ),
                 const SizedBox(height: 10),
                 ReportSearchField(onChanged: _controller.search),
@@ -122,7 +115,7 @@ class _IncidentReportsViewState extends State<IncidentReportsView> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PersonnelSizes.listGap,
+      spacing: ReportListCard.listGap,
       children: [
         for (final report in reports)
           ReportListCard(

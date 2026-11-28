@@ -8,7 +8,7 @@ import '../../shared/utils/personnel_tabs.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../models/link_check.dart';
 import '../models/related_suggestion.dart';
-import '../models/sample_related_incidents.dart';
+import '../services/related_incidents_source.dart';
 import 'related_links_session.dart';
 
 /// Handles Figma 6.1 Related Incident Suggestions and its 6.5 state.
@@ -18,10 +18,13 @@ import 'related_links_session.dart';
 ///
 /// NOT PROTECTED: real authentication must guard this page before release.
 class RelatedIncidentsController extends ChangeNotifier {
-  RelatedIncidentsController(NavigatorState navigator, this._session)
-    : _navigator = navigator,
-      _pages = PageOpener(navigator),
-      _tabs = PersonnelTabs(navigator) {
+  RelatedIncidentsController(
+    NavigatorState navigator,
+    this._session, {
+    this._source = relatedIncidentsSource,
+  }) : _navigator = navigator,
+       _pages = PageOpener(navigator),
+       _tabs = PersonnelTabs(navigator) {
     _session.addListener(notifyListeners);
   }
 
@@ -39,11 +42,13 @@ class RelatedIncidentsController extends ChangeNotifier {
   Timer? _bannerTimer;
   bool _isDisposed = false;
 
-  LinkCheck get check => sampleLinkCheck;
+  final RelatedIncidentsSource _source;
+
+  LinkCheck get check => _source.check;
 
   /// Suggestions not dismissed or linked, most likely first.
   List<RelatedSuggestion> get visibleSuggestions =>
-      sampleRelatedSuggestions
+      _source.suggestions
           .where(
             (suggestion) =>
                 !_session.isDismissed(suggestion.reference) &&
@@ -57,7 +62,7 @@ class RelatedIncidentsController extends ChangeNotifier {
   /// Figma 6.1 says "found"; after a dismissal, 6.5 says "left".
   String get headline {
     final int count = visibleSuggestions.length;
-    final bool hasDismissed = count < sampleRelatedSuggestions.length;
+    final bool hasDismissed = count < _source.suggestions.length;
     final String links = count == 1 ? 'possible link' : 'possible links';
     return '$count $links ${hasDismissed ? 'left' : 'found'}';
   }

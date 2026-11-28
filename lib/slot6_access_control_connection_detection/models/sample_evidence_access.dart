@@ -20,6 +20,7 @@ const String defaultEvidenceReference = 'ITP-2026-0131';
 /// day of [now]. The others keep their November 20 dates.
 EvidenceAccess sampleEvidenceAccess(DateTime now) => EvidenceAccess(
   reportReference: defaultEvidenceReference,
+  reportTitle: 'Fake loan app: upfront fee',
   files: const [
     EvidenceRecord(
       fileName: 'screenshot-1.png',

@@ -33,7 +33,7 @@ class PermissionsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CardLabel('Who can open this evidence'),
+          const CardLabel('Who can open this evidence · Dimmed = fixed'),
           const SizedBox(height: PersonnelSizes.space4),
           for (int i = 0; i < permissions.length; i++) ...[
             if (i > 0) const Divider(height: 1, color: AppColors.softGrey),
