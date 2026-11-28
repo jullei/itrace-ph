@@ -9,6 +9,7 @@ import 'package:itraceph/app/app_theme.dart';
 import 'package:itraceph/shared/constants/app_colors.dart';
 import 'package:itraceph/shared/widgets/demo_note.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
+import 'package:itraceph/slot5_incident_management/views/personnel_access_view.dart';
 import 'package:itraceph/shared/widgets/personnel_top_bar.dart';
 import 'package:itraceph/shared/widgets/route_placeholder.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
@@ -63,28 +64,21 @@ AccessSwitch switchIn(WidgetTester tester, String name) => tester.widget(
 
 void main() {
   group('Entry paths', () {
-    testWidgets('The Access tab opens 6.10 above one dashboard', (
+    // The Access tab now routes to Personnel Access (5.12), not 6.10.
+    // Full tab-routing coverage lives in personnel_access_test.dart.
+    testWidgets('The Access tab opens PersonnelAccessView, not 6.10', (
       tester,
     ) async {
       await openDashboard(tester);
       await doubleTap(tester, inNav('Access'));
-      expect(screen, findsOneWidget);
-      expect(find.byType(EvidenceAccessView, skipOffstage: false), findsOne);
-      expect(
-        find.byType(PersonnelDashboardView, skipOffstage: false),
-        findsOneWidget,
-      );
+      // PersonnelAccessView (5.12) is shown, not EvidenceAccessView (6.10).
+      expect(find.byType(PersonnelAccessView, skipOffstage: false), findsOneWidget);
+      expect(screen, findsNothing);
       expect(
         tester
             .widget<PersonnelBottomNav>(find.byType(PersonnelBottomNav))
             .selectedTab,
         PersonnelTab.access,
-      );
-      await back(tester);
-      expect(find.byType(PersonnelDashboardView), findsOneWidget);
-      expect(
-        find.byType(EvidenceAccessView, skipOffstage: false),
-        findsNothing,
       );
     });
 
@@ -114,17 +108,23 @@ void main() {
       await doubleTap(tester, caseRowOf('ITP-2026-0131'));
       await doubleTap(tester, find.text('View evidence · 3 files'));
       expect(screen, findsOneWidget);
-      expect(find.text('For ITP-2026-0131'), findsOneWidget);
+      expect(find.text('ITP-2026-0131 · Fake loan app: upfront fee'), findsOneWidget);
       await back(tester);
       expect(find.byType(ReportAccessView), findsOneWidget);
       expect(find.text('Reporter chose to stay anonymous'), findsOneWidget);
     });
 
-    testWidgets('Access does nothing while 6.10 is open', (tester) async {
+    // The Access tab now goes to PersonnelAccessView (5.12). Double-tapping
+    // while already on that screen does nothing (PersonnelTabs guard).
+    testWidgets('Access does nothing while PersonnelAccessView is open', (tester) async {
       await openDashboard(tester);
       await doubleTap(tester, inNav('Access'));
       await doubleTap(tester, inNav('Access'));
-      expect(find.byType(EvidenceAccessView, skipOffstage: false), findsOne);
+      // Still on Personnel Access; not duplicated.
+      expect(
+        find.byType(PersonnelAccessView, skipOffstage: false),
+        findsOneWidget,
+      );
     });
 
     testWidgets('An unknown report keeps the placeholder', (tester) async {
@@ -156,7 +156,7 @@ void main() {
       tester,
     ) async {
       await pump610(tester);
-      expect(find.text('For ITP-2026-0131'), findsOneWidget);
+      expect(find.text('ITP-2026-0131 · Fake loan app: upfront fee'), findsOneWidget);
       expect(find.text('EVIDENCE FILES · SAMPLE FILES'), findsOneWidget);
       for (final (name, details) in [
         ('screenshot-1.png', '1.2 MB · PNG'),
@@ -289,7 +289,7 @@ void main() {
     ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pump610(tester);
-      expect(find.text('WHO CAN OPEN THIS EVIDENCE'), findsOneWidget);
+      expect(find.text('WHO CAN OPEN THIS EVIDENCE · DIMMED = FIXED'), findsOneWidget);
 
       for (final (name, scope, fixed) in [
         ('Reporter', 'Own report only', true),
@@ -370,12 +370,16 @@ void main() {
       expect(track('J. Reyes'), AppColors.burgundy);
     });
 
+    // The Access tab now goes to 5.12, so this test uses the dashboard row
+    // (Manage Evidence & Access) to reach 6.10 as the report-specific flow.
     testWidgets('A switch change is dropped after leaving 6.10', (
       tester,
     ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await openDashboard(tester);
-      await doubleTap(tester, inNav('Access'));
+      // Dashboard row → Manage Evidence & Access (6.10).
+      await doubleTap(tester, find.text('Manage Evidence & Access'));
+      expect(screen, findsOneWidget);
       expect(switchIn(tester, 'J. Reyes').isOn, isTrue);
 
       await tester.tap(rowOf('J. Reyes'));
@@ -394,7 +398,7 @@ void main() {
       );
 
       // Nothing was saved: the sample state is back.
-      await doubleTap(tester, inNav('Access'));
+      await doubleTap(tester, find.text('Manage Evidence & Access'));
       expect(screen, findsOneWidget);
       expect(switchIn(tester, 'J. Reyes').isOn, isTrue);
       expect(
@@ -514,7 +518,7 @@ void main() {
       await pump610(tester);
       const Set<String> allowed = {
         'Manage Evidence & Access',
-        'For ITP-2026-0131',
+        'ITP-2026-0131 · Fake loan app: upfront fee',
         'EVIDENCE FILES · SAMPLE FILES',
         'screenshot-1.png',
         '1.2 MB · PNG',
@@ -523,7 +527,7 @@ void main() {
         'payment-receipt.pdf',
         '340 KB · PDF',
         'Open',
-        'WHO CAN OPEN THIS EVIDENCE',
+        'WHO CAN OPEN THIS EVIDENCE · DIMMED = FIXED',
         'Reporter',
         'Own report only',
         'J. Reyes',
@@ -597,7 +601,7 @@ void main() {
       await first;
 
       expect(controller.timeLabel(controller.access.log.first), 'Today, 10:40');
-      expect(controller.subtitle, 'For ITP-2026-0131');
+      expect(controller.subtitle, 'ITP-2026-0131 · Fake loan app: upfront fee');
     });
 
     test('The app uses the sample source', () {

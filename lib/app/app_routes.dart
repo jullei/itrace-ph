@@ -33,4 +33,5 @@ abstract final class AppRoutes {
   static const String safetyTips = '/safety-tips';
   static const String about = '/about';
   static const String reportingGuide = '/reporting-guide';
+  static const String personnelAccess = '/personnel-access';
 }

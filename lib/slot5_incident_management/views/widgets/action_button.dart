@@ -17,6 +17,10 @@ enum ActionKind {
 
   /// Minor actions, for example viewing history. Text only.
   quiet,
+
+  /// Leaving, for example Log out (Figma 5.12). White with a Deep Burgundy
+  /// outline and label.
+  exit,
 }
 
 /// Full-width action button for the personnel screens and sheets.
@@ -64,6 +68,11 @@ class ActionButton extends StatelessWidget {
         AppColors.deepBurgundy,
       ),
       ActionKind.quiet => (Colors.transparent, AppColors.burgundy, null),
+      ActionKind.exit => (
+        AppColors.pureWhite,
+        AppColors.deepBurgundy,
+        AppColors.deepBurgundy,
+      ),
     };
 
     return Semantics(

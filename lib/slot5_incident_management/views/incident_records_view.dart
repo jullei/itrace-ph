@@ -8,6 +8,7 @@ import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../controllers/incident_records_controller.dart';
 import '../models/incident_record.dart';
+import 'widgets/back_to_home_title.dart';
 import 'widgets/report_list_card.dart';
 import 'widgets/report_search_field.dart';
 
@@ -44,9 +45,10 @@ class _IncidentRecordsViewState extends State<IncidentRecordsView> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
+          // Figma: the Back to Home arrow is 4 px from the top.
           padding: const EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            8,
+            4,
             AppConstants.personnelPadding,
             16,
           ),
@@ -54,18 +56,10 @@ class _IncidentRecordsViewState extends State<IncidentRecordsView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Incident Records',
-                  style: AppTextStyles.personnelTitle.copyWith(
-                    color: AppColors.textDark,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Verified incidents with an INC- record',
-                  style: AppTextStyles.meta.copyWith(
-                    color: AppColors.textMuted,
-                  ),
+                BackToHomeTitle(
+                  title: 'Incident Records',
+                  subtitle: 'Verified incidents with an INC- record',
+                  onBackToHome: _controller.goHome,
                 ),
                 const SizedBox(height: 10),
                 ReportSearchField(
@@ -103,7 +97,7 @@ class _IncidentRecordsViewState extends State<IncidentRecordsView> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: PersonnelSizes.listGap,
+      spacing: ReportListCard.listGap,
       children: [
         for (final record in records)
           ReportListCard(

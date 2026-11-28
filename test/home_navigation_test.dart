@@ -79,14 +79,10 @@ Future<void> openDashboard(
 }
 
 /// How to reach each screen, and the screen Back returns to.
+///
+/// 5.3 Report Detail is not here: in Figma its arrow is Back to Home and it
+/// has no Home icon. It is tested below.
 final Map<Type, (Future<void> Function(WidgetTester), Type)> screens = {
-  ReportDetailView: (
-    (tester) async {
-      await doubleTap(tester, inNav('Reports'));
-      await doubleTap(tester, find.text('Review Report').first);
-    },
-    IncidentReportsView,
-  ),
   EvidenceReviewView: (
     (tester) async {
       await doubleTap(tester, inNav('Reports'));
@@ -142,7 +138,11 @@ void expectOnlyDashboard(WidgetTester tester) {
     find.byType(PersonnelDashboardView, skipOffstage: false),
     findsOneWidget,
   );
-  for (final Type type in [...screens.keys, IncidentReportsView]) {
+  for (final Type type in [
+    ...screens.keys,
+    ReportDetailView,
+    IncidentReportsView,
+  ]) {
     expect(find.byType(type, skipOffstage: false), findsNothing);
   }
   expect(find.byType(IncidentRecordsView, skipOffstage: false), findsNothing);
@@ -226,6 +226,80 @@ void main() {
         expectOnlyDashboard(tester);
       });
     });
+  });
+
+  /// Figma's "Back to Home" arrow on 5.3 and 5.10. Needs semantics on.
+  Finder backToHome() => find.bySemanticsLabel('Back to Home');
+
+  final Map<String, Future<void> Function(WidgetTester)> backToHomeScreens = {
+    '5.3 Report Detail, from the Reports list': (tester) async {
+      await doubleTap(tester, inNav('Reports'));
+      await doubleTap(tester, find.text('Review Report').first);
+      expect(find.byType(ReportDetailView), findsOneWidget);
+    },
+    '5.3 Report Detail, from the dashboard': (tester) async {
+      await doubleTap(tester, find.text('Review Report').first);
+      expect(find.byType(ReportDetailView), findsOneWidget);
+    },
+    '5.10 Incident Records': (tester) async {
+      await doubleTap(tester, inNav('Records'));
+      expect(find.byType(IncidentRecordsView), findsOneWidget);
+    },
+  };
+
+  backToHomeScreens.forEach((name, open) {
+    group('Back to Home on $name', () {
+      testWidgets('Tapped twice, it leaves exactly one dashboard', (
+        tester,
+      ) async {
+        final SemanticsHandle handle = tester.ensureSemantics();
+        await openDashboard(tester);
+        await open(tester);
+        expect(
+          tester.getSemantics(backToHome()),
+          isSemantics(
+            label: 'Back to Home',
+            isButton: true,
+            hasTapAction: true,
+          ),
+        );
+        await doubleTap(tester, backToHome());
+        expectOnlyDashboard(tester);
+        handle.dispose();
+      });
+
+      testWidgets('It is the Figma arrow, with no extra Home icon', (
+        tester,
+      ) async {
+        await openDashboard(tester);
+        await open(tester);
+        expect(backArrow, findsOneWidget);
+        expect(home, findsNothing);
+        expect(tester.getSize(backArrow).width, greaterThanOrEqualTo(32));
+      });
+    });
+  });
+
+  testWidgets('5.10 Back to Home has a 44 x 44 tap area', (tester) async {
+    await openDashboard(tester);
+    await doubleTap(tester, inNav('Records'));
+    final Rect area = tester.getRect(backArrow);
+    expect(area.width, greaterThanOrEqualTo(44));
+    expect(area.height, greaterThanOrEqualTo(44));
+    await tester.tapAt(area.bottomRight - const Offset(2, 2));
+    await tester.pumpAndSettle();
+    expectOnlyDashboard(tester);
+  });
+
+  testWidgets('5.3 system Back still returns to the Reports list', (
+    tester,
+  ) async {
+    await openDashboard(tester);
+    await doubleTap(tester, inNav('Reports'));
+    await doubleTap(tester, find.text('Review Report').first);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(IncidentReportsView), findsOneWidget);
   });
 
   testWidgets('Screens without a top bar have no Home icon', (tester) async {

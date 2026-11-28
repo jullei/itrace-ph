@@ -20,8 +20,8 @@ import 'widgets/permissions_card.dart';
 
 /// Figma 6.10 Manage Evidence & Access. Shows static sample data.
 ///
-/// A tab page: Back returns to where it was opened from, and there is no
-/// Home icon.
+/// A report page under the Reports tab, as in Figma: the Access tab opens
+/// Personnel Access instead. Back returns to where it was opened from.
 class EvidenceAccessView extends StatefulWidget {
   const EvidenceAccessView({super.key, required this.access, this.clock});
 
@@ -77,7 +77,7 @@ class _EvidenceAccessViewState extends State<EvidenceAccessView> {
 
     return Scaffold(
       bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.access,
+        selectedTab: PersonnelTab.reports,
         onSelect: _controller.openTab,
       ),
       body: SafeArea(
@@ -103,7 +103,6 @@ class _EvidenceAccessViewState extends State<EvidenceAccessView> {
                         title: 'Manage Evidence & Access',
                         onBack: _controller.goBack,
                       ),
-                      // Figma names no report; this says which one it is.
                       Text(
                         _controller.subtitle,
                         textAlign: TextAlign.center,

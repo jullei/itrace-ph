@@ -20,7 +20,7 @@ class PersonnelTabs {
       PersonnelTab.reports => AppRoutes.incidentReports,
       PersonnelTab.records => AppRoutes.incidentRecords,
       PersonnelTab.related => AppRoutes.relatedIncidents,
-      PersonnelTab.access => AppRoutes.evidenceAccess,
+      PersonnelTab.access => AppRoutes.personnelAccess,
     };
 
     if (route == null) {

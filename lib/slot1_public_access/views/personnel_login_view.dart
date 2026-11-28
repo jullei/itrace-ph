@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
+import '../../shared/session/personnel_session.dart';
+import '../../shared/session/personnel_session_scope.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/app_text_field.dart';
 import '../../shared/widgets/page_top_bar.dart';
@@ -27,10 +29,22 @@ class _PersonnelLoginViewState extends State<PersonnelLoginView> {
 
   late final PersonnelLoginController _controller;
 
+  /// The app's session. None in some tests.
+  PersonnelSession? _session;
+
   @override
   void initState() {
     super.initState();
-    _controller = PersonnelLoginController(Navigator.of(context));
+    _controller = PersonnelLoginController(
+      Navigator.of(context),
+      session: () => _session,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _session = PersonnelSessionScope.maybeOf(context);
   }
 
   @override

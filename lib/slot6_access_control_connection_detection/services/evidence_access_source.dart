@@ -10,6 +10,9 @@ import '../models/sample_evidence_access.dart';
 abstract interface class EvidenceAccessSource {
   /// The evidence of the report [reference], or null if there is none.
   EvidenceAccess? find(String reference);
+
+  /// The report shown when none is chosen, as from the dashboard row.
+  String get defaultReference;
 }
 
 /// Reads the static sample data. No network, no storage.
@@ -26,6 +29,9 @@ class SampleEvidenceAccessSource implements EvidenceAccessSource {
     );
     return reference == sample.reportReference ? sample : null;
   }
+
+  @override
+  String get defaultReference => defaultEvidenceReference;
 }
 
 /// The source the app uses. Replace this one line to use a backend.

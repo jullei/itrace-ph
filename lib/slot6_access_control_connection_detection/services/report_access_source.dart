@@ -10,6 +10,10 @@ import '../models/sample_report_access.dart';
 abstract interface class ReportAccessSource {
   /// The report with [reference], or null if there is none.
   ReportAccess? find(String reference);
+
+  /// Who is shown as viewing a report. A backend would use the signed-in
+  /// officer.
+  String get viewingOfficer;
 }
 
 /// Reads the static sample reports. No network, no storage.
@@ -18,6 +22,9 @@ class SampleReportAccessSource implements ReportAccessSource {
 
   @override
   ReportAccess? find(String reference) => sampleReportAccess[reference];
+
+  @override
+  String get viewingOfficer => sampleViewingOfficer;
 }
 
 /// The source the app uses. Replace this one line to use a backend.

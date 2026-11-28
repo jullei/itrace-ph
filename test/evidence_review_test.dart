@@ -22,7 +22,7 @@ import 'package:itraceph/slot5_incident_management/views/widgets/evidence_tile.d
 import 'package:itraceph/shared/widgets/demo_note.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
-import 'package:itraceph/slot6_access_control_connection_detection/views/evidence_access_view.dart';
+import 'package:itraceph/slot5_incident_management/views/personnel_access_view.dart';
 
 const Map<String, String> files = {
   'Chat_screenshot.png': 'PNG',
@@ -531,7 +531,8 @@ void main() {
   group('Tabs', () {
     final Map<String, Finder> tabs = {
       'Related': find.byType(RelatedIncidentsView),
-      'Access': find.byType(EvidenceAccessView),
+      // The Access tab opens Figma 5.12 Personnel Access, not 6.10.
+      'Access': find.byType(PersonnelAccessView),
     };
 
     for (final fromList in [false, true]) {

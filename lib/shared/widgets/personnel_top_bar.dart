@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_text_styles.dart';
+import 'whole_words_text.dart';
 
 /// Back arrow with a centered title, for personnel detail screens.
 ///
@@ -14,6 +15,7 @@ class PersonnelTopBar extends StatelessWidget {
     super.key,
     required this.title,
     required this.onBack,
+    this.backLabel = 'Back',
     this.onHome,
     this.padding = const EdgeInsets.only(top: 6, bottom: 12),
   });
@@ -25,6 +27,10 @@ class PersonnelTopBar extends StatelessWidget {
 
   final String title;
   final VoidCallback onBack;
+
+  /// What screen readers call the arrow, for example "Back to Home" when
+  /// it returns to the dashboard instead of the previous page.
+  final String backLabel;
 
   /// Returns to the Personnel Dashboard. No Home icon when null.
   final VoidCallback? onHome;
@@ -39,7 +45,7 @@ class PersonnelTopBar extends StatelessWidget {
         children: [
           Semantics(
             button: true,
-            label: 'Back',
+            label: backLabel,
             child: InkResponse(
               onTap: onBack,
               radius: _iconSize / 2,
@@ -53,7 +59,9 @@ class PersonnelTopBar extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            // With very large text a long word, such as a reference or
+            // "Evidence", shrinks just enough to stay whole.
+            child: WholeWordsText(
               title,
               textAlign: TextAlign.center,
               style: AppTextStyles.detailTitle.copyWith(

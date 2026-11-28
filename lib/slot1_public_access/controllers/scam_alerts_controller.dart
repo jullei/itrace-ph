@@ -2,13 +2,16 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/app_routes.dart';
 import '../../shared/utils/page_opener.dart';
-import '../models/sample_scam_alerts.dart';
 import '../models/scam_alert.dart';
 import '../models/scam_alert_filter.dart';
+import '../services/scam_alert_source.dart';
 
 /// Keeps the selected filter and handles the screen's navigation.
 class ScamAlertsController extends ChangeNotifier {
-  ScamAlertsController(this._navigator) : _pages = PageOpener(_navigator);
+  ScamAlertsController(this._navigator, {this._source = scamAlertSource})
+    : _pages = PageOpener(_navigator);
+
+  final ScamAlertSource _source;
 
   final NavigatorState _navigator;
   final PageOpener _pages;
@@ -21,7 +24,7 @@ class ScamAlertsController extends ChangeNotifier {
   ///
   /// Static sample data until the backend exists.
   List<ScamAlert> get visibleAlerts =>
-      sampleScamAlerts.where(_selectedFilter.matches).toList();
+      _source.alerts.where(_selectedFilter.matches).toList();
 
   void selectFilter(ScamAlertFilter filter) {
     if (filter == _selectedFilter) return;

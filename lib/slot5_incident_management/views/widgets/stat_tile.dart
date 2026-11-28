@@ -5,11 +5,9 @@ import '../../../shared/constants/personnel_sizes.dart';
 import '../../../shared/widgets/status_pill.dart';
 import '../../models/dashboard_summary.dart';
 
-/// Six status tiles, two per row.
+/// Six status tiles, two per row (Figma 5.1): the number above the label.
 ///
-/// Uses short tiles (number beside label) when every label fits on one line.
-/// Otherwise uses Figma's taller tiles (number above label). If even those
-/// would break a word, it shows one tile per row.
+/// If a label would break a word, it shows one tile per row.
 class StatGrid extends StatelessWidget {
   const StatGrid({super.key, required this.counts});
 
@@ -24,14 +22,9 @@ class StatGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final double twoPerRow = (constraints.maxWidth - _gap) / 2;
-        final bool isCompact = counts.every(
-          (count) => StatTile.fitsCompact(count, twoPerRow, scaler),
+        final bool fitsTwo = counts.every(
+          (count) => StatTile.fitsStacked(count, twoPerRow, scaler),
         );
-        final bool fitsTwo =
-            isCompact ||
-            counts.every(
-              (count) => StatTile.fitsStacked(count, twoPerRow, scaler),
-            );
         final int perRow = fitsTwo ? 2 : 1;
 
         return Column(
@@ -45,12 +38,7 @@ class StatGrid extends StatelessWidget {
                   spacing: _gap,
                   children: [
                     for (final count in counts.skip(i).take(perRow))
-                      Expanded(
-                        child: StatTile(
-                          statusCount: count,
-                          isCompact: isCompact,
-                        ),
-                      ),
+                      Expanded(child: StatTile(statusCount: count)),
                   ],
                 ),
               ),
@@ -63,33 +51,21 @@ class StatGrid extends StatelessWidget {
 
 /// Colored tile showing how many reports have one status. Not tappable.
 class StatTile extends StatelessWidget {
-  const StatTile({super.key, required this.statusCount, this.isCompact = true});
+  const StatTile({super.key, required this.statusCount});
 
   static const double _padding = PersonnelSizes.space12;
-  static const double _compactPadding = 10;
-  static const double _numberGap = PersonnelSizes.space8;
 
-  static const TextStyle _numberStyle = AppTextStyles.title;
+  /// Figma: 23.21 px bold on a 28 px line.
+  static const TextStyle _numberStyle = TextStyle(
+    fontFamily: AppTextStyles.fontFamily,
+    fontSize: 23.21,
+    fontWeight: FontWeight.w700,
+    height: 28 / 23.21,
+    letterSpacing: 0,
+  );
   static const TextStyle _labelStyle = AppTextStyles.label;
 
   final StatusCount statusCount;
-
-  /// Number beside the label instead of above it.
-  final bool isCompact;
-
-  /// Whether the label fits on one line beside the number.
-  static bool fitsCompact(
-    StatusCount count,
-    double tileWidth,
-    TextScaler scaler,
-  ) {
-    final double room =
-        tileWidth -
-        2 * _padding -
-        _width('${count.count}', _numberStyle, scaler) -
-        _numberGap;
-    return _width(count.label, _labelStyle, scaler) <= room;
-  }
 
   /// Whether each word of the label fits on a line below the number.
   static bool fitsStacked(
@@ -130,26 +106,15 @@ class StatTile extends StatelessWidget {
     // Read as one item, for example "2 New reports".
     return MergeSemantics(
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: _padding,
-          vertical: isCompact ? _compactPadding : _padding,
-        ),
+        padding: const EdgeInsets.all(_padding),
         decoration: BoxDecoration(
           color: statusCount.status.backgroundColor,
-          borderRadius: BorderRadius.circular(PersonnelSizes.cardRadius),
+          borderRadius: BorderRadius.circular(16.88),
         ),
-        child: isCompact
-            ? Row(
-                children: [
-                  number,
-                  const SizedBox(width: _numberGap),
-                  Expanded(child: label),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [number, label],
-              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [number, label],
+        ),
       ),
     );
   }

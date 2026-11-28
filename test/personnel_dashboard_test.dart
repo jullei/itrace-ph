@@ -12,6 +12,7 @@ import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
 import 'package:itraceph/shared/widgets/status_pill.dart';
 import 'package:itraceph/slot1_public_access/views/personnel_login_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
+import 'package:itraceph/slot5_incident_management/views/personnel_notifications_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/function_row.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/officer_greeting.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
@@ -202,7 +203,8 @@ void main() {
   });
 
   final Map<String, (Finder, String)> actions = {
-    'Bell': (bell, 'Notifications'),
+    // 'Bell' is intentionally excluded: the bell now opens the real Figma 5.11
+    // PersonnelNotificationsView, not a placeholder. See the test below.
     // The Related tab and "Identify Related Incidents" open the real Figma
     // 6.1 screen. They are tested in related_incidents_test.dart.
     // The Access tab and "Manage Evidence & Access" open the real Figma
@@ -237,6 +239,29 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PersonnelDashboardView), findsOneWidget);
     });
+  });
+
+  testWidgets('Bell opens the real Figma 5.11 Notifications screen', (
+    tester,
+  ) async {
+    await openDashboard(tester);
+    await show(tester, bell);
+    await tester.tap(bell);
+    await tester.tap(bell, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    // The real screen is now implemented — no placeholder text.
+    expect(find.byType(PersonnelNotificationsView), findsOneWidget);
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Not implemented yet'), findsNothing);
+    expect(
+      find.byType(PersonnelDashboardView, skipOffstage: false),
+      findsOneWidget,
+    );
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(PersonnelDashboardView), findsOneWidget);
   });
 
   testWidgets('Home is selected and stays here', (tester) async {

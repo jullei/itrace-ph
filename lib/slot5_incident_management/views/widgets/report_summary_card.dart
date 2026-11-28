@@ -44,6 +44,7 @@ class ReportSummaryCard extends StatelessWidget {
               StatusPill(status: report.status),
             ],
           ),
+          // Figma: 6 px above and below the category line.
           const SizedBox(height: 6),
           Text(
             '${report.category} · Submitted ${report.dateLabel}',
@@ -57,41 +58,13 @@ class ReportSummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: PersonnelSizes.space8),
-          _DetailRow(label: 'When', value: details.incidentTime),
-          const SizedBox(height: PersonnelSizes.space2),
-          _DetailRow(label: 'Where', value: details.incidentPlace),
+          // Figma: one line for when and where it happened.
+          Text(
+            'Incident: ${details.incidentTime} · ${details.incidentPlace}',
+            style: metaStyle,
+          ),
         ],
       ),
-    );
-  }
-}
-
-/// A muted label, such as "When", beside its value.
-class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
-
-  /// Keeps the values lined up.
-  static const double _labelWidth = 48;
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextStyle style = AppTextStyles.meta;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: _labelWidth),
-          child: Text(label, style: style.copyWith(color: AppColors.textMuted)),
-        ),
-        const SizedBox(width: PersonnelSizes.space8),
-        Expanded(
-          child: Text(value, style: style.copyWith(color: AppColors.textDark)),
-        ),
-      ],
     );
   }
 }

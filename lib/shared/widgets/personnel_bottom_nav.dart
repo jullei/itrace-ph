@@ -25,12 +25,17 @@ class PersonnelBottomNav extends StatelessWidget {
     super.key,
     required this.selectedTab,
     required this.onSelect,
+    this.isSelectedTappable = false,
   });
 
   final PersonnelTab selectedTab;
 
   /// Called when a tab that is not selected is tapped.
   final ValueChanged<PersonnelTab> onSelect;
+
+  /// For a page that belongs to a tab but is not its own page, such as
+  /// Notifications under Home: the highlighted tab then returns to it.
+  final bool isSelectedTappable;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +61,9 @@ class PersonnelBottomNav extends StatelessWidget {
                   child: _NavItem(
                     tab: tab,
                     isSelected: tab == selectedTab,
-                    onTap: tab == selectedTab ? null : () => onSelect(tab),
+                    onTap: tab == selectedTab && !isSelectedTappable
+                        ? null
+                        : () => onSelect(tab),
                   ),
                 ),
             ],

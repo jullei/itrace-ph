@@ -2,13 +2,17 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/app_routes.dart';
 import '../../shared/utils/page_opener.dart';
-import '../models/sample_scam_alerts.dart';
 import '../models/scam_alert.dart';
+import '../services/scam_alert_source.dart';
 
 /// Provides the dashboard's content and handles its actions.
 class PublicDashboardController {
-  PublicDashboardController(NavigatorState navigator)
-    : _pages = PageOpener(navigator);
+  PublicDashboardController(
+    NavigatorState navigator, {
+    this._source = scamAlertSource,
+  }) : _pages = PageOpener(navigator);
+
+  final ScamAlertSource _source;
 
   final PageOpener _pages;
 
@@ -16,7 +20,7 @@ class PublicDashboardController {
 
   /// Static sample data until the backend exists.
   List<ScamAlert> get latestAlerts =>
-      sampleScamAlerts.take(_latestAlertCount).toList();
+      _source.alerts.take(_latestAlertCount).toList();
 
   Future<void> logIn() => _pages.open(AppRoutes.accountType);
 

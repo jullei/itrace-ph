@@ -6,7 +6,7 @@ import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../models/case_link.dart';
 import '../models/incident_case.dart';
 import '../models/report_comparison.dart';
-import '../models/sample_incident_cases.dart';
+import '../services/incident_case_source.dart';
 import 'related_links_session.dart';
 
 /// Handles Figma 6.2 Compare Reports, the 6.3 Confirm sheet and the 6.4
@@ -22,10 +22,12 @@ class CompareReportsController extends ChangeNotifier {
     this._session,
     this.comparison, {
     DateTime Function()? clock,
+    this._cases = incidentCaseSource,
   }) : _navigator = navigator,
        _tabs = PersonnelTabs(navigator),
        _clock = clock ?? DateTime.now;
 
+  final IncidentCaseSource _cases;
   final NavigatorState _navigator;
   final PersonnelTabs _tabs;
   final DateTime Function() _clock;
@@ -41,8 +43,11 @@ class CompareReportsController extends ChangeNotifier {
   /// A reason is required: anything other than spaces.
   static bool isValidReason(String text) => text.trim().isNotEmpty;
 
-  /// The case the suggested match is already in, from sample data.
-  IncidentCase? get existingCase => sampleIncidentCases[comparison.caseNumber];
+  /// The case the suggested match is already in.
+  IncidentCase? get existingCase {
+    final String? caseNumber = comparison.caseNumber;
+    return caseNumber == null ? null : _cases.find(caseNumber);
+  }
 
   /// Linking needs an existing case. Figma shows no other path.
   bool get canConfirmLink =>
@@ -91,7 +96,7 @@ class CompareReportsController extends ChangeNotifier {
         CaseLink(
           caseNumber: incidentCase.caseNumber,
           addedReference: comparison.thisReference,
-          confirmedBy: sampleConfirmingOfficer,
+          confirmedBy: _cases.confirmingOfficer,
           confirmedAt: _clock(),
         ),
       );

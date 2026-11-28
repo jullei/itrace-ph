@@ -84,10 +84,12 @@ class _ReportDetailViewState extends State<ReportDetailView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Figma 5.3: the arrow is Back to Home. It opens the dashboard,
+            // not the list this report was opened from.
             PersonnelTopBar(
               title: _controller.report.reference,
-              onBack: _controller.goBack,
-              onHome: _controller.goHome,
+              onBack: _controller.goHome,
+              backLabel: 'Back to Home',
             ),
             ReportSummaryCard(
               report: _controller.report,
@@ -120,7 +122,8 @@ class _ReportDetailViewState extends State<ReportDetailView> {
   Widget _buildEvidence() {
     return EvidenceTileRow(
       labels: _controller.details.evidenceLabels,
-      moreCount: _controller.moreEvidenceCount,
+      // Figma 5.3: three tiles and no "+1 more"; Review all opens every file.
+      moreCount: 0,
     );
   }
 
