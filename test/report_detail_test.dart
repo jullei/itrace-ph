@@ -168,7 +168,7 @@ void main() {
     ) async {
       await openDashboard(tester);
       await doubleTap(tester, inNav('Reports'));
-      await tester.tap(find.widgetWithText(ReportFilterChip, 'New'));
+      await tester.tap(find.widgetWithText(ReportFilterChip, 'Submitted'));
       await tester.enterText(find.byType(TextField), 'gabrielle');
       await tester.pumpAndSettle();
       await doubleTap(tester, find.text('Review Report'));
@@ -185,7 +185,7 @@ void main() {
             .widgetList<ReportFilterChip>(find.byType(ReportFilterChip))
             .singleWhere((chip) => chip.isSelected)
             .label,
-        'New',
+        'Submitted',
       );
     });
 
@@ -239,18 +239,15 @@ void main() {
     expect(textsIn(PersonnelTopBar), ['ITP-2026-0124']);
     expect(textsIn(ReportSummaryCard), [
       'Online selling scam',
-      'New',
-      'Online selling scam · Submitted Nov 21, 2026',
+      'Submitted',
+      'Online shopping scam · Submitted Nov 21, 2026',
       'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
           'right after payment and stopped replying.',
-      'When',
-      'Nov 21, 2026, 8:15 PM',
-      'Where',
-      'Facebook Marketplace, Quezon City',
+      'Incident: Nov 21, 2026, 8:15 PM · Facebook Marketplace, Quezon City',
     ]);
     expect(textsIn(ReporterCard), [
       'Gabrielle Lim',
-      'gabrielle.lim@email.com',
+      'gabrielle.lim@email.com · ',
       '+63 917 123 4567',
       'Reporting User · Verified email',
     ]);
@@ -258,7 +255,6 @@ void main() {
       'Chat screenshot',
       'Payment receipt',
       'Seller profile',
-      '+1 more',
     ]);
     // The main action first.
     expect(
@@ -482,14 +478,14 @@ void main() {
       expect(size.width, 358);
       expect(size.height, greaterThanOrEqualTo(48));
     }
-    // Four tiles in one row (83.5 wide), or two rows of two if a word would
-    // not fit. The test font is wider than Inter, so here it is two rows.
+    // Three tiles in one row (114 wide), or two per row (175) or one per row
+    // (358) if a word would not fit.
     final List<Size> tiles = [
-      for (int i = 0; i < 4; i++)
+      for (int i = 0; i < 3; i++)
         tester.getSize(find.byType(EvidenceTile).at(i)),
     ];
     expect(tiles.map((size) => size.width).toSet(), hasLength(1));
-    expect(tiles.first.width, anyOf(83.5, 175));
+    expect(tiles.first.width, anyOf(114, 175, 358));
     expect(tiles.first.height, 64);
   });
 
@@ -528,22 +524,20 @@ void main() {
     expect(colors['Reject Report'], isNot(colors['Verify Report']));
   });
 
-  testWidgets('"+1 more" counts the files without a tile', (tester) async {
-    final SemanticsHandle handle = tester.ensureSemantics();
+  testWidgets('Three tiles and no "+1 more", as in Figma 5.3', (tester) async {
     await openDetail(tester);
     final ReportDetails details = sampleReportDetails['ITP-2026-0124']!;
+    // One file has no tile; "Review all" is the way to every file.
     expect(details.evidenceFiles.length - details.evidenceLabels.length, 1);
-    final Finder more = find.widgetWithText(EvidenceTile, '+1 more');
+    expect(find.byType(EvidenceTile), findsNWidgets(3));
+    expect(find.text('+1 more'), findsNothing);
     expect(
-      tester.getSemantics(more),
-      isSemantics(label: '1 more file', hasTapAction: false),
-    );
-    // Not tappable: "Review all" is the only way to the files.
-    expect(
-      find.ancestor(of: more, matching: find.bySubtype<InkResponse>()),
+      find.descendant(
+        of: find.byType(EvidenceTile),
+        matching: find.bySubtype<InkResponse>(),
+      ),
       findsNothing,
     );
-    handle.dispose();
   });
 
   for (final (Size size, double scale) in [
@@ -583,18 +577,18 @@ void main() {
     });
   }
 
-  testWidgets('When and Where come from separate fields', (tester) async {
+  testWidgets('When and where come from separate fields, on one line', (
+    tester,
+  ) async {
     await openDetail(tester);
     final ReportDetails details = sampleReportDetails['ITP-2026-0124']!;
     expect(details.incidentTime, 'Nov 21, 2026, 8:15 PM');
     expect(details.incidentPlace, 'Facebook Marketplace, Quezon City');
     expect(
-      tester.getRect(find.text('When')).top,
-      tester.getRect(find.text(details.incidentTime)).top,
-    );
-    expect(
-      tester.getRect(find.text('Where')).top,
-      tester.getRect(find.text(details.incidentPlace)).top,
+      find.text(
+        'Incident: ${details.incidentTime} · ${details.incidentPlace}',
+      ),
+      findsOneWidget,
     );
   });
 
