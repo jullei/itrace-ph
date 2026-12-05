@@ -5,7 +5,7 @@ const List<ScamAlert> sampleScamAlerts = [
   ScamAlert(
     reference: 'ITP-2026-0120',
     category: ScamAlertCategory.phishing,
-    status: ScamAlertStatus.underReview,
+    status: ScamAlertStatus.verified,
     title: 'Phishing link via SMS',
     summary:
         'Fake bank texts claim your account is locked and link to lookalike '
@@ -15,8 +15,8 @@ const List<ScamAlert> sampleScamAlerts = [
   ),
   ScamAlert(
     reference: 'ITP-2026-0132',
-    category: ScamAlertCategory.onlineSelling,
-    status: ScamAlertStatus.newReport,
+    category: ScamAlertCategory.onlineShopping,
+    status: ScamAlertStatus.verified,
     title: 'Online selling scam',
     summary:
         'Sellers cut contact right after buyers send e-wallet or bank '
@@ -26,8 +26,8 @@ const List<ScamAlert> sampleScamAlerts = [
   ),
   ScamAlert(
     reference: 'ITP-2026-0116',
-    category: ScamAlertCategory.eWalletOrBank,
-    status: ScamAlertStatus.underReview,
+    category: ScamAlertCategory.eWalletPayment,
+    status: ScamAlertStatus.verified,
     title: 'Unauthorized e-wallet transfer',
     summary:
         'Account takeover attempts targeting instant transfer reference '
@@ -37,7 +37,7 @@ const List<ScamAlert> sampleScamAlerts = [
   ),
   ScamAlert(
     reference: 'ITP-2026-0108',
-    category: ScamAlertCategory.textOrCall,
+    category: ScamAlertCategory.impersonation,
     status: ScamAlertStatus.resolved,
     title: 'Impersonation call & OTP prompt',
     summary:
