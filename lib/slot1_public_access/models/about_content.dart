@@ -29,7 +29,7 @@ const List<AboutFeature> aboutFeatures = [
   ),
   AboutFeature(
     title: 'Track progress',
-    description: 'Follow Submitted, Under review, and Resolved updates.',
+    description: 'Follow Submitted, Under Review, and Resolved updates.',
     iconPath: 'assets/icons/tip_clock.png',
   ),
   AboutFeature(
