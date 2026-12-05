@@ -14,7 +14,7 @@ const Map<String, PersonnelAccessProfile> samplePersonnelAccess = {
       name: 'Officer J. Reyes',
       initials: 'JR',
       accountType: PersonnelAccountType.authorizedPersonnel,
-      role: PersonnelRole.officer,
+      role: PersonnelRole.authorizedOfficer,
       assignedCaseNumber: 'CASE-021',
     ),
     permissions: [
