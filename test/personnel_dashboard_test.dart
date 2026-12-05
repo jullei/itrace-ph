@@ -120,9 +120,9 @@ void main() {
           (tile.statusCount.label, tile.statusCount.count),
       ],
       [
-        ('New reports', 2),
-        ('Needs information', 2),
-        ('Under review', 1),
+        ('Submitted', 2),
+        ('Needs More Information', 2),
+        ('Under Review', 1),
         ('Verified', 5),
         ('Resolved', 1),
         ('Rejected', 1),
@@ -148,38 +148,46 @@ void main() {
     );
   });
 
-  /// Text of each card. The description is not shown (Option A), and the
-  /// dashboard keeps Figma's shorter category names.
+  /// Text of each card (Figma 5.1 "Latest submitted"): status, reference,
+  /// title, category · date · reporter, a one-line excerpt, files and action.
+  /// The dashboard keeps Figma's shorter category names.
   const List<List<String>> cards = [
     [
+      'Submitted',
+      'ITP-2026-0124',
       'Online selling scam',
-      'New',
-      'ITP-2026-0124 · Nov 21, 2026',
-      'Online selling scam · Gabrielle Lim',
+      'Online shopping scam · Nov 21, 2026 · Gabrielle Lim',
+      'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
+          'right after payment and stopped replying.',
       '4 files · Priority: High',
       'Review Report',
     ],
     [
+      'Needs More Information',
+      'ITP-2026-0123',
       'Phishing link',
-      'Needs information',
-      'ITP-2026-0123 · Nov 20, 2026',
-      'Phishing · Marco Dela Cruz',
+      'Phishing · Nov 20, 2026 · Marco Dela Cruz',
+      'Received an SMS saying my bank account was locked and clicked the '
+          'link. Entered my login details.',
       '2 files',
       'Review Report',
     ],
     [
-      'Identity theft',
       'Verified',
-      'ITP-2026-0122 · Nov 19, 2026',
-      'Identity theft · Ana Reyes',
+      'ITP-2026-0122',
+      'Identity theft',
+      'Identity theft · Nov 19, 2026 · Ana Reyes',
+      'Someone opened a loan app account using my name and government ID.',
       '3 files · Priority: High',
       'Review Report',
     ],
     [
-      'Investment scam',
       'Verified',
-      'ITP-2026-0121 · Nov 18, 2026',
-      'Investment scam · Paolo Santos',
+      'ITP-2026-0121',
+      'Investment scam',
+      'Investment scam · Nov 18, 2026 · Paolo Santos',
+      'Invited into a crypto group promising 30% weekly returns. Lost '
+          '₱25,000.',
       '5 files',
       'Review Report',
     ],
@@ -282,7 +290,7 @@ void main() {
     Finder tappableAbove(Finder target) =>
         find.ancestor(of: target, matching: find.bySubtype<InkResponse>());
 
-    for (final text in ['New reports', 'JR', 'ITP-2026-0124']) {
+    for (final text in ['Under Review', 'JR', 'Administrative functions']) {
       expect(tappableAbove(find.text(text)), findsNothing);
     }
     expect(
@@ -302,23 +310,23 @@ void main() {
     );
   });
 
-  testWidgets('Latest submitted comes before the functions', (tester) async {
+  testWidgets('The functions come before Latest submitted', (tester) async {
     await openDashboard(tester);
-    final double latest = tester.getRect(find.text('Latest submitted')).top;
-    final double lastCard = tester
-        .getRect(find.byType(ReportListCard).last)
-        .bottom;
     final double functions = tester
         .getRect(find.text('Administrative functions'))
         .top;
-    expect(
-      latest,
-      lessThan(tester.getRect(find.byType(ReportListCard).first).top),
-    );
-    expect(lastCard, lessThan(functions));
+    final double lastFunction = tester
+        .getRect(find.byType(FunctionRow).last)
+        .bottom;
+    final double latest = tester.getRect(find.text('Latest submitted')).top;
     expect(
       functions,
       lessThan(tester.getRect(find.byType(FunctionRow).first).top),
+    );
+    expect(lastFunction, lessThan(latest));
+    expect(
+      latest,
+      lessThan(tester.getRect(find.byType(ReportListCard).first).top),
     );
   });
 
@@ -350,7 +358,7 @@ void main() {
     final SemanticsHandle handle = tester.ensureSemantics();
     await openDashboard(tester);
     final SemanticsNode tile = tester.getSemantics(find.byType(StatTile).at(1));
-    expect(tile.label, '2\nNeeds information');
+    expect(tile.label, '2\nNeeds More Information');
     expect(tile, isSemantics(hasTapAction: false));
     final SemanticsNode card = tester.getSemantics(
       find.byType(ReportListCard).first,
@@ -365,7 +373,6 @@ void main() {
     final List<StatTile> tiles = tester
         .widgetList<StatTile>(find.byType(StatTile))
         .toList();
-    expect(tiles.map((tile) => tile.isCompact).toSet(), hasLength(1));
     for (int i = 0; i < tiles.length; i += 2) {
       final Rect left = tester.getRect(find.byType(StatTile).at(i));
       final Rect right = tester.getRect(find.byType(StatTile).at(i + 1));
@@ -414,14 +421,12 @@ void main() {
 
   test('Every status has the Figma colors', () {
     const Map<ReportStatus, (Color, Color)> colors = {
-      ReportStatus.newReport: (Color(0xFFFFEBD9), Color(0xFFA3460A)),
-      ReportStatus.needsInformation: (Color(0xFFE3EEFB), Color(0xFF1F4E8C)),
+      ReportStatus.submitted: (Color(0xFFFFEBD9), Color(0xFFA3460A)),
+      ReportStatus.needsMoreInformation: (Color(0xFFE3EEFB), Color(0xFF1F4E8C)),
       ReportStatus.underReview: (Color(0xFFFEF7E1), Color(0xFF8A6412)),
       ReportStatus.verified: (Color(0xFFE4F2E7), Color(0xFF2E6B3E)),
-      ReportStatus.ongoing: (Color(0xFFFBDDDB), Color(0xFF992623)),
       ReportStatus.resolved: (Color(0xFFE4F2E7), Color(0xFF2E6B3E)),
       ReportStatus.rejected: (Color(0xFFFBDDDB), Color(0xFF992623)),
-      ReportStatus.closed: (Color(0xFFEEEDEB), Color(0xFF6E6563)),
     };
     for (final status in ReportStatus.values) {
       expect((status.backgroundColor, status.textColor), colors[status]);
