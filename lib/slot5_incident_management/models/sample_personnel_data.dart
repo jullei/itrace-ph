@@ -10,15 +10,15 @@ const Officer sampleOfficer = Officer(name: 'Officer J. Reyes', initials: 'JR');
 
 /// SAMPLE counts. Fixed numbers, not calculated from [sampleReports].
 const List<StatusCount> sampleStatusCounts = [
-  StatusCount(status: ReportStatus.newReport, label: 'New reports', count: 2),
+  StatusCount(status: ReportStatus.submitted, label: 'Submitted', count: 2),
   StatusCount(
-    status: ReportStatus.needsInformation,
-    label: 'Needs information',
+    status: ReportStatus.needsMoreInformation,
+    label: 'Needs More Information',
     count: 2,
   ),
   StatusCount(
     status: ReportStatus.underReview,
-    label: 'Under review',
+    label: 'Under Review',
     count: 1,
   ),
   StatusCount(status: ReportStatus.verified, label: 'Verified', count: 5),
@@ -30,9 +30,9 @@ const List<StatusCount> sampleStatusCounts = [
 const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0124',
-    status: ReportStatus.newReport,
+    status: ReportStatus.submitted,
     title: 'Online selling scam',
-    category: 'Online selling scam',
+    category: 'Online shopping scam',
     dateLabel: 'Nov 21, 2026',
     reporterName: 'Gabrielle Lim',
     description:
@@ -43,9 +43,9 @@ const List<IncidentReport> sampleReports = [
   ),
   IncidentReport(
     reference: 'ITP-2026-0123',
-    status: ReportStatus.needsInformation,
+    status: ReportStatus.needsMoreInformation,
     title: 'Phishing link',
-    category: 'Phishing or fake link',
+    category: 'Phishing / smishing',
     shortCategory: 'Phishing',
     dateLabel: 'Nov 20, 2026',
     reporterName: 'Marco Dela Cruz',
@@ -82,7 +82,7 @@ const List<IncidentReport> sampleReports = [
     reference: 'ITP-2026-0119',
     status: ReportStatus.rejected,
     title: 'Duplicate scam report',
-    category: 'Online selling scam',
+    category: 'Online shopping scam',
     dateLabel: 'Nov 15, 2026',
     reporterName: 'Liza Tan',
     description: 'Same incident as an earlier report. No new details.',
@@ -90,7 +90,7 @@ const List<IncidentReport> sampleReports = [
   ),
   IncidentReport(
     reference: 'ITP-2026-0115',
-    status: ReportStatus.closed,
+    status: ReportStatus.resolved,
     title: 'Hacked social account',
     category: 'Identity theft',
     dateLabel: 'Nov 10, 2026',
