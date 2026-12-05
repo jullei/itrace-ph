@@ -10,8 +10,8 @@ enum PersonnelAccountType {
 
 /// What a person does in the agency. It decides their permissions.
 enum PersonnelRole {
-  officer('Officer'),
-  administrator('Administrator');
+  authorizedOfficer('Authorized Officer'),
+  admin('Admin');
 
   const PersonnelRole(this.label);
 
