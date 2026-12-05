@@ -4,13 +4,12 @@ import 'incident_report.dart';
 /// The filter chips on the Incident Reports screen.
 enum ReportFilter {
   all(null),
-  newReport(ReportStatus.newReport),
-  needsInformation(ReportStatus.needsInformation),
+  submitted(ReportStatus.submitted),
+  needsMoreInformation(ReportStatus.needsMoreInformation),
   underReview(ReportStatus.underReview),
   verified(ReportStatus.verified),
   resolved(ReportStatus.resolved),
-  rejected(ReportStatus.rejected),
-  closed(ReportStatus.closed);
+  rejected(ReportStatus.rejected);
 
   const ReportFilter(this.status);
 
