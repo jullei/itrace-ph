@@ -11,8 +11,10 @@ kinds of users:
 - **Authorized personnel** review, verify and manage incident reports.
 
 > **Status: frontend prototype.** This app has screens only. There is no
-> backend, database, Firebase or real login. All data shown is built-in sample
-> data, and nothing you do in the app is saved.
+> backend, Firebase or real login, and the app is not connected to a database.
+> All data shown is built-in sample data, and nothing you do in the app is
+> saved. The database design (PostgreSQL scripts, Data Dictionary and ERD) is
+> in [`Database/`](Database/README.md) and is not used by the app yet.
 
 ## Technology
 
@@ -85,8 +87,9 @@ Incident Management.
 
 - **No authentication.** The personnel screens are open to anyone. They must be
   protected by real login before any release.
-- **No backend.** There are no APIs, no database and no Firebase. Firebase is
-  planned but not connected or configured.
+- **No backend.** There are no APIs and no Firebase, and the app does not
+  connect to the database in `Database/`. Firebase is planned but not
+  connected or configured.
 - **Sample data only.** Reports, incidents, scam alerts, personnel and
   timelines are built into the app (`sample_*.dart` files under `models/`).
 - **Actions behave in different ways.** None of them change any stored data:
@@ -155,6 +158,7 @@ assets/
   icons/               App icons and images
   fonts/               Inter font files and license
 test/                  Widget tests
+Database/              PostgreSQL scripts, Data Dictionary and ERD (see Database/README.md)
 ```
 
 The implemented slots (1 and 5) keep their code in `models/`, `views/` and
