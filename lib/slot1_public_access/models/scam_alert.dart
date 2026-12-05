@@ -1,19 +1,27 @@
-/// Type of scam.
+/// Type of scam: the 11 incident categories agreed in the Final Paper (2.3.2)
+/// and stored in the database (`incident_categories`).
 enum ScamAlertCategory {
-  phishing('Phishing or fake link'),
-  onlineSelling('Online selling scam'),
-  eWalletOrBank('E-wallet or bank fraud'),
-  textOrCall('Text or call scam');
+  onlineShopping('Online shopping scam'),
+  eWalletPayment('E-wallet / payment scam'),
+  phishing('Phishing / smishing'),
+  investment('Investment scam'),
+  jobEmployment('Job / employment scam'),
+  loan('Loan scam'),
+  romance('Romance scam'),
+  impersonation('Impersonation scam'),
+  prizeLottery('Prize / lottery scam'),
+  identityTheft('Identity theft'),
+  other('Other (Specify)');
 
   const ScamAlertCategory(this.label);
 
   final String label;
 }
 
-/// Review status of a scam alert.
+/// Status of the verified report behind a scam alert (database:
+/// `scam_alerts.status`, verified or resolved).
 enum ScamAlertStatus {
-  newReport('New'),
-  underReview('Under review'),
+  verified('Verified'),
   resolved('Resolved');
 
   const ScamAlertStatus(this.label);
