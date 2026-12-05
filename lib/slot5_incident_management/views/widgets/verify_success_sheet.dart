@@ -39,7 +39,7 @@ class VerifySuccessSheet extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           'The verification workflow has been demonstrated. The report status '
-          'remains New.',
+          'remains Submitted.',
           textAlign: TextAlign.center,
           style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
         ),
