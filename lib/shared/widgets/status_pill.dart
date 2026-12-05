@@ -7,21 +7,19 @@ import '../models/report_status.dart';
 /// Colors of each report status.
 extension ReportStatusColors on ReportStatus {
   Color get backgroundColor => switch (this) {
-    ReportStatus.newReport => AppColors.statusNewBackground,
-    ReportStatus.needsInformation => AppColors.statusInfoBackground,
+    ReportStatus.submitted => AppColors.statusNewBackground,
+    ReportStatus.needsMoreInformation => AppColors.statusInfoBackground,
     ReportStatus.underReview => AppColors.cream,
     ReportStatus.verified || ReportStatus.resolved => AppColors.successTint,
-    ReportStatus.ongoing || ReportStatus.rejected => AppColors.paleBlush,
-    ReportStatus.closed => AppColors.softGrey,
+    ReportStatus.rejected => AppColors.paleBlush,
   };
 
   Color get textColor => switch (this) {
-    ReportStatus.newReport => AppColors.statusNewText,
-    ReportStatus.needsInformation => AppColors.statusInfoText,
+    ReportStatus.submitted => AppColors.statusNewText,
+    ReportStatus.needsMoreInformation => AppColors.statusInfoText,
     ReportStatus.underReview => AppColors.warningText,
     ReportStatus.verified || ReportStatus.resolved => AppColors.successGreen,
-    ReportStatus.ongoing || ReportStatus.rejected => AppColors.deepBurgundy,
-    ReportStatus.closed => AppColors.textMuted,
+    ReportStatus.rejected => AppColors.deepBurgundy,
   };
 }
 
