@@ -19,7 +19,7 @@ abstract final class AppColors {
   static const Color successTint = Color(0xFFE4F2E7);
   static const Color warningText = Color(0xFF8A6412);
 
-  // "New" status pill. These have no color style name in Figma.
+  // "Submitted" status pill. These have no color style name in Figma.
   static const Color statusNewBackground = Color(0xFFFFEBD9);
   static const Color statusNewText = Color(0xFFA3460A);
 
@@ -28,7 +28,7 @@ abstract final class AppColors {
   static const Color allowedTint = Color(0xFFDDEFE0);
   static const Color restrictedText = Color(0xFF7D7371);
 
-  // "Needs information" status. No color style name in Figma.
+  // "Needs More Information" status. No color style name in Figma.
   static const Color statusInfoBackground = Color(0xFFE3EEFB);
   static const Color statusInfoText = Color(0xFF1F4E8C);
 
