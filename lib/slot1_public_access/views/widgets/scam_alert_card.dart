@@ -58,17 +58,7 @@ class ScamAlertCard extends StatelessWidget {
 
   Widget _statusTag(ScamAlertStatus status) {
     return switch (status) {
-      ScamAlertStatus.newReport => _Tag(
-        label: status.label,
-        background: AppColors.statusNewBackground,
-        textColor: AppColors.statusNewText,
-      ),
-      ScamAlertStatus.underReview => _Tag(
-        label: status.label,
-        background: AppColors.cream,
-        textColor: AppColors.warningText,
-      ),
-      ScamAlertStatus.resolved => _Tag(
+      ScamAlertStatus.verified || ScamAlertStatus.resolved => _Tag(
         label: status.label,
         background: AppColors.successTint,
         textColor: AppColors.successGreen,
