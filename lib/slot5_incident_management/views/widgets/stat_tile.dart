@@ -103,7 +103,7 @@ class StatTile extends StatelessWidget {
       style: _labelStyle.copyWith(color: color, fontWeight: FontWeight.w400),
     );
 
-    // Read as one item, for example "2 New reports".
+    // Read as one item, for example "2 Submitted".
     return MergeSemantics(
       child: Container(
         padding: const EdgeInsets.all(_padding),
