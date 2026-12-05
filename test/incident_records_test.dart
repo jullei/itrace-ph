@@ -340,58 +340,70 @@ void main() {
   });
 
   group('Content', () {
+    /// Text of each card (Figma 5.2 / 5.10): category, status, title, a
+    /// one-line excerpt, the numbers, date and reporter, files and action.
     const List<List<String>> cards = [
       [
-        'Fake loan app: upfront fee',
+        'Loan scam',
         'Verified',
-        'INC-00131 · ITP-2026-0131 · Nov 12, 2026',
-        'Other · Anonymous reporter',
+        'Fake loan app: upfront fee',
+        'Offered an instant loan, then asked for a ₱1,500 processing fee '
+            'before release.',
+        'ITP-2026-0131 · INC-00131 · Nov 12, 2026 · Anonymous reporter',
         '3 files · Priority: High',
         'Open record',
       ],
       [
         'Identity theft',
         'Verified',
-        'INC-00122 · ITP-2026-0122 · Nov 19, 2026',
-        'Identity theft · Ana Reyes',
+        'Identity theft',
+        'Someone opened a loan app account using my name and government ID.',
+        'ITP-2026-0122 · INC-00122 · Nov 19, 2026 · Ana Reyes',
         '3 files · Priority: High',
         'Open record',
       ],
       [
         'Investment scam',
         'Verified',
-        'INC-00121 · ITP-2026-0121 · Nov 18, 2026',
-        'Investment scam · Paolo Santos',
+        'Investment scam',
+        'Invited into a crypto group promising 30% weekly returns. Lost '
+            '₱25,000.',
+        'ITP-2026-0121 · INC-00121 · Nov 18, 2026 · Paolo Santos',
         '5 files',
         'Open record',
       ],
       [
+        'Identity theft',
+        'Resolved',
         'Hacked social account',
-        'Closed',
-        'INC-00115 · ITP-2026-0115 · Nov 10, 2026',
-        'Identity theft · Jon Bautista',
+        'Account taken over after a fake login page.',
+        'ITP-2026-0115 · INC-00115 · Nov 10, 2026 · Jon Bautista',
         '2 files',
         'Open record',
       ],
       [
-        'Fake investment',
+        'Investment scam',
         'Verified',
-        'INC-00112 · ITP-2026-0112 · Nov 3, 2026',
-        'Investment scam · Gabrielle Lim',
+        'Fake investment',
+        'Invited to a Telegram group promising 30% weekly returns. Sent '
+            '₱12,000 and could not withdraw.',
+        'ITP-2026-0112 · INC-00112 · Nov 3, 2026 · Gabrielle Lim',
         '3 files',
         'Open record',
       ],
       [
-        'Unreceived online order',
+        'Online shopping scam',
         'Resolved',
-        'INC-00097 · ITP-2026-0097 · Oct 21, 2026',
-        'Online selling scam · Gabrielle Lim',
+        'Unreceived online order',
+        'Paid for a pre-loved laptop that never arrived. The seller blocked '
+            'me.',
+        'ITP-2026-0097 · INC-00097 · Oct 21, 2026 · Gabrielle Lim',
         '2 files',
         'Open record',
       ],
     ];
 
-    testWidgets('Cards show the text in order, without the description', (
+    testWidgets('Cards show the text in order', (
       tester,
     ) async {
       await openRecords(tester);
@@ -513,13 +525,13 @@ void main() {
       expect(tester.getSize(searchField).height, greaterThanOrEqualTo(44));
     });
 
-    testWidgets('Cards are 8 apart', (tester) async {
+    testWidgets('Cards are 12.66 apart', (tester) async {
       await openRecords(tester);
       for (int i = 1; i < allNumbers.length; i++) {
         expect(
           tester.getRect(find.byType(ReportListCard).at(i)).top -
               tester.getRect(find.byType(ReportListCard).at(i - 1)).bottom,
-          closeTo(8, 0.01),
+          closeTo(ReportListCard.listGap, 0.01),
         );
       }
     });
