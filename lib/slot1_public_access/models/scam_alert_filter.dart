@@ -4,8 +4,8 @@ import 'scam_alert.dart';
 enum ScamAlertFilter {
   all('All', null),
   phishing('Phishing', ScamAlertCategory.phishing),
-  selling('Selling', ScamAlertCategory.onlineSelling),
-  eWallet('E-wallet', ScamAlertCategory.eWalletOrBank);
+  shopping('Shopping', ScamAlertCategory.onlineShopping),
+  eWallet('E-wallet', ScamAlertCategory.eWalletPayment);
 
   const ScamAlertFilter(this.label, this.category);
 
