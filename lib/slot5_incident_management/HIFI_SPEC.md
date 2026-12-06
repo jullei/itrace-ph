@@ -42,7 +42,7 @@ Frame width 390. Sizes are logical px. Reuse existing widgets/theme tokens; add 
 Same as 5.3 except: chip "Under Review" (#FEF7E1 / #8A6412) and three actions: "Verify Report" (filled #C03C3A), "Request Additional Information" (white, border #C03C3A, text #C03C3A 15 Bold, 357x43), "Reject Report" (white, border #992623, text #992623 15 Bold, 357x43).
 
 ## 5.4 Evidence Review
-- Title "Evidence Review"; subtitle "ITP-2026-0124 · Seller blocked me after payment · 4 files" (12 muted).
+- Title "Evidence Review"; subtitle "ITP-2026-0124 · Paid ₱4,800 via e-wallet for a pre-loved camera.… · 4 files" (12 muted).
 - One white card holding file rows: 40x40 tint tile with extension label (PNG/JPG/PDF, 11 Bold #992623), filename 14 Bold, "PNG · Uploaded Nov 21, 2026" (12 muted), outlined "View" button (65x31, border #C03C3A, text 13 Bold #C03C3A).
 - Note box (#F1EFEE, 72 high): "Accepted formats: PNG, JPG/JPEG, PDF · max 10 MB per file. Officers can view and download but cannot edit or delete evidence." (12 muted)
 

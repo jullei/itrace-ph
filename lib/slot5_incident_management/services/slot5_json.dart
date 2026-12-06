@@ -77,6 +77,7 @@ class Slot5Json {
             name: (e['file_name'] as String?) ?? '',
             type: (e['file_type'] as String?) ?? '',
             uploadedLabel: dateLabel(e['uploaded_at']),
+            addedAfterRequest: e['added_after_request'] == true,
           ),
     ];
     final String platform =

@@ -38,6 +38,7 @@ const Map<String, ReportDetails> sampleReportDetails = {
         name: 'Transaction_record.pdf',
         type: 'PDF',
         uploadedLabel: 'Nov 21, 2026',
+        addedAfterRequest: true,
       ),
     ],
   ),

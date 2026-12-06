@@ -211,6 +211,7 @@ void main() {
             type,
             name,
             '$type · Uploaded Nov 21, 2026',
+            if (name == 'Transaction_record.pdf') 'Added after request',
             'View',
           ],
         ],
@@ -257,7 +258,9 @@ void main() {
         expect(
           tester.getSemantics(viewOf(name)),
           isSemantics(
-            label: 'View $name, $type, uploaded Nov 21, 2026',
+            label:
+                'View $name, $type, uploaded Nov 21, 2026'
+                '${name == 'Transaction_record.pdf' ? ', added after request' : ''}',
             isButton: true,
             hasTapAction: true,
           ),

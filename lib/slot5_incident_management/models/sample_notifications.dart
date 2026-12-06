@@ -11,7 +11,7 @@ List<PersonnelNotification> sampleNotifications(DateTime now) => [
     kind: NotificationKind.newReport,
     title: 'New report submitted',
     message:
-        'ITP-2026-0124 · Online selling scam from Gabrielle Lim is waiting '
+        'ITP-2026-0124 · Online shopping scam from Gabrielle Lim is waiting '
         'for review.',
     receivedAt: now.subtract(const Duration(minutes: 12)),
     reportReference: 'ITP-2026-0124',

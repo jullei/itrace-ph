@@ -252,16 +252,16 @@ void main() {
       tester,
     ) async {
       await openRecords(tester);
-      await search(tester, 'investment');
+      await search(tester, 'crypto');
       await doubleTap(tester, find.text('Open record').first);
       expect(placeholder, findsOneWidget);
       await back(tester);
-      expect(find.text('investment'), findsOneWidget);
-      expectResults(tester, ['INC-00121', 'INC-00112']);
+      expect(find.text('crypto'), findsOneWidget);
+      expectResults(tester, ['INC-00121']);
 
       await back(tester);
       await doubleTap(tester, inNav('Records'));
-      expect(find.text('investment'), findsNothing);
+      expect(find.text('crypto'), findsNothing);
       expectResults(tester, allNumbers);
     });
 
@@ -357,7 +357,7 @@ void main() {
       [
         'Identity theft',
         'Verified',
-        'Identity theft',
+        'Someone opened a loan app account using my name…',
         'Someone opened a loan app account using my name and government ID.',
         'ITP-2026-0122 · INC-00122 · Nov 19, 2026 · Ana Reyes',
         '3 files · Priority: High',
@@ -366,7 +366,7 @@ void main() {
       [
         'Investment scam',
         'Verified',
-        'Investment scam',
+        'Invited into a crypto group promising 30% weekly…',
         'Invited into a crypto group promising 30% weekly returns. Lost '
             '₱25,000.',
         'ITP-2026-0121 · INC-00121 · Nov 18, 2026 · Paolo Santos',
@@ -376,7 +376,7 @@ void main() {
       [
         'Identity theft',
         'Resolved',
-        'Hacked social account',
+        'Account taken over after a fake login page.',
         'Account taken over after a fake login page.',
         'ITP-2026-0115 · INC-00115 · Nov 10, 2026 · Jon Bautista',
         '2 files',
@@ -482,11 +482,11 @@ void main() {
       'inc-00097': ['INC-00097'],
       'ITP-2026-0131': ['INC-00131'],
       'itp-2026-0112': ['INC-00112'],
-      'hacked social': ['INC-00115'],
+      'taken over': ['INC-00115'],
       'UNRECEIVED': ['INC-00097'],
       '  fake loan  ': ['INC-00131'],
-      'identity theft': ['INC-00122'],
-      'investment': ['INC-00121', 'INC-00112'],
+      'loan app account': ['INC-00122'],
+      'crypto group': ['INC-00121'],
       // Names, including the anonymous reporter, are not searched.
       'gabrielle': [],
       'anonymous': [],
@@ -543,7 +543,7 @@ void main() {
       await tester.tap(searchField);
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await tester.pumpAndSettle();
-      await search(tester, 'investment');
+      await search(tester, 'crypto');
       expect(tester.takeException(), isNull);
       expect(tester.getRect(searchField).bottom, lessThan(640 - 300));
 
