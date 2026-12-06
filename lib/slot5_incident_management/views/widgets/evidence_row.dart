@@ -48,7 +48,9 @@ class EvidenceRow extends StatelessWidget {
       container: true,
       button: true,
       // Includes the type, which is shown only in the tile.
-      label: 'View ${file.name}, ${file.type}, uploaded ${file.uploadedLabel}',
+      label:
+          'View ${file.name}, ${file.type}, uploaded ${file.uploadedLabel}'
+          '${file.addedAfterRequest ? ', added after request' : ''}',
       excludeSemantics: true,
       // Same action as a tap, for screen readers.
       onTap: onView,
@@ -128,6 +130,14 @@ class EvidenceRow extends StatelessWidget {
             children: [
               Text(fileNameWithBreaks(file.name), style: nameStyle),
               Text(_meta, style: metaStyle),
+              if (file.addedAfterRequest)
+                Text(
+                  'Added after request',
+                  style: metaStyle.copyWith(
+                    color: AppColors.burgundy,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
             ],
           ),
         ),
