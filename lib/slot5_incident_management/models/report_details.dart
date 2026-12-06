@@ -11,6 +11,13 @@ class ReportDetails {
     required this.reporterNote,
     required this.evidenceLabels,
     required this.evidenceFiles,
+    this.city,
+    this.platform,
+    this.scammerContact,
+    this.ewallet,
+    this.suspectName,
+    this.suspectLink,
+    this.amountLost,
   });
 
   /// Matches the reference of an IncidentReport.
@@ -31,4 +38,16 @@ class ReportDetails {
   /// Labels of the evidence tiles. There may be more files than tiles.
   final List<String> evidenceLabels;
   final List<EvidenceFile> evidenceFiles;
+
+  /// Optional report values. The details card shows a row only for the ones
+  /// the report has.
+  final String? city;
+  final String? platform;
+  final String? scammerContact;
+  final String? ewallet;
+  final String? suspectName;
+  final String? suspectLink;
+
+  /// The amount only, for example "4,800" (the row's label has the peso sign).
+  final String? amountLost;
 }

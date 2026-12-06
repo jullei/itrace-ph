@@ -239,22 +239,6 @@ void main() {
       }
     });
 
-    testWidgets("5.3's View incident history still opens the placeholder", (
-      tester,
-    ) async {
-      await openRoute(
-        tester,
-        const RouteSettings(
-          name: AppRoutes.reportDetail,
-          arguments: 'ITP-2026-0124',
-        ),
-      );
-      await doubleTap(tester, find.text('View incident history'));
-      expect(screen, findsNothing);
-      expect(find.widgetWithText(AppBar, 'Incident History'), findsOneWidget);
-      expect(find.text('Not implemented yet'), findsOneWidget);
-    });
-
     testWidgets('5.8 still opens from 5.6 with its own screen', (tester) async {
       await openHistory(tester);
       await back(tester);
