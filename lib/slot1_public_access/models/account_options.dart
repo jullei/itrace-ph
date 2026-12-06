@@ -1,0 +1,26 @@
+
+const String supportEmail = 'itraceph.support@gmail.com';
+
+/// Sex options 
+const List<String> sexOptions = ['Female', 'Male', 'Prefer not to say'];
+
+/// Cities and the municipality of NCR / Metro Manila, the demo scope.
+const List<String> ncrCities = [
+  'Caloocan City',
+  'Las Piñas City',
+  'Makati City',
+  'Malabon City',
+  'Mandaluyong City',
+  'Manila',
+  'Marikina City',
+  'Muntinlupa City',
+  'Navotas City',
+  'Parañaque City',
+  'Pasay City',
+  'Pasig City',
+  'Pateros',
+  'Quezon City',
+  'San Juan City',
+  'Taguig City',
+  'Valenzuela City',
+];
