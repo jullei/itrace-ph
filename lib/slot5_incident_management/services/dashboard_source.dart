@@ -1,5 +1,8 @@
 import '../models/dashboard_summary.dart';
 import '../models/sample_personnel_data.dart';
+import 'api_client.dart';
+import 'refreshable.dart';
+import 'slot5_json.dart';
 
 /// Where the dashboard's greeting and status counts come from (Figma 5.1).
 ///
@@ -24,5 +27,38 @@ class SampleDashboardSource implements DashboardSource {
   List<StatusCount> get statusCounts => sampleStatusCounts;
 }
 
-/// The source the app uses. Replace this one line to use a backend.
+/// Reads the signed-in officer and the status counts from the backend
+/// (GET /me and /dashboard). Call [refresh] before reading.
+///
+/// The loaded data is shared by every instance, so the source can stay `const`.
+class HttpDashboardSource implements DashboardSource, Refreshable {
+  const HttpDashboardSource();
+
+  static Officer _officer = const Officer(name: '', initials: '');
+  static List<StatusCount> _counts = Slot5Json.statusCounts(null);
+
+  @override
+  Officer get officer => _officer;
+
+  @override
+  List<StatusCount> get statusCounts => _counts;
+
+  @override
+  Future<void> refresh() async {
+    final Map<String, dynamic> me = await Slot5Api.get('/me');
+    final Map<String, dynamic> dash = await Slot5Api.get('/dashboard');
+    final String name =
+        ((me['officer'] as Map?)?['name'] as String?) ?? 'Officer';
+    _officer = Officer(
+      name: 'Officer $name',
+      initials: Slot5Json.initials(name),
+    );
+    _counts = Slot5Json.statusCounts(
+      (dash['counts'] as Map?)?.cast<String, dynamic>(),
+    );
+  }
+}
+
+/// The source the app uses. Replace this one line to use a backend
+/// (HttpDashboardSource).
 const DashboardSource dashboardSource = SampleDashboardSource();

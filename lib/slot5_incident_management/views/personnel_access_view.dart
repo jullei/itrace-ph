@@ -113,7 +113,7 @@ class _PersonnelAccessViewState extends State<PersonnelAccessView> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Set by an administrator. You can’t change it here.',
+                    'Set by Admin. You can’t change it here.',
                     style: AppTextStyles.meta.copyWith(
                       height: 15 / 12,
                       color: AppColors.restrictedText,

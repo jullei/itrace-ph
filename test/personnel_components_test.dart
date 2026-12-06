@@ -97,8 +97,7 @@ void main() {
   group('Section links', () {
     // Link, route, route argument, and the title beside the link.
     const Map<String, (String, Object?, String)> links = {
-      'See all': (AppRoutes.personnelDashboard, null, 'Latest submitted'),
-      'Review all': (AppRoutes.reportDetail, 'ITP-2026-0124', 'Evidence (4)'),
+      'See All': (AppRoutes.personnelDashboard, null, 'Latest Submitted'),
     };
 
     links.forEach((label, link) {

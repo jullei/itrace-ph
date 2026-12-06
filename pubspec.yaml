@@ -35,6 +35,9 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  # Slot 5 backend calls (lib/slot5_incident_management/services/).
+  http: ^1.2.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

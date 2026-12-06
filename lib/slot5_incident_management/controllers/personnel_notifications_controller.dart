@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_routes.dart';
+import '../../shared/utils/base_controller.dart';
 import '../../shared/utils/page_opener.dart';
 import '../../shared/utils/personnel_tabs.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
@@ -11,11 +12,13 @@ import '../services/notification_source.dart';
 
 /// Handles Figma 5.11 Personnel Notifications.
 ///
-/// Read marks live on this screen only: "Mark all read" and opening a
-/// notification change nothing outside it, and nothing is saved.
+/// With the Sample source, read marks live on this screen only and nothing
+/// is saved. With a backend source (NotificationReadMarker), "Mark all read"
+/// calls the server first and marks them read only after it succeeded;
+/// opening one notification still marks it on this screen only.
 ///
 /// NOT PROTECTED: real authentication must guard this page before release.
-class PersonnelNotificationsController extends ChangeNotifier {
+class PersonnelNotificationsController extends BaseController {
   PersonnelNotificationsController(
     NavigatorState navigator, {
     NotificationSource source = notificationSource,
@@ -26,9 +29,11 @@ class PersonnelNotificationsController extends ChangeNotifier {
        _pages = PageOpener(navigator),
        _tabs = PersonnelTabs(navigator),
        _clock = clock ?? DateTime.now,
+       _source = source,
        notifications = source.notifications;
 
   final NavigatorState _navigator;
+  final NotificationSource _source;
   final PageOpener _pages;
   final PersonnelTabs _tabs;
   final IncidentReportSource _reports;
@@ -50,9 +55,18 @@ class PersonnelNotificationsController extends ChangeNotifier {
   String get unreadLabel =>
       unreadCount == 0 ? 'No unread' : '$unreadCount unread';
 
-  /// Marks every notification read, on this screen only.
-  void markAllRead() {
+  /// True when "Mark all read" really reaches the backend.
+  bool get savesReadMarks => _source is NotificationReadMarker;
+
+  /// Marks every notification read. With a backend source it waits for the
+  /// server, shows loading and any error, and marks nothing if it failed.
+  Future<void> markAllRead() async {
     if (unreadCount == 0) return;
+    final Object source = _source;
+    if (source is NotificationReadMarker) {
+      final bool saved = await runAction(source.markAllRead);
+      if (!saved) return;
+    }
     _readIds.addAll(notifications.map((n) => n.id));
     notifyListeners();
   }

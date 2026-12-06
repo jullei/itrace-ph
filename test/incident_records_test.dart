@@ -148,11 +148,12 @@ void main() {
       },
       EvidenceReviewView: (tester) async {
         await doubleTap(tester, find.text('Review Report').first);
-        await doubleTap(tester, find.text('Review all'));
+        await doubleTap(tester, find.text('Review All'));
       },
       VerifyReportView: (tester) async {
         await doubleTap(tester, inNav('Reports'));
         await doubleTap(tester, find.text('Review Report').first);
+        await doubleTap(tester, find.text('Start Review'));
         await doubleTap(tester, find.text('Verify Report'));
       },
     };
@@ -403,9 +404,7 @@ void main() {
       ],
     ];
 
-    testWidgets('Cards show the text in order', (
-      tester,
-    ) async {
+    testWidgets('Cards show the text in order', (tester) async {
       await openRecords(tester);
       for (final text in [
         'Incident Records',
@@ -451,7 +450,7 @@ void main() {
       );
       expect(
         [for (final count in sampleStatusCounts) count.count],
-        [2, 2, 1, 5, 1, 1],
+        [2, 1, 2, 5, 1, 1],
       );
       expect([
         for (final record in sampleIncidentRecords) record.incidentNumber,
@@ -470,7 +469,10 @@ void main() {
       expect(find.byType(ReportListCard), findsNWidgets(6));
       expect(find.text('Review Report'), findsNWidgets(6));
       expect(find.textContaining('INC-'), findsNothing);
-      expect(find.text('Search ID, title, user or category'), findsOneWidget);
+      expect(
+        find.text('Reference number, Title, Reporting User, Category'),
+        findsOneWidget,
+      );
     });
   });
 

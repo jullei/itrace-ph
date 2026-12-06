@@ -72,7 +72,10 @@ void main() {
       await openDashboard(tester);
       await doubleTap(tester, inNav('Access'));
       // PersonnelAccessView (5.12) is shown, not EvidenceAccessView (6.10).
-      expect(find.byType(PersonnelAccessView, skipOffstage: false), findsOneWidget);
+      expect(
+        find.byType(PersonnelAccessView, skipOffstage: false),
+        findsOneWidget,
+      );
       expect(screen, findsNothing);
       expect(
         tester
@@ -108,7 +111,10 @@ void main() {
       await doubleTap(tester, caseRowOf('ITP-2026-0131'));
       await doubleTap(tester, find.text('View evidence · 3 files'));
       expect(screen, findsOneWidget);
-      expect(find.text('ITP-2026-0131 · Fake loan app: upfront fee'), findsOneWidget);
+      expect(
+        find.text('ITP-2026-0131 · Fake loan app: upfront fee'),
+        findsOneWidget,
+      );
       await back(tester);
       expect(find.byType(ReportAccessView), findsOneWidget);
       expect(find.text('Reporter chose to stay anonymous'), findsOneWidget);
@@ -116,7 +122,9 @@ void main() {
 
     // The Access tab now goes to PersonnelAccessView (5.12). Double-tapping
     // while already on that screen does nothing (PersonnelTabs guard).
-    testWidgets('Access does nothing while PersonnelAccessView is open', (tester) async {
+    testWidgets('Access does nothing while PersonnelAccessView is open', (
+      tester,
+    ) async {
       await openDashboard(tester);
       await doubleTap(tester, inNav('Access'));
       await doubleTap(tester, inNav('Access'));
@@ -156,7 +164,10 @@ void main() {
       tester,
     ) async {
       await pump610(tester);
-      expect(find.text('ITP-2026-0131 · Fake loan app: upfront fee'), findsOneWidget);
+      expect(
+        find.text('ITP-2026-0131 · Fake loan app: upfront fee'),
+        findsOneWidget,
+      );
       expect(find.text('EVIDENCE FILES · SAMPLE FILES'), findsOneWidget);
       for (final (name, details) in [
         ('screenshot-1.png', '1.2 MB · PNG'),
@@ -289,7 +300,10 @@ void main() {
     ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pump610(tester);
-      expect(find.text('WHO CAN OPEN THIS EVIDENCE · DIMMED = FIXED'), findsOneWidget);
+      expect(
+        find.text('WHO CAN OPEN THIS EVIDENCE · DIMMED = FIXED'),
+        findsOneWidget,
+      );
 
       for (final (name, scope, fixed) in [
         ('Reporter', 'Own report only', true),

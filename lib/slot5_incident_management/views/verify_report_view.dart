@@ -10,16 +10,19 @@ import '../controllers/verify_report_controller.dart';
 import '../models/incident_report.dart';
 import '../models/report_details.dart';
 import '../models/verification_check.dart';
+import 'widgets/action_error_banner.dart';
 import 'widgets/checklist_row.dart';
+import 'widgets/hifi_colors.dart';
 import 'widgets/action_button.dart';
 import 'widgets/bottom_action_bar.dart';
 import 'widgets/shadow_card.dart';
 import 'widgets/verify_confirm_sheet.dart';
 import 'widgets/verify_success_sheet.dart';
 
-/// Figma 5.5 Verify Report.
+/// Figma 5.5 / 5.6 Verify Incident.
 ///
-/// Frontend demonstration with static sample data. It verifies nothing.
+/// With the Sample action source this is a demonstration that verifies
+/// nothing. With the backend source, confirming saves the first screening.
 class VerifyReportView extends StatefulWidget {
   const VerifyReportView({super.key, required this.details});
 
@@ -48,9 +51,15 @@ class _VerifyReportViewState extends State<VerifyReportView> {
     final IncidentReport report = _controller.report;
 
     _controller.verify(
-      confirm: () => VerifyConfirmSheet.show(context),
+      confirm: () =>
+          VerifyConfirmSheet.show(context, isLive: _controller.isLive),
       showSuccess: () async =>
-          mounted && await VerifySuccessSheet.show(context, report),
+          mounted &&
+          await VerifySuccessSheet.show(
+            context,
+            report,
+            isLive: _controller.isLive,
+          ),
     );
   }
 
@@ -71,6 +80,7 @@ class _VerifyReportViewState extends State<VerifyReportView> {
               final bool isBarFixed = BottomActionBar.fits(
                 context,
                 actions: _actions,
+                footerHeight: 24,
                 width: constraints.maxWidth,
                 height: constraints.maxHeight,
               );
@@ -84,6 +94,7 @@ class _VerifyReportViewState extends State<VerifyReportView> {
                     BottomActionBar(
                       semanticLabel: _actionsLabel,
                       actions: _actions,
+                      footer: _helper,
                     ),
                 ],
               );
@@ -108,17 +119,52 @@ class _VerifyReportViewState extends State<VerifyReportView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PersonnelTopBar(
-              title: 'Verify Report',
+              title: 'Verify Incident',
               onBack: _controller.goBack,
               onHome: _controller.goHome,
             ),
+            if (_controller.isLoading)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: LinearProgressIndicator(),
+              ),
+            if (_controller.errorMessage != null)
+              ActionErrorBanner(message: _controller.errorMessage!),
             _SummaryCard(report: _controller.report),
+            const SizedBox(height: 12),
+            const _InfoBanner(),
             Padding(
               padding: const EdgeInsets.only(top: 16, bottom: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Verification checklist',
+                      style: AppTextStyles.itemTitle.copyWith(
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${_controller.checkedCount} of '
+                    '${VerificationCheck.values.length}',
+                    style: AppTextStyles.meta.copyWith(
+                      color: AppColors.textMuted,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                'Verification checklist',
-                style: AppTextStyles.itemTitle.copyWith(
-                  color: AppColors.textDark,
+                '* All ${VerificationCheck.values.length} checks required',
+                style: AppTextStyles.meta.copyWith(
+                  color: AppColors.deepBurgundy,
                 ),
               ),
             ),
@@ -133,22 +179,11 @@ class _VerifyReportViewState extends State<VerifyReportView> {
                   ),
               ],
             ),
-            // Directly below the checklist, as in Figma.
-            if (!_controller.isComplete) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Complete every check to continue',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.actionLink.copyWith(
-                  color: AppColors.textMuted,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
             if (!isBarFixed)
               BottomActionBar.inline(
                 semanticLabel: _actionsLabel,
                 actions: _actions,
+                footer: _helper,
               ),
           ],
         ),
@@ -156,15 +191,26 @@ class _VerifyReportViewState extends State<VerifyReportView> {
     );
   }
 
+  /// Under the button: what is missing, or that the button is ready.
+  Widget get _helper => Text(
+    _controller.isComplete
+        ? 'All checks complete'
+        : 'Complete all ${VerificationCheck.values.length} checks to continue',
+    textAlign: TextAlign.center,
+    style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
+  );
+
   /// Read by screen readers.
   static const String _actionsLabel = 'Verification';
 
   /// Grey and disabled until every check is done.
   List<ActionButton> get _actions => [
     ActionButton(
-      label: 'Verify Incident',
+      label: _controller.isLoading ? 'Saving…' : 'Verify Incident',
       kind: ActionKind.primary,
-      onTap: _controller.isComplete ? _verify : null,
+      minHeight: 52,
+      disabledTextColor: HifiColors.disabledText,
+      onTap: _controller.isComplete && !_controller.isLoading ? _verify : null,
     ),
   ];
 }
@@ -191,6 +237,43 @@ class _SummaryCard extends StatelessWidget {
             style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Says what the first screening is. Paper wording: the Admin does the
+/// second screening (the hi-fi's "QA / HR" is not used).
+class _InfoBanner extends StatelessWidget {
+  const _InfoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final TextStyle style = AppTextStyles.meta.copyWith(
+      color: HifiColors.infoText,
+    );
+    final TextStyle bold = style.copyWith(fontWeight: FontWeight.w700);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: HifiColors.infoBackground,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text.rich(
+          TextSpan(
+            style: style,
+            children: [
+              const TextSpan(text: "This is the officer's "),
+              TextSpan(text: 'first screening', style: bold),
+              const TextSpan(
+                text:
+                    ". After you confirm, the report goes to the Admin's "
+                    'second screening before it becomes Verified.',
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
