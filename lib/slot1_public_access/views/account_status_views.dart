@@ -139,19 +139,30 @@ class AccountSuspendedView extends StatelessWidget {
 }
 
 /// Figma 1.3.9 Registration Restricted.
+/// Figma 1.3.9 Registration Restricted.
 class RegistrationRestrictedView extends StatelessWidget {
   const RegistrationRestrictedView({super.key, required this.reason});
 
   final String reason;
+
+  /// The Admin's reason when the account owner asked for the suspension
+  /// (Final Paper). It is an administrative request, not a finding of
+  /// misconduct, so the page must not describe it as a restriction.
+  static const String userRequestedReason = 'User-requested account suspension';
+
+  bool get _isUserRequested =>
+      reason.trim().toLowerCase() == userRequestedReason.toLowerCase();
 
   @override
   Widget build(BuildContext context) {
     return StatusPage(
       icon: Icons.lock_outline_rounded,
       title: 'Registration unavailable',
-      message:
-          'This account has a confirmed restriction, so a new account cannot '
-          'be created right now.',
+      message: _isUserRequested
+          ? 'This account was suspended at the account owner\u2019s request, '
+                'so a new account cannot be created right now.'
+          : 'This account has a confirmed restriction, so a new account cannot '
+                'be created right now.',
       middle: [
         AppCard(
           padding: const EdgeInsets.symmetric(
@@ -177,10 +188,13 @@ class RegistrationRestrictedView extends StatelessWidget {
             ],
           ),
         ),
-        const AuthSubtitle(
-          'To appeal or request an account eligibility review, contact the '
-          'iTracePH Admin. Registration stays unavailable until the Admin '
-          'resolves the restriction.',
+        AuthSubtitle(
+          _isUserRequested
+              ? 'To restore this account or ask about registering again, '
+                    'contact the iTracePH Admin.'
+              : 'To appeal or request an account eligibility review, contact '
+                    'the iTracePH Admin. Registration stays unavailable until '
+                    'the Admin resolves the restriction.',
           centered: true,
         ),
         const SupportEmailCard(),

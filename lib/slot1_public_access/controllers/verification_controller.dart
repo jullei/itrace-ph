@@ -22,8 +22,9 @@ enum VerificationPurpose {
 /// Each code is valid for five minutes. A new code can be requested one
 /// minute after the last one; a new code replaces the earlier one. For
 /// registration, switching between email and SMS also sends a new code.
-///
-/// PROTOTYPE: nothing is sent. The demo code is in the README.
+/// The timers here only show the user what the server enforces. Code
+/// lifetime and resend interval must be set in Supabase Auth (see
+/// supabase/README.md); the UI alone does not enforce them.
 class VerificationController extends ChangeNotifier {
   VerificationController(
     this._navigator, {
@@ -33,6 +34,7 @@ class VerificationController extends ChangeNotifier {
     this.details,
     AccountService? accounts,
   }) : _accounts = accounts ?? accountService {
+    _secondsSinceSent = details?.codeAgeSeconds ?? 0;
     code.addListener(_onCodeChanged);
     _startTicker();
   }
@@ -106,7 +108,7 @@ class VerificationController extends ChangeNotifier {
       isRegistration && contactNumber != null && _accounts.canSendSms;
 
   /// Verify stays grey until at least one digit is typed (Figma 1.4.1).
-  bool get canVerify => code.text.isNotEmpty && !_isBusy;
+  bool get canVerify => code.text.isNotEmpty && !_isBusy && !isExpired;
 
   void goBack() => _navigator.maybePop();
 
