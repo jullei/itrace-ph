@@ -92,6 +92,7 @@ Add Officer page (Slot 4) is built, it replaces this for officers.
 | Withdraw or Delete only while Submitted | `report_withdraw` |
 | Add More Evidence only while Needs More Information and before the 3-day deadline | `report_add_more_evidence` |
 | The reporter never sees which officer acted | column privileges (officer id columns are not readable) |
+| Evidence files: PNG, JPG/JPEG or PDF, 10 MB each, opened only by those allowed | private Storage bucket `evidence` and its access rules (section 6) |
 
 Every table has Row Level Security on. Tables without a rule are closed to
 the app until the slot that uses them adds its rules. Every view uses the
@@ -120,7 +121,7 @@ The app calls Supabase directly (`Supabase.instance.client`), signed in as
 the Reporting User. Reading uses the tables and views below; every change
 goes through one function that checks the Final Paper's rules and saves
 everything in one step, so nothing is partly saved. Officers (Slot 5) keep
-using the backend.
+using the backend, except for opening evidence files (below).
 
 **Read.** Each returns only the signed-in user's own rows, and nothing for a
 suspended or locked account. A report that is not theirs (or was withdrawn)
@@ -130,7 +131,7 @@ returns no row: show Access Blocked.
 |---|---|
 | My Reports cards and the Drafts section | `v_my_reports`. Order by `list_group`, then `last_saved_at` descending (`list_group` 0 = draft, 1 = Needs More Information, 2 = the rest). Filters: `status`. First 20: `.range(0, 19)` |
 | Report summary, or a draft opened in the form | `reports` (names from `incident_categories` and `cities`) |
-| View Evidence | `evidence_files`: `file_name`, `file_type`, `uploaded_at`; `request_id` set = "Added after request" |
+| View Evidence | `evidence_files`: `file_name`, `file_type`, `uploaded_at`; `request_id` set = "Added after request". Open the file with its `storage_key` (below) |
 | Status Timeline | `v_status_timeline`, ordered by `created_at` |
 | Needs More Information, and the user's response | `information_requests`: `reason`, `info_needed`, `guidance_message`, `due_at`, `responded_at`, `response_text` |
 | Rejected | `report_rejections` (`explanation`) with `rejection_reasons` (`name`) |
@@ -158,10 +159,14 @@ returns no row: show Access Blocked.
   Bank transfer, or the typed name; leave it out for No e-wallet used),
   `suspect_name`, `suspect_link`, `amount_lost`, `evidence_note`. Leave a
   field out for empty. The title is made from the description.
-* `p_evidence` is a list of `{"file_name", "file_type" (PNG, JPG, JPEG or PDF),
-  "file_size_bytes"}`. When saving a draft, send the whole list: add
+* `p_evidence` is a list of files. For each new file, upload it first
+  (below) and send `{"file_name": <the original name>, "storage_key": <its
+  path>}`; the database checks that the file is there and takes its size and
+  type from Storage. When saving a draft, send the whole list: add
   `{"evidence_id": ...}` for each file already on the draft that stays;
-  files left out are removed. Send null to leave the files as they are.
+  files left out are removed from the draft. Send null to leave the files
+  as they are. (An item with `file_type` and `file_size_bytes` instead of
+  `storage_key` is recorded as a description only, without a file.)
 * Errors come back as `PostgrestException` (`code`, `message`):
   `42501` not signed in or the account is suspended or locked (back to Log
   In); `P0002` not the user's report (Access Blocked); `23505` "This file is
@@ -182,7 +187,7 @@ final saved = await db.rpc('report_save', params: {
     'description': description,
   },
   'p_evidence': [
-    {'file_name': 'receipt.jpg', 'file_type': 'JPG', 'file_size_bytes': 482133},
+    {'file_name': 'receipt.jpg', 'storage_key': uploadedPath},
   ],
   'p_submit': true,
 });
@@ -194,6 +199,34 @@ final cards = await db
     .order('list_group')
     .order('last_saved_at', ascending: false)
     .range(0, 19);
+```
+
+**Evidence files.** Files are kept in the private Storage bucket `evidence`
+(PNG, JPG/JPEG or PDF, at most 10 MB each), in a folder named after the
+uploader's user id.
+
+* **Upload** (Slot 2, report form and Add More Evidence): only an active
+  Reporting User, only into their own folder. Upload when the file is
+  picked, then send its path as `storage_key`.
+* **Open** (View Evidence, Evidence Preview, Second Screening): the reporter,
+  the Admin, officers of the report's city (unless their access was turned
+  off) and, for Verified or Resolved reports, officers of other cities
+  (`fn_can_open_evidence`). Anyone else gets no file. Officers and the Admin
+  use their own signed-in Supabase session for this.
+* **Remove:** the uploader's own file, only while it is not on a report.
+  After a file is taken off a draft (or the draft is deleted), remove the
+  upload. A file on a submitted report is never removed or replaced.
+
+```dart
+final uid = db.auth.currentUser!.id;
+final ext = fileName.split('.').last.toLowerCase();           // png, jpg, jpeg or pdf
+final path = '$uid/${DateTime.now().microsecondsSinceEpoch}.$ext';
+await db.storage.from('evidence').uploadBinary(path, bytes,
+    fileOptions: FileOptions(contentType: mimeType));          // image/png, image/jpeg or application/pdf
+// then: {'file_name': fileName, 'storage_key': path} in p_evidence
+
+final url = await db.storage.from('evidence').createSignedUrl(storageKey, 300); // 5 minutes
+await db.storage.from('evidence').remove([path]);              // an upload that is not on a report
 ```
 
 **A Reporting User for testing.** Until custom SMTP is set (section 2),
@@ -248,11 +281,16 @@ END $$;
   them before anyone is signed in. Each one does one narrow thing.
 * It also flags the report and notification functions (section 6) as
   callable by signed-in people. That is intended: each one checks that the
-  caller is an active Reporting User and that the report is theirs.
-* **Evidence files are not uploaded.** As the Final Paper's Project
-  Limitations say, evidence is kept as a description (file name, type, size
-  and upload date); the files themselves are not stored or downloadable.
-  `evidence_files.storage_key` holds a unique label, not a stored file.
+  caller is an active Reporting User and that the report is theirs. The
+  same goes for `fn_can_open_evidence_object`, `fn_evidence_object_attached`
+  and `fn_is_active_reporter`, which the evidence file rules need; they
+  only answer yes or no about the signed-in person or one file path.
+* **Leftover uploads.** A file the user uploads but never attaches, or takes
+  off a draft, stays in Storage until the app removes it; nothing deletes
+  it automatically.
+* **Sample evidence has no files.** The sample reports' evidence
+  (`Database/07`) was recorded before files were stored, so opening it shows
+  that the file cannot be opened. Evidence on new reports has its files.
 
 ## 8. Changing the database
 
@@ -263,7 +301,7 @@ END $$;
   only to the roles that need it (nothing is granted by default).
 
 The live project was set up from these files through the Supabase
-connector, in parts named `itraceph_01_tables` … `itraceph_11_reporting_user_reports`.
+connector, in parts named `itraceph_01_tables` … `itraceph_12_evidence_storage`.
 The `COMMENT ON` descriptions in `Database/02`–`06` were left out of the
 live project to keep the uploads small; they change no behaviour. Do not
 run `supabase db push` against the live project without first marking
@@ -283,5 +321,7 @@ Needs a local PostgreSQL 16+. It builds a throw-away database with a small
 stand-in for Supabase's `auth` schema and roles (`tests/00_local_supabase_stub.sql`,
 never run on Supabase), applies every migration and runs the checks:
 `10_slot1_accounts_test.sql` (49 checks), `20_personnel_setup_test.sql`
-(11 checks), `30_backend_sessions_test.sql` (10 checks) and
-`40_reporting_user_reports_test.sql` (34 checks).
+(11 checks), `30_backend_sessions_test.sql` (10 checks),
+`40_reporting_user_reports_test.sql` (34 checks) and
+`50_evidence_storage_test.sql` (18 checks). The stand-in also has a small
+copy of Supabase Storage's tables (`storage.buckets`, `storage.objects`).

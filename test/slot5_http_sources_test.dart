@@ -60,7 +60,8 @@ http.Response _backend(http.Request r) {
             'status': 'under_review',
             'priority': null,
             'submitted_at': '2026-12-06T07:07:28.651Z',
-            'category': 'Loan scam',
+            'category': 'Other (Specify)',
+            'category_other_text': 'Fake courier fee',
             'description': 'Fee asked',
             'reporter_name': 'Mark Dizon',
             'file_count': 2,
@@ -81,6 +82,11 @@ http.Response _backend(http.Request r) {
           'incident_at': '2026-11-12T01:30:00.000Z',
           'platform_other_text': 'Loan app',
           'city': 'Quezon City',
+          'suspect_contact_number': '09181112222',
+          'ewallet_provider': 'GCash',
+          'suspect_name': 'Rico Santos',
+          'suspect_link': 'https://example.com/seller',
+          'amount_lost': '4800.00',
           'reporter_email': 'mark.dizon@example.com',
           'reporter_phone': '09171234567',
         },
@@ -169,6 +175,14 @@ void main() {
       expect(report.dateLabel, 'Dec 6, 2026');
       final details = source.findDetails('ITP-2026-0003')!;
       expect(details.incidentPlace, 'Loan app, Quezon City');
+      expect(report.category, 'Fake courier fee');
+      expect(details.city, 'Quezon City');
+      expect(details.platform, 'Loan app');
+      expect(details.scammerContact, '09181112222');
+      expect(details.ewallet, 'GCash');
+      expect(details.suspectName, 'Rico Santos');
+      expect(details.suspectLink, 'https://example.com/seller');
+      expect(details.amountLost, '4,800');
       expect(details.incidentTime, 'Nov 12, 2026, 9:30 AM');
       expect(
         details.evidenceFiles.single.description,
