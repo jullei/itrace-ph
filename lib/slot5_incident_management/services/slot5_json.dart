@@ -49,6 +49,35 @@ class Slot5Json {
     return words.length == 1 ? first : '$first${words.last[0]}';
   }
 
+  /// The value as text, or null if it is missing or blank.
+  static String? _text(Object? v) {
+    if (v is! String) return null;
+    final String t = v.trim();
+    return t.isEmpty ? null : t;
+  }
+
+  /// "4800.00" -> "4,800", "4800.5" -> "4,800.50". Null if there is no amount.
+  static String? _amount(Object? v) {
+    final num? n = v is num ? v : num.tryParse('${v ?? ''}');
+    if (n == null) return null;
+    final bool whole = n == n.truncate();
+    final String fixed = n.toStringAsFixed(whole ? 0 : 2);
+    final List<String> parts = fixed.split('.');
+    final String grouped = parts.first.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (m) => ',',
+    );
+    return parts.length > 1 ? '$grouped.${parts[1]}' : grouped;
+  }
+
+  /// The category name. For "Other (Specify)" the officer sees what the
+  /// Reporting User typed.
+  static String _category(Map<String, dynamic> j) {
+    final String name = (j['category'] as String?) ?? '';
+    final String? typed = _text(j['category_other_text']);
+    return name.startsWith('Other') && typed != null ? typed : name;
+  }
+
   /// One row of GET /reports, or null for a status personnel do not see.
   static IncidentReport? report(Map<String, dynamic> j) {
     final ReportStatus? status = ReportStatus.fromApi(j['status'] as String?);
@@ -58,7 +87,7 @@ class Slot5Json {
       reference: (j['reference_no'] as String?) ?? '',
       status: status,
       title: (j['title'] as String?) ?? '',
-      category: (j['category'] as String?) ?? '',
+      category: _category(j),
       dateLabel: dateLabel(j['submitted_at']),
       reporterName: (j['reporter_name'] as String?) ?? '',
       description: (j['description'] as String?) ?? '',
@@ -91,6 +120,13 @@ class Slot5Json {
       incidentPlace: [platform, city].where((s) => s.isNotEmpty).join(', '),
       reporterEmail: (r['reporter_email'] as String?) ?? '',
       reporterPhone: (r['reporter_phone'] as String?) ?? '',
+      city: city.isEmpty ? null : city,
+      platform: platform.isEmpty ? null : platform,
+      scammerContact: _text(r['suspect_contact_number']),
+      ewallet: _text(r['ewallet_provider']),
+      suspectName: _text(r['suspect_name']),
+      suspectLink: _text(r['suspect_link']),
+      amountLost: _amount(r['amount_lost']),
       reporterNote: 'Reporting User',
       evidenceLabels: [
         for (final EvidenceFile f in files)
