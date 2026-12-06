@@ -16,10 +16,6 @@ class PlaceholderPage {
 /// Every placeholder the app can show.
 abstract final class PlaceholderPages {
   // Screens that are not built yet.
-  static const adminDashboard = PlaceholderPage(
-    'Admin Dashboard',
-    reason: 'Slot 4 is not built yet.',
-  );
   static const requestInformation = PlaceholderPage(
     'Request Additional Information',
     reason: 'No Figma design yet.',
