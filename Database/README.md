@@ -20,6 +20,7 @@ another DBMS, tell the database owner: the design (tables, keys, rules) carries 
 | 07_seed_sample.sql | Fictional test data created through the real workflow (example.com emails, placeholder hashes) |
 | 08_verification_tests.sql | 80 automatic tests (structure, rules, workflows); every test is rolled back |
 | 10_migration_2026_12_06.sql | Migration for a database built before Dec 6, 2026: new report form fields, generated title, Limited Report View, evidence switch rule. Keeps existing data |
+| 11_authority_contacts_2026_12_07.sql | Adds the official contact details of the four reporting authorities to a database built before Dec 7, 2026. Safe to run again |
 | 09_sample_queries.sql | Inspection queries and the queries behind the main screens |
 | itraceph_full_dump.sql | Full dump of the current database after the Dec 6 migration (schema + data) |
 | run_all.sh | Builds everything from scratch and runs the tests |
@@ -56,6 +57,9 @@ the platform must be Facebook, Facebook Marketplace, GCash, Telegram, SMS or Oth
 with the old text kept in `platform_other_text`); the title is generated from the description (drafts are updated; submitted reports
 keep the title they were submitted with, because a submitted report cannot be edited); the Limited Report View shows the team's fields;
 evidence switches exist only for officers of the report's city. A database built from today's 01-07 scripts already has all of this.
+
+The official contact details of the four reporting authorities were added on Dec 7, 2026. For a database built before then, run
+`psql -U postgres -d itraceph -v ON_ERROR_STOP=1 -f 11_authority_contacts_2026_12_07.sql` (safe to run again).
 
 ## Connecting from the backend
 Use a connection string such as `postgresql://<app_user>:<password>@<host>:5432/itraceph`. Keep the real user name, password
