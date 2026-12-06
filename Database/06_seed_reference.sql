@@ -45,11 +45,13 @@ INSERT INTO rejection_reasons (name, description, sort_order) VALUES
  ('Other',                               'Another valid reason, which the explanation must state.', 6);
 
 -- Reporting Guide Step 3 authorities (mockup 4.10). Official contact details are left empty for the team to supply.
+-- Contact details from each agency's official website (checked Dec 7, 2026): PNP telephone directory
+-- (pnp.gov.ph), BSP consumer protection guide (bsp.gov.ph), NBI contact page (nbi.gov.ph), CICC contact page (cicc.gov.ph).
 INSERT INTO authorities (name, short_name, description, contact_details, sort_order) VALUES
- ('PNP Anti-Cybercrime Group',  'PNP-ACG', 'Online scams and cybercrime',         NULL,          1),
- ('Bangko Sentral ng Pilipinas', 'BSP',    'Complaints about banks and e-wallets', NULL,          2),
- ('NBI Cybercrime Division',    'NBI',     'Investigation of online fraud',        NULL,          3),
- ('CICC Hotline 1326',          'CICC',    'Scam reports and coordination',        'Hotline 1326', 4);
+ ('PNP Anti-Cybercrime Group',  'PNP-ACG', 'Online scams and cybercrime',         '0998-598-8116 · acg.pnp.gov.ph',              1),
+ ('Bangko Sentral ng Pilipinas', 'BSP',    'Complaints about banks and e-wallets', '(02) 8708-7087 · consumeraffairs@bsp.gov.ph', 2),
+ ('NBI Cybercrime Division',    'NBI',     'Investigation of online fraud',        '(02) 8523-8231 · nbi.gov.ph/report-to-nbi',   3),
+ ('CICC Hotline 1326',          'CICC',    'Scam reports and coordination',        'Call 1326 · report@cicc.gov.ph',              4);
 
 -- Recommended offices by incident type (Slot 4 tab, Final Paper 2.3.4.2 Step 3).
 INSERT INTO category_authorities (category_id, authority_id)

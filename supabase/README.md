@@ -136,7 +136,7 @@ them.
   only to the roles that need it (nothing is granted by default).
 
 The live project was set up from these files through the Supabase
-connector, in parts named `itraceph_01_tables` … `itraceph_09_backend_sessions`.
+connector, in parts named `itraceph_01_tables` … `itraceph_10_authority_contacts`.
 The `COMMENT ON` descriptions in `Database/02`–`06` were left out of the
 live project to keep the uploads small; they change no behaviour. Do not
 run `supabase db push` against the live project without first marking
