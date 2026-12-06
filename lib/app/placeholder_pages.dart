@@ -40,10 +40,6 @@ abstract final class PlaceholderPages {
     'Add Report',
     reason: 'Reporting-user screens are not built yet.',
   );
-  static const profileSettings = PlaceholderPage(
-    'Profile & Settings',
-    reason: 'Profile and Settings (Slot 4) is not built yet.',
-  );
   static const reportForm = PlaceholderPage(
     'Submit Incident Report',
     reason: 'The report form (Slot 2) is not built yet.',

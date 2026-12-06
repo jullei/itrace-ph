@@ -8,6 +8,7 @@ import '../../shared/widgets/reporting_bottom_nav.dart';
 import '../../slot1_public_access/models/account.dart';
 import '../models/reporting_dashboard.dart';
 import '../services/reporting_dashboard_source.dart';
+import '../services/signed_in_reporting_user.dart';
 
 /// Where the dashboard's data is.
 enum DashboardLoad { loading, loaded, failed }
@@ -27,7 +28,10 @@ class ReportingDashboardController extends ChangeNotifier {
   }) : _pages = PageOpener(navigator),
        _tabs = ReportingTabs(navigator),
        _source = source ?? reportingDashboardSource,
-       _clock = clock ?? DateTime.now;
+       _clock = clock ?? DateTime.now {
+    // The other tabs open without arguments; they find the account here.
+    if (profile != null) SignedInReportingUser.current = profile;
+  }
 
   /// The account from the log in, when the app has it.
   final AccountProfile? profile;

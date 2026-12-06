@@ -42,6 +42,17 @@ abstract final class AppRoutes {
   static const String reportingGuide = '/reporting-guide';
   static const String profileSettings = '/profile-settings';
 
+  /// Personal Information. Arguments: the ReportingProfile Profile &
+  /// Settings loaded (optional). Closes with the saved profile.
+  static const String personalInformation =
+      '/profile-settings/personal-information';
+
+  /// Change Password. Arguments: the registered email the code goes to.
+  static const String changePassword = '/profile-settings/change-password';
+
+  /// Session expired (Figma 4.18), after the session ended.
+  static const String sessionExpired = '/session-expired';
+
   /// The public Explore content, opened from a dashboard while logged in.
   static const String signedInExplore = '/explore';
 

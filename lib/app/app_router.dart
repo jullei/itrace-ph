@@ -15,8 +15,13 @@ import '../slot1_public_access/views/register_view.dart';
 import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/verification_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/models/reporting_profile.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/change_password_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/personal_information_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/profile_settings_view.dart';
 import '../slot4_dashboards_reporting_guide_settings/views/reporting_guide_view.dart';
 import '../slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/session_expired_view.dart';
 import '../slot5_incident_management/models/incident_details.dart';
 import '../slot5_incident_management/models/progress_event.dart';
 import '../slot5_incident_management/models/report_details.dart';
@@ -145,10 +150,23 @@ abstract final class AppRouter {
           settings,
         );
       case AppRoutes.profileSettings:
-        return _tabPage(
-          _placeholder(PlaceholderPages.profileSettings),
+        return _tabPage(const ProfileSettingsView(), settings);
+      case AppRoutes.personalInformation:
+        return _page(
+          PersonalInformationView(
+            profile: settings.arguments is ReportingProfile
+                ? settings.arguments as ReportingProfile
+                : null,
+          ),
           settings,
         );
+      case AppRoutes.changePassword:
+        return _page(
+          ChangePasswordView(email: _text(settings.arguments)),
+          settings,
+        );
+      case AppRoutes.sessionExpired:
+        return _page(const SessionExpiredView(), settings);
       case AppRoutes.signedInExplore:
         return _page(const ExploreView(signedIn: true), settings);
       case AppRoutes.adminDashboard:
