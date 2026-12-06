@@ -61,7 +61,9 @@ async function details(officer, reportId) {
     const ok = (await db.query('SELECT fn_can_open_evidence($1, $2) AS ok', [officer.id, reportId])).rows[0].ok;
     const evidence = ok
       ? (await db.query(
-          `SELECT evidence_id, file_name, file_type, uploaded_at FROM evidence_files
+          `SELECT evidence_id, file_name, file_type, uploaded_at,
+                  (request_id IS NOT NULL) AS added_after_request
+             FROM evidence_files
             WHERE report_id = $1 ORDER BY uploaded_at, file_name`, [reportId])).rows
       : [];
     return { report: rows[0], evidence, evidence_blocked: !ok };

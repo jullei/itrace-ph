@@ -151,7 +151,7 @@ void main() {
     ) async {
       await openDashboard(tester);
       await doubleTap(tester, inNav('Records'));
-      await tester.enterText(find.byType(TextField), 'identity');
+      await tester.enterText(find.byType(TextField), 'someone');
       await tester.pumpAndSettle();
 
       for (final bool useArrow in [true, false]) {
@@ -165,7 +165,7 @@ void main() {
         }
         expect(find.byType(IncidentRecordsView), findsOneWidget);
         expect(screen, findsNothing);
-        expect(find.text('identity'), findsOneWidget);
+        expect(find.text('someone'), findsOneWidget);
       }
     });
 
@@ -215,6 +215,9 @@ void main() {
       await doubleTap(tester, find.text('Start Review'));
       await doubleTap(tester, find.text('Verify Report'));
       for (int i = 0; i < 5; i++) {
+        // The report title is longer now, so a row may start below the fold.
+        await tester.ensureVisible(find.byType(ChecklistRow).at(i));
+        await tester.pumpAndSettle();
         await tester.tap(find.byType(ChecklistRow).at(i));
         await tester.pumpAndSettle();
       }
@@ -244,7 +247,7 @@ void main() {
     await openIncident(tester);
     expect(textsIn(tester, PersonnelTopBar), ['Incident Management']);
     expect(textsIn(tester, IncidentSummaryCard), [
-      'Identity theft',
+      'Someone opened a loan app account using my name…',
       'Verified',
       'INC-00122 · ITP-2026-0122',
       'Reported Nov 19, 2026 · Ana Reyes',

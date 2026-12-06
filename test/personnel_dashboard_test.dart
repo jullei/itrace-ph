@@ -218,7 +218,7 @@ void main() {
     [
       'Online shopping scam',
       'Submitted',
-      'Online selling scam',
+      'Paid ₱4,800 via e-wallet for a pre-loved camera.…',
       'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
           'right after payment and stopped replying.',
       'ITP-2026-0124 · Nov 21, 2026 · Gabrielle Lim',
@@ -354,7 +354,7 @@ void main() {
       find.byType(ReportListCard).first,
     );
     expect(card, isSemantics(isButton: true, hasTapAction: true));
-    expect(card.label, contains('Online selling scam'));
+    expect(card.label, contains('Paid ₱4,800 via e-wallet for a pre-loved camera.…'));
     handle.dispose();
   });
 
