@@ -15,7 +15,12 @@ import '../slot1_public_access/views/register_view.dart';
 import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/verification_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/models/admin_models.dart';
 import '../slot4_dashboards_reporting_guide_settings/models/reporting_profile.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/admin/admin_dashboard_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/admin/officer_and_account_views.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/admin/second_screening_views.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/admin/user_management_views.dart';
 import '../slot4_dashboards_reporting_guide_settings/views/change_password_view.dart';
 import '../slot4_dashboards_reporting_guide_settings/views/personal_information_view.dart';
 import '../slot4_dashboards_reporting_guide_settings/views/profile_settings_view.dart';
@@ -139,7 +144,7 @@ abstract final class AppRouter {
           settings,
         );
 
-      // Slot 4. The Admin side is not built yet.
+      // Slot 4, Reporting User.
       case AppRoutes.reportingUserDashboard:
         return _tabPage(
           ReportingUserDashboardView(
@@ -169,8 +174,43 @@ abstract final class AppRouter {
         return _page(const SessionExpiredView(), settings);
       case AppRoutes.signedInExplore:
         return _page(const ExploreView(signedIn: true), settings);
+
+      // Slot 4, Admin (Figma 4.23–4.43). The Admin functions check the
+      // signed-in Admin on the server; without one, the screens show
+      // Session expired.
       case AppRoutes.adminDashboard:
-        return _page(_placeholder(PlaceholderPages.adminDashboard), settings);
+        return _tabPage(const AdminDashboardView(), settings);
+      case AppRoutes.adminScreening:
+        return _tabPage(const SecondScreeningView(), settings);
+      case AppRoutes.adminScreeningDetails:
+        return _page(
+          ScreeningDetailsView(screeningId: _text(settings.arguments)),
+          settings,
+        );
+      case AppRoutes.adminReportVerified:
+        final Object? decision = settings.arguments;
+        return _page(
+          decision is ScreeningDecision
+              ? ReportVerifiedView(decision: decision)
+              : const SecondScreeningView(),
+          settings,
+        );
+      case AppRoutes.adminUsers:
+        return _tabPage(const UserManagementView(), settings);
+      case AppRoutes.adminUserDetails:
+        final Object? user = settings.arguments;
+        return _page(
+          user is ManagedUser
+              ? UserDetailsView(user: user)
+              : const UserManagementView(),
+          settings,
+        );
+      case AppRoutes.adminOfficers:
+        return _tabPage(const OfficerAccountsView(), settings);
+      case AppRoutes.adminAddOfficer:
+        return _page(const AddOfficerView(), settings);
+      case AppRoutes.adminAccount:
+        return _tabPage(const AdminAccountView(), settings);
 
       // TEMPORARY: these open without any login check. They must be protected
       // by real authentication before release.

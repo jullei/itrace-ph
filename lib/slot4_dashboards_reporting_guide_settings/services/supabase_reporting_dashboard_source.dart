@@ -11,9 +11,17 @@ import 'reporting_dashboard_source.dart';
 /// and notifications (supabase/README.md, section 6), so nothing here
 /// filters by user.
 class SupabaseReportingDashboardSource implements ReportingDashboardSource {
-  SupabaseReportingDashboardSource(this._client);
+  SupabaseReportingDashboardSource(
+    this._client, {
+    this._timeout = const Duration(seconds: 15),
+  });
 
   final SupabaseClient _client;
+
+  /// How long loading may take before the dashboard shows the connection
+  /// problem with Retry. Without it, a request lost on the way leaves the
+  /// dashboard loading forever.
+  final Duration _timeout;
 
   /// The bell shows "99+" above 99, so counting further is not needed.
   static const int _unreadLimit = 100;
@@ -53,7 +61,7 @@ class SupabaseReportingDashboardSource implements ReportingDashboardSource {
           .select('notification_id')
           .isFilter('read_at', null)
           .limit(_unreadLimit),
-    ]);
+    ]).timeout(_timeout);
 
     final Map<String, dynamic>? names = results[0] as Map<String, dynamic>?;
     final Map<String, dynamic>? counts = results[1] as Map<String, dynamic>?;

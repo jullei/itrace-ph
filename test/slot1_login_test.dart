@@ -12,6 +12,7 @@ import 'package:itraceph/slot1_public_access/views/login_view.dart';
 import 'package:itraceph/slot1_public_access/views/register_view.dart';
 import 'package:itraceph/slot1_public_access/views/welcome_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/form_banner.dart';
+import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/admin/admin_dashboard_view.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 
@@ -137,7 +138,7 @@ void main() {
     ),
     'm.santos@itraceph.gov.ph': (
       AppRoutes.adminDashboard,
-      find.text('Admin Dashboard'),
+      find.byType(AdminDashboardView),
     ),
   };
   homes.forEach((email, home) {

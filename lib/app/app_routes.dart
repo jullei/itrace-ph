@@ -39,6 +39,18 @@ abstract final class AppRoutes {
   // Dashboard takes the AccountProfile from the log in as its arguments.
   static const String reportingUserDashboard = '/reporting-user-dashboard';
   static const String adminDashboard = '/admin-dashboard';
+
+  // Slot 4, Admin (Figma 4.23–4.43). Tabs: Screening, Users, Officers and
+  // Account. Screening Details takes the screening id, Report verified the
+  // ScreeningDecision, User Details the ManagedUser.
+  static const String adminScreening = '/admin/screening';
+  static const String adminScreeningDetails = '/admin/screening/details';
+  static const String adminReportVerified = '/admin/screening/verified';
+  static const String adminUsers = '/admin/users';
+  static const String adminUserDetails = '/admin/users/details';
+  static const String adminOfficers = '/admin/officers';
+  static const String adminAddOfficer = '/admin/officers/add';
+  static const String adminAccount = '/admin/account';
   static const String reportingGuide = '/reporting-guide';
   static const String profileSettings = '/profile-settings';
 

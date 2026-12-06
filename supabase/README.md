@@ -95,6 +95,7 @@ Add Officer page (Slot 4) is built, it replaces this for officers.
 | Evidence files: PNG, JPG/JPEG or PDF, 10 MB each, opened only by those allowed | private Storage bucket `evidence` and its access rules (section 6) |
 | Personal Information follows the registration rules; email and mobile cannot be changed | `reporting_user_update_profile` (section 7) |
 | Change Password refuses a password used before; the user stays logged in | `account_password_used_before` and Supabase Auth (section 7) |
+| Only the Admin decides second screenings, suspends or reactivates accounts and adds officers; Admin accounts cannot be suspended | `admin_*` functions (section 8), checked on the server |
 | A session expires 15 minutes after log in | `user_sessions` (section 5), checked by the backend API and the Profile and Settings functions |
 
 Every table has Row Level Security on. Tables without a rule are closed to
@@ -300,7 +301,90 @@ await supabase.rpc('account_set_notification_preferences',
     params: {'p_push': true});
 ```
 
-## 8. Known limits (say these in the paper's Project Limitations)
+## 8. Admin screens (Slot 4)
+
+The Admin screens (Figma 4.23–4.43, Final Paper 2.3.4.4) call only these
+functions. Each one is an HTTP endpoint of the project's API:
+
+```
+POST https://<project-ref>.supabase.co/rest/v1/rpc/<function>
+apikey: <publishable key>
+Authorization: Bearer <the signed-in Admin's access token>
+Content-Type: application/json
+{ "p_...": ... }          (the arguments below; {} when there are none)
+```
+
+The app sends these with `supabase.rpc(...)`. Every function checks, on the
+server, that the caller is the active Admin with an open 15-minute session
+(section 5). Hiding a button is never the only protection: an officer or a
+Reporting User calling them gets `42501`.
+
+| Function (POST /rest/v1/rpc/…) | Body | Returns | Screen |
+|---|---|---|---|
+| `admin_account` | `{}` | `{name, email}` | Account (4.42) |
+| `admin_dashboard` | `{}` | `{name, email, pending_screenings, authorized_officers, active_users, suspended_users, oldest}`; `oldest` is the report waiting longest (`screening_id, report_id, reference_no, title, category, city, officer_name, screened_at`) or `null` | Dashboard (4.23–4.25) |
+| `admin_second_screening_queue` | `{}` | array of the same report objects, oldest first, all NCR cities | Second Screening (4.26, 4.27) |
+| `admin_screening_details` | `{"p_screening_id": uuid}` | the report object plus `status, description, incident_at, checks` (5 booleans), `reporter_name, reporter_city` (no contact details) and `evidence` (`evidence_id, file_name, file_type, file_size_bytes, storage_key, uploaded_at`) | Screening Details (4.28) |
+| `admin_decide_screening` | `{"p_screening_id": uuid, "p_decision": "approved" \| "returned", "p_reason": text, "p_note": text}` | the report object plus `decision, status, reporter_name` | Approve (4.31, 4.33) / Return (4.32) |
+| `admin_user_list` | `{}` | array of `{user_id, role, name, email, contact_number, city, status, joined_at, reports_filed, suspension_reason, suspended_at}`; Reporting Users and officers only | User Management (4.34–4.36) |
+| `admin_suspend_account` | `{"p_user_id": uuid, "p_reason": text, "p_details": text or null}` | the updated account | Suspend (4.37) |
+| `admin_reactivate_account` | `{"p_user_id": uuid}` | the updated account | Reactivate (4.38) |
+| `admin_officer_list` | `{}` | array of `{user_id, name, email, contact_number, city, status}` | Officer Accounts (4.39) |
+| `admin_add_officer` | `{"p_full_name", "p_email", "p_contact_number", "p_city"}` | the new officer | Add Officer (4.40, 4.41) |
+
+Errors (PostgREST answers HTTP 4xx with `{"code": ..., "message": ...}`):
+
+| Code | Meaning | The app shows |
+|---|---|---|
+| `42501` | not signed in, suspended, or not the Admin | Session expired (4.43) |
+| `28000` | the 15-minute session ended | Session expired (4.43) |
+| `P0002` | the report was already decided, or the account cannot be managed here (an Admin) | the message; the screen closes |
+| `23505` | Add Officer: "This email is already registered. Use another email." | under the email field |
+| `23514` | a rule: "Choose a reason", "Write a note to the officer", "Add details for this reason", "Choose a city within NCR", "Mobile number must be exactly 11 digits", "The account is already suspended", … | the message |
+
+What each one saves:
+
+* **Approve as Verified** adds a `second_screenings` row (`approved`). Its
+  trigger makes the report Verified, adds the timeline event and notifies
+  the Reporting User (`status_verified`) and the officer
+  (`final_review_complete`).
+* **Return to Officer** adds a `second_screenings` row (`returned`, reason
+  and note). The report stays Under Review and leaves the list; the officer
+  is notified with the reason (`returned_to_officer`) and the note is kept
+  for the officer's screens. Only reports with all five checks can be
+  decided, each once.
+* **Suspend Account** adds an `account_status_changes` row (reason
+  required; details required only for "Other confirmed policy or platform
+  misuse") and closes the account's open sessions, so access ends right
+  away. The account's reports are kept. **Reactivate** adds an `active`
+  row. Admin accounts cannot be suspended.
+* **Add Officer** creates the Supabase Auth user (email confirmed, no
+  password), the `users` row (role `authorized_officer`, the NCR city) and
+  `personnel_profiles` (`created_by` = the Admin). The app then calls
+  `auth.resetPasswordForEmail(email)`, so the officer gets the
+  set-password email and finishes with the Log In page's Forgot password.
+  With Supabase's built-in email (section 2) only the team's own addresses
+  receive it; the account is created either way.
+* **Evidence**: the app asks Storage for a 5-minute link,
+  `storage.from('evidence').createSignedUrl(storage_key, 300)`. The
+  `evidence_open` rule (section 6) already lets the Admin open every
+  report's files. A missing file shows "This file can't be opened" (4.30).
+
+To try Second Screening with the sample data, an officer must first finish
+the five checks on a report Under Review. Until the officer screens use the
+database, do it in **SQL Editor** (sample data only), for example for
+Paolo Santos's report in Quezon City and Officer J. Reyes:
+
+```sql
+INSERT INTO first_screenings (report_id, officer_id, chk_information_reviewed,
+       chk_evidence_examined, chk_details_complete, chk_incident_legitimate, chk_report_relevant)
+SELECT r.report_id, o.user_id, TRUE, TRUE, TRUE, TRUE, TRUE
+  FROM reports r, users o
+ WHERE r.reference_no = 'ITP-2026-0006' AND r.status = 'under_review'
+   AND o.email = 'j.reyes@itraceph.gov.ph';
+```
+
+## 9. Known limits (say these in the paper's Project Limitations)
 
 * **SMS codes** are not available: the project has no SMS provider. The app
   hides the "send by SMS" option when the backend cannot send SMS.
@@ -339,9 +423,14 @@ await supabase.rpc('account_set_notification_preferences',
   by that check.
 * The security advisor also flags the three Profile and Settings functions
   as callable by signed-in people. That is intended: each one acts only on
-  the signed-in person's own account.
+  the signed-in person's own account. The `admin_*` functions are flagged
+  the same way; each one refuses anyone but the active Admin.
+* **Officer set-password email.** Add Officer uses Supabase Auth's
+  password-recovery email, so its wording is the Reset Password template's
+  (section 2). Change that template's text, or set up the team's own SMTP,
+  before real officers are added.
 
-## 9. Changing the database
+## 10. Changing the database
 
 * Add a new file to `migrations/` (`YYYYMMDDHHMMSS_name.sql`), test it
   locally, then apply it to the project.
@@ -350,7 +439,7 @@ await supabase.rpc('account_set_notification_preferences',
   only to the roles that need it (nothing is granted by default).
 
 The live project was set up from these files through the Supabase
-connector, in parts named `itraceph_01_tables` … `itraceph_13_reporting_user_profile`.
+connector, in parts named `itraceph_01_tables` … `itraceph_14_admin_screens`.
 The `COMMENT ON` descriptions in `Database/02`–`06` were left out of the
 live project to keep the uploads small; they change no behaviour. Do not
 run `supabase db push` against the live project without first marking
@@ -360,7 +449,7 @@ these files as applied (`supabase migration repair`).
 `Database/02`–`06` by `build_schema_migration.sh`; edit those files, not
 the generated one.
 
-## 10. Tests
+## 11. Tests
 
 ```sh
 sudo -u postgres bash supabase/tests/run_local.sh
@@ -372,6 +461,7 @@ never run on Supabase), applies every migration and runs the checks:
 `10_slot1_accounts_test.sql` (49 checks), `20_personnel_setup_test.sql`
 (11 checks), `30_backend_sessions_test.sql` (10 checks),
 `40_reporting_user_reports_test.sql` (34 checks),
-`50_evidence_storage_test.sql` (18 checks) and
-`60_reporting_user_profile_test.sql` (22 checks). The stand-in also has a small
+`50_evidence_storage_test.sql` (18 checks),
+`60_reporting_user_profile_test.sql` (22 checks) and
+`70_admin_screens_test.sql` (23 checks). The stand-in also has a small
 copy of Supabase Storage's tables (`storage.buckets`, `storage.objects`).

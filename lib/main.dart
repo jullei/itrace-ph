@@ -5,9 +5,11 @@ import 'app/itrace_app.dart';
 import 'shared/config/backend_config.dart';
 import 'slot1_public_access/services/account_service.dart';
 import 'slot1_public_access/services/supabase_account_service.dart';
+import 'slot4_dashboards_reporting_guide_settings/services/admin_source.dart';
 import 'slot4_dashboards_reporting_guide_settings/services/password_change_service.dart';
 import 'slot4_dashboards_reporting_guide_settings/services/reporting_dashboard_source.dart';
 import 'slot4_dashboards_reporting_guide_settings/services/reporting_profile_source.dart';
+import 'slot4_dashboards_reporting_guide_settings/services/supabase_admin_source.dart';
 import 'slot4_dashboards_reporting_guide_settings/services/supabase_password_change_service.dart';
 import 'slot4_dashboards_reporting_guide_settings/services/supabase_reporting_dashboard_source.dart';
 import 'slot4_dashboards_reporting_guide_settings/services/supabase_reporting_profile_source.dart';
@@ -37,6 +39,7 @@ Future<void> main() async {
     passwordChangeService = SupabasePasswordChangeService(
       Supabase.instance.client,
     );
+    adminSource = SupabaseAdminSource(Supabase.instance.client);
   }
   runApp(const ITraceApp());
 }
