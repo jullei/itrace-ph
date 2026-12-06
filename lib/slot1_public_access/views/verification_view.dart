@@ -271,7 +271,8 @@ class _VerificationViewState extends State<VerificationView> {
     );
   }
 
-  /// "use SMS instead · available in 00:48" (Figma 1.4.1 and 1.4.5).
+  /// "use SMS instead" / "use Email instead" (Figma 1.4.1 and 1.4.5). The
+/// one-minute wait is shared with Resend and shown only there.
   Widget _channelSwitch() {
     final VerificationController c = _controller;
     final String label = c.channel == CodeChannel.email
@@ -289,7 +290,7 @@ class _VerificationViewState extends State<VerificationView> {
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.xs),
             child: Text(
-              isWaiting ? '$label · available in ${c.resendTimeLeft}' : label,
+            label,
               textAlign: TextAlign.center,
               style: AppType.captionStrong.copyWith(
                 color: isWaiting ? AppColors.stoneGrey : AppColors.burgundy,
