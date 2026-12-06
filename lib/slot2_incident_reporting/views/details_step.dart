@@ -114,7 +114,7 @@ class DetailsStep extends StatelessWidget {
                     child: Text(
                       c.incidentAt == null
                           ? 'Select date and time'
-                          : ReportDates.dateTime(c.incidentAt!).replaceAll(' · ', ', '),
+                          : ReportDates.dateTime(c.incidentAt!),
                       style: AppTextStyles.input.copyWith(
                         color: c.incidentAt == null ? AppColors.textMuted : AppColors.textDark,
                       ),

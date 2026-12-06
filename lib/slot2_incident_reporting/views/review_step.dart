@@ -60,7 +60,7 @@ class ReviewStep extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: Row(
                   children: [
-                    StatusChip(f.type, background: AppColors.blushPink, color: AppColors.deepBurgundy),
+                    FileBadge(f.type),
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(f.name,

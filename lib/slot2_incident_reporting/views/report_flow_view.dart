@@ -96,6 +96,11 @@ class _ReportFlowViewState extends State<ReportFlowView> {
 
   Future<void> _onBack() async {
     if (_c.back()) return;
+    await _leave();
+  }
+
+  /// Home tab: leave the flow, offering to keep the draft.
+  Future<void> _leave() async {
     final NavigatorState nav = Navigator.of(context);
     if (_c.isEmptyForm) {
       nav.pop();
@@ -125,6 +130,7 @@ class _ReportFlowViewState extends State<ReportFlowView> {
           },
           child: Scaffold(
             backgroundColor: AppColors.background,
+            bottomNavigationBar: ReportBottomNav(onHome: _leave),
             body: SafeArea(
               child: Center(
                 child: ConstrainedBox(
