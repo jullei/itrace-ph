@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
-import '../../../shared/constants/app_text_styles.dart';
+import '../../../shared/constants/app_spacing.dart';
+import '../../../shared/constants/app_type.dart';
 import '../../models/scam_alert.dart';
+import 'app_card.dart';
 
 /// Card showing one scam alert.
 class ScamAlertCard extends StatelessWidget {
@@ -12,72 +14,51 @@ class ScamAlertCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12.66),
-      decoration: BoxDecoration(
-        color: AppColors.pureWhite,
-        border: Border.all(color: AppColors.softGrey, width: 1.055),
-        borderRadius: BorderRadius.circular(16.88),
-      ),
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.sm + 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Wrap moves the status to a new line on narrow phones.
+          // On narrow phones the status moves to a new line.
           Wrap(
-            spacing: 6.33,
-            runSpacing: 4.22,
+            spacing: AppSpacing.xs - 2,
+            runSpacing: AppSpacing.xxs,
             children: [
               _Tag(
                 label: alert.category.label,
                 background: AppColors.paleBlush,
                 textColor: AppColors.deepBurgundy,
               ),
-              _statusTag(alert.status),
+              _Tag(
+                label: alert.status.label,
+                background: AppColors.successTint,
+                textColor: AppColors.successGreen,
+              ),
             ],
           ),
-          const SizedBox(height: 4.22),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             alert.title,
-            style: AppTextStyles.bodyStrong.copyWith(color: AppColors.textDark),
+            style: AppType.bodyStrong.copyWith(color: AppColors.textDark),
           ),
-          const SizedBox(height: 4.22),
+          const SizedBox(height: 2),
           Text(
             alert.summary,
-            style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+            style: AppType.small.copyWith(color: AppColors.textMuted),
           ),
-          const SizedBox(height: 4.22),
+          const SizedBox(height: AppSpacing.xs - 2),
           Text(
-            '${alert.reference} · ${alert.postedLabel} · '
+            '${alert.reference} · Updated ${alert.updatedLabel} · '
             '${alert.reportCount} reports',
-            style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+            style: AppType.caption.copyWith(color: AppColors.stoneGrey),
           ),
         ],
       ),
     );
   }
-
-  Widget _statusTag(ScamAlertStatus status) {
-    return switch (status) {
-      ScamAlertStatus.newReport => _Tag(
-        label: status.label,
-        background: AppColors.statusNewBackground,
-        textColor: AppColors.statusNewText,
-      ),
-      ScamAlertStatus.underReview => _Tag(
-        label: status.label,
-        background: AppColors.cream,
-        textColor: AppColors.warningText,
-      ),
-      ScamAlertStatus.resolved => _Tag(
-        label: status.label,
-        background: AppColors.successTint,
-        textColor: AppColors.successGreen,
-      ),
-    };
-  }
 }
 
-/// Small rounded label.
+/// A small rounded label.
 class _Tag extends StatelessWidget {
   const _Tag({
     required this.label,
@@ -92,12 +73,18 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9.495, vertical: 4.22),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs + 2,
+        vertical: 3,
+      ),
       decoration: ShapeDecoration(
         color: background,
         shape: const StadiumBorder(),
       ),
-      child: Text(label, style: AppTextStyles.tag.copyWith(color: textColor)),
+      child: Text(
+        label,
+        style: AppType.captionStrong.copyWith(color: textColor),
+      ),
     );
   }
 }

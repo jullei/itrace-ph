@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
-import '../../../shared/constants/app_text_styles.dart';
+import '../../../shared/constants/app_spacing.dart';
+import '../../../shared/constants/app_type.dart';
+import 'form_parts.dart';
 import 'pill_button.dart';
 
-/// Burgundy banner with the Report now button.
+/// The red card that invites guests to report, with "Report now".
 class ReportBanner extends StatelessWidget {
   const ReportBanner({super.key, required this.onReport});
 
@@ -13,10 +15,10 @@ class ReportBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16.88, vertical: 14.77),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.burgundy,
-        borderRadius: BorderRadius.circular(16.88),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -25,42 +27,25 @@ class ReportBanner extends StatelessWidget {
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            runSpacing: 8.44,
+            runSpacing: AppSpacing.xs,
             children: [
-              Container(
-                width: 37.98,
-                height: 37.98,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.paleBlush,
-                  borderRadius: BorderRadius.circular(10.55),
-                ),
-                child: Image.asset(
-                  'assets/icons/upload.png',
-                  width: 24,
-                  height: 24,
-                  excludeFromSemantics: true,
-                ),
+              const IconTile(
+                Icons.file_upload_outlined,
+                background: AppColors.paleBlush,
+                color: AppColors.deepBurgundy,
               ),
-              PillButton(
-                label: 'Report now',
-                style: AppTextStyles.buttonSmall,
-                radius: 12.66,
-                onTap: onReport,
-              ),
+              PillButton(label: 'Report now', onTap: onReport),
             ],
           ),
-          const SizedBox(height: 6.33),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             'Been scammed or saw a crime?\nReport it safely.',
-            style: AppTextStyles.bannerTitle.copyWith(
-              color: AppColors.pureWhite,
-            ),
+            style: AppType.title.copyWith(color: AppColors.pureWhite),
           ),
-          const SizedBox(height: 6.33),
+          const SizedBox(height: AppSpacing.xs - 2),
           Text(
-            'You can choose to stay anonymous.',
-            style: AppTextStyles.small.copyWith(color: AppColors.paleBlush),
+            'Log in or create an account to file a report.',
+            style: AppType.small.copyWith(color: AppColors.paleBlush),
           ),
         ],
       ),

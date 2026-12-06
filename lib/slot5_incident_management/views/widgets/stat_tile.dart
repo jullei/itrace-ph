@@ -55,15 +55,22 @@ class StatTile extends StatelessWidget {
 
   static const double _padding = PersonnelSizes.space12;
 
-  /// Figma: 23.21 px bold on a 28 px line.
+  /// Hi-fi: 22 px bold count, 12 px regular label, tile 62 tall.
   static const TextStyle _numberStyle = TextStyle(
     fontFamily: AppTextStyles.fontFamily,
-    fontSize: 23.21,
+    fontSize: 22,
     fontWeight: FontWeight.w700,
-    height: 28 / 23.21,
+    height: 26 / 22,
     letterSpacing: 0,
   );
-  static const TextStyle _labelStyle = AppTextStyles.label;
+  static const TextStyle _labelStyle = TextStyle(
+    fontFamily: AppTextStyles.fontFamily,
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 15 / 12,
+    letterSpacing: 0,
+  );
+  static const double _minHeight = 62;
 
   final StatusCount statusCount;
 
@@ -103,10 +110,14 @@ class StatTile extends StatelessWidget {
       style: _labelStyle.copyWith(color: color, fontWeight: FontWeight.w400),
     );
 
-    // Read as one item, for example "2 New reports".
+    // Read as one item, for example "2 Submitted".
     return MergeSemantics(
       child: Container(
-        padding: const EdgeInsets.all(_padding),
+        constraints: const BoxConstraints(minHeight: _minHeight),
+        padding: const EdgeInsets.symmetric(
+          horizontal: _padding,
+          vertical: PersonnelSizes.space8,
+        ),
         decoration: BoxDecoration(
           color: statusCount.status.backgroundColor,
           borderRadius: BorderRadius.circular(16.88),

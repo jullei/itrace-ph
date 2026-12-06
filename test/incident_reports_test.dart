@@ -114,7 +114,7 @@ void main() {
     final Map<String, Finder> entries = {
       'Reports tab': inNav('Reports'),
       'View & Review Reports': find.text('View & Review Reports'),
-      'See all': find.text('See all'),
+      'See All': find.text('See All'),
     };
 
     entries.forEach((name, target) {
@@ -229,8 +229,8 @@ void main() {
       expect(node, isSemantics(isButton: true, hasTapAction: true));
       expect(node.childrenCount, 0);
       for (final text in [
-        'Phishing link',
-        'Needs information',
+        'Received an SMS saying my bank account was locked…',
+        'Needs More Information',
         'ITP-2026-0123',
         'Review Report',
       ]) {
@@ -308,65 +308,74 @@ void main() {
   });
 
   group('Content', () {
+    /// Text of each card (Figma 5.2 / 5.10): category, status, title, a
+    /// one-line excerpt, the numbers, date and reporter, files and action.
     const List<List<String>> cards = [
       [
-        'Online selling scam',
-        'New',
-        'ITP-2026-0124 · Nov 21, 2026',
-        'Online selling scam · Gabrielle Lim',
+        'Online shopping scam',
+        'Submitted',
+        'Paid ₱4,800 via e-wallet for a pre-loved camera.…',
+        'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
+            'right after payment and stopped replying.',
+        'ITP-2026-0124 · Nov 21, 2026 · Gabrielle Lim',
         '4 files · Priority: High',
         'Review Report',
       ],
       [
-        'Phishing link',
-        'Needs information',
-        'ITP-2026-0123 · Nov 20, 2026',
-        'Phishing or fake link · Marco Dela Cruz',
+        'Phishing / smishing',
+        'Needs More Information',
+        'Received an SMS saying my bank account was locked…',
+        'Received an SMS saying my bank account was locked and clicked the '
+            'link. Entered my login details.',
+        'ITP-2026-0123 · Nov 20, 2026 · Marco Dela Cruz',
         '2 files',
         'Review Report',
       ],
       [
         'Identity theft',
         'Verified',
-        'ITP-2026-0122 · Nov 19, 2026',
-        'Identity theft · Ana Reyes',
+        'Someone opened a loan app account using my name…',
+        'Someone opened a loan app account using my name and government ID.',
+        'ITP-2026-0122 · Nov 19, 2026 · Ana Reyes',
         '3 files · Priority: High',
         'Review Report',
       ],
       [
         'Investment scam',
         'Verified',
-        'ITP-2026-0121 · Nov 18, 2026',
-        'Investment scam · Paolo Santos',
+        'Invited into a crypto group promising 30% weekly…',
+        'Invited into a crypto group promising 30% weekly returns. Lost '
+            '₱25,000.',
+        'ITP-2026-0121 · Nov 18, 2026 · Paolo Santos',
         '5 files',
         'Review Report',
       ],
       [
-        'Duplicate scam report',
+        'Online shopping scam',
         'Rejected',
-        'ITP-2026-0119 · Nov 15, 2026',
-        'Online selling scam · Liza Tan',
+        'Same incident as an earlier report. No new…',
+        'Same incident as an earlier report. No new details.',
+        'ITP-2026-0119 · Nov 15, 2026 · Liza Tan',
         '0 files',
         'Review Report',
       ],
       [
-        'Hacked social account',
-        'Closed',
-        'ITP-2026-0115 · Nov 10, 2026',
-        'Identity theft · Jon Bautista',
+        'Identity theft',
+        'Resolved',
+        'Account taken over after a fake login page.',
+        'Account taken over after a fake login page.',
+        'ITP-2026-0115 · Nov 10, 2026 · Jon Bautista',
         '2 files',
         'Review Report',
       ],
     ];
 
-    testWidgets('Cards show the text in order, without the description', (
-      tester,
-    ) async {
+    testWidgets('Cards show the text in order', (tester) async {
       await openReports(tester);
       for (final text in [
         'Incident Reports',
         'Review and manage submitted reports',
-        'Search ID, title, user or category',
+        'Reference number, Title, Reporting User, Category',
       ]) {
         expect(find.text(text), findsOneWidget);
       }
@@ -379,13 +388,12 @@ void main() {
         ],
         [
           'All',
-          'New',
-          'Needs information',
-          'Under review',
+          'Submitted',
+          'Needs More Information',
+          'Under Review',
           'Verified',
           'Resolved',
           'Rejected',
-          'Closed',
         ],
       );
       for (int i = 0; i < cards.length; i++) {
@@ -402,7 +410,7 @@ void main() {
       }
     });
 
-    testWidgets('Dashboard keeps its four reports and short category', (
+    testWidgets('Dashboard shows only the newest Submitted report', (
       tester,
     ) async {
       await openDashboard(tester);
@@ -411,9 +419,10 @@ void main() {
           of: find.byType(PersonnelDashboardView),
           matching: find.byType(ReportListCard),
         ),
-        findsNWidgets(4),
+        findsOneWidget,
       );
-      expect(find.text('Phishing · Marco Dela Cruz'), findsOneWidget);
+      expect(find.textContaining('0124'), findsOneWidget);
+      expect(find.textContaining('0123'), findsNothing);
       expect(find.textContaining('0119'), findsNothing);
     });
 
@@ -431,16 +440,15 @@ void main() {
 
   group('Filters', () {
     const Map<String, List<String>> filters = {
-      'New': ['0124'],
-      'Needs information': ['0123'],
-      'Under review': [],
+      'Submitted': ['0124'],
+      'Needs More Information': ['0123'],
+      'Under Review': [],
       'Verified': ['0122', '0121'],
-      'Resolved': [],
+      'Resolved': ['0115'],
       'Rejected': ['0119'],
-      'Closed': ['0115'],
     };
 
-    testWidgets('Chips look 30 tall but can be tapped 46 tall', (tester) async {
+    testWidgets('Chips look 31 tall but can be tapped 47 tall', (tester) async {
       await openReports(tester);
       final Rect area = tester.getRect(find.byType(ReportFilterChip).at(1));
       final Rect visible = tester.getRect(
@@ -449,13 +457,13 @@ void main() {
           matching: find.byType(Material),
         ),
       );
-      expect(area.height, 46);
-      expect(visible.height, 30);
+      expect(area.height, 47);
+      expect(visible.height, 31);
 
       for (final double y in [area.top + 1, area.bottom - 1]) {
         await tester.tapAt(Offset(area.center.dx, y));
         await tester.pumpAndSettle();
-        expect(selectedChips(tester), ['New']);
+        expect(selectedChips(tester), ['Submitted']);
         await tapAndSettle(tester, chip('All'));
       }
     });
@@ -491,13 +499,13 @@ void main() {
 
     testWidgets('Only the selected chip has the active colors', (tester) async {
       await openReports(tester);
-      await tapAndSettle(tester, chip('New'));
+      await tapAndSettle(tester, chip('Submitted'));
       Color? color(String label) => tester
           .widget<Material>(
             find.descendant(of: chip(label), matching: find.byType(Material)),
           )
           .color;
-      expect(color('New'), AppColors.blushPink);
+      expect(color('Submitted'), AppColors.blushPink);
       expect(color('All'), AppColors.pureWhite);
     });
   });
@@ -506,15 +514,16 @@ void main() {
     const Map<String, List<String>> searches = {
       'ITP-2026-0119': ['0119'],
       '0115': ['0115'],
-      'hacked social': ['0115'],
+      'fake login': ['0115'],
       'gabrielle': ['0124'],
       'LIZA TAN': ['0119'],
-      'fake link': ['0123'],
+      'smishing': ['0123'],
       'identity theft': ['0122', '0115'],
-      'online selling': ['0124', '0119'],
+      'online shopping': ['0124', '0119'],
       '  investment  ': ['0121'],
-      // Only the four fields are searched, not the description.
-      'camera': [],
+      // The title is searched, but not the rest of the description.
+      'camera': ['0124'],
+      'blocked me': [],
       'no such report': [],
       // Symbols are plain text, not patterns.
       '.*': [],
@@ -537,9 +546,9 @@ void main() {
       await search(tester, 'identity');
       expectResults(tester, ['0122', '0115']);
 
-      await tapAndSettle(tester, chip('Closed'));
+      await tapAndSettle(tester, chip('Resolved'));
       expectResults(tester, ['0115']);
-      await tapAndSettle(tester, chip('New'));
+      await tapAndSettle(tester, chip('Submitted'));
       expectResults(tester, []);
 
       await search(tester, 'online');
@@ -577,13 +586,13 @@ void main() {
       expect(tester.getSize(searchField).height, greaterThanOrEqualTo(44));
     });
 
-    testWidgets('Cards are 8 apart', (tester) async {
+    testWidgets('Cards are 12.66 apart', (tester) async {
       await openReports(tester);
       for (int i = 1; i < allIds.length; i++) {
         expect(
           tester.getRect(find.byType(ReportListCard).at(i)).top -
               tester.getRect(find.byType(ReportListCard).at(i - 1)).bottom,
-          closeTo(8, 0.01),
+          closeTo(ReportListCard.listGap, 0.01),
         );
       }
     });
@@ -626,9 +635,9 @@ void main() {
 
       await tester.ensureVisible(chip('All'));
       await tester.pumpAndSettle();
-      await tester.drag(chip('New'), const Offset(-1000, 0));
+      await tester.drag(chip('Submitted'), const Offset(-1000, 0));
       await tester.pumpAndSettle();
-      expect(tester.getRect(chip('Closed')).right, lessThanOrEqualTo(374.1));
+      expect(tester.getRect(chip('Rejected')).right, lessThanOrEqualTo(374.1));
     });
 
     const Map<String, (Size, double)> screens = {
@@ -648,7 +657,7 @@ void main() {
         tester,
       ) async {
         await openReports(tester, size: screen.$1, textScale: screen.$2);
-        for (final label in ['Under review', 'Verified', 'Closed', 'All']) {
+        for (final label in ['Under Review', 'Verified', 'Rejected', 'All']) {
           await tapAndSettle(tester, chip(label));
           expect(tester.takeException(), isNull);
         }

@@ -1,47 +1,56 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
+import '../../../shared/constants/app_spacing.dart';
+import '../../../shared/constants/app_type.dart';
 
-/// Small white button that is only as wide as its label.
+/// A small white button as wide as its label, such as "Log in" in the
+/// header or "Report now" on the banner.
 class PillButton extends StatelessWidget {
   const PillButton({
     super.key,
     required this.label,
-    required this.style,
-    required this.radius,
     required this.onTap,
-    this.borderWidth = 0,
+    this.outlined = false,
   });
 
   final String label;
-  final TextStyle style;
-  final double radius;
-  final double borderWidth;
   final VoidCallback onTap;
+
+  /// Adds a thin red border, for use on a light background.
+  final bool outlined;
 
   @override
   Widget build(BuildContext context) {
+    final BorderRadius radius = BorderRadius.circular(AppRadii.md);
     return Semantics(
       button: true,
       child: Material(
         color: AppColors.pureWhite,
-        clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius),
-          side: borderWidth == 0
-              ? BorderSide.none
-              : BorderSide(color: AppColors.burgundy, width: borderWidth),
+          borderRadius: radius,
+          side: outlined
+              ? const BorderSide(color: AppColors.burgundy)
+              : BorderSide.none,
         ),
         child: InkWell(
+          borderRadius: radius,
           onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: 14.77 + borderWidth,
-              vertical: 8.44 + borderWidth,
-            ),
-            child: Text(
-              label,
-              style: style.copyWith(color: AppColors.burgundy),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 36),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.xs,
+              ),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  label,
+                  style: AppType.label.copyWith(color: AppColors.burgundy),
+                ),
+              ),
             ),
           ),
         ),

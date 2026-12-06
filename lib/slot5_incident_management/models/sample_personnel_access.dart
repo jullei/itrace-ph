@@ -14,23 +14,25 @@ const Map<String, PersonnelAccessProfile> samplePersonnelAccess = {
       name: 'Officer J. Reyes',
       initials: 'JR',
       accountType: PersonnelAccountType.authorizedPersonnel,
-      role: PersonnelRole.officer,
+      role: PersonnelRole.authorizedOfficer,
+      email: 'j.reyes@email.com',
+      city: 'Quezon City',
       assignedCaseNumber: 'CASE-021',
     ),
     permissions: [
       RolePermission(
-        id: 'view-all-reports',
-        label: 'View and review all submitted reports',
+        id: 'review-city-reports',
+        label: 'Review reports for Quezon City',
         isAllowed: true,
       ),
       RolePermission(
         id: 'decide-reports',
-        label: 'Verify, reject or request information',
+        label: 'Screen, request info or reject reports',
         isAllowed: true,
       ),
       RolePermission(
-        id: 'manage-records',
-        label: 'Manage incident records and status',
+        id: 'open-records',
+        label: 'Open Incident Records',
         isAllowed: true,
       ),
       RolePermission(
@@ -39,18 +41,28 @@ const Map<String, PersonnelAccessProfile> samplePersonnelAccess = {
         isAllowed: true,
       ),
       RolePermission(
-        id: 'open-assigned-evidence',
-        label: 'Open evidence on reports assigned to you',
+        id: 'open-accessible-evidence',
+        label: 'Open evidence on reports you can access',
         isAllowed: true,
       ),
       RolePermission(
-        id: 'see-anonymous-identity',
-        label: 'Identity of anonymous reporters',
+        id: 'search-verified-ncr',
+        label: 'Search Verified reports in all NCR cities',
+        isAllowed: true,
+      ),
+      RolePermission(
+        id: 'manage-other-city-evidence',
+        label: 'Managing evidence for other cities’ reports',
         isAllowed: false,
       ),
       RolePermission(
-        id: 'open-unassigned-evidence',
-        label: 'Evidence on reports not assigned to you',
+        id: 'see-other-city-reporter',
+        label: 'Reporting User info for other cities',
+        isAllowed: false,
+      ),
+      RolePermission(
+        id: 'final-verification',
+        label: 'Final QA / HR verification',
         isAllowed: false,
       ),
       RolePermission(

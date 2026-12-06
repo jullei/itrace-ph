@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_text_styles.dart';
 import '../../../shared/widgets/info_pill.dart';
+import '../../../shared/widgets/whole_words_text.dart';
 import '../../models/personnel_account.dart';
 import 'shadow_card.dart';
 
-/// Figma 5.12's account card: avatar, name, account type, role and case.
+/// Figma 5.16's account card: avatar, name, email, role pill, then assigned role, city and case.
 class PersonnelAccountCard extends StatelessWidget {
   const PersonnelAccountCard({super.key, required this.account});
 
@@ -20,7 +21,7 @@ class PersonnelAccountCard extends StatelessWidget {
     // With very large text there is no room for the pill beside the
     // avatar, so it goes under the row, where its words fit whole.
     final bool isPillBelow = MediaQuery.textScalerOf(context).scale(1) > 1.5;
-    final Widget pill = InfoPill(label: account.accountType.label);
+    final Widget pill = InfoPill(label: account.role.label);
 
     return ShadowCard(
       padding: 16,
@@ -61,6 +62,13 @@ class PersonnelAccountCard extends StatelessWidget {
                         color: AppColors.textDark,
                       ),
                     ),
+                    // An email has no spaces, so it is scaled, never broken.
+                    WholeWordsText(
+                      account.email,
+                      style: AppTextStyles.meta.copyWith(
+                        color: AppColors.restrictedText,
+                      ),
+                    ),
                     if (!isPillBelow) pill,
                   ],
                 ),
@@ -69,7 +77,8 @@ class PersonnelAccountCard extends StatelessWidget {
           ),
           if (isPillBelow) Align(alignment: Alignment.centerLeft, child: pill),
           const Divider(height: 1, thickness: 1, color: AppColors.softGrey),
-          _InfoRow(label: 'Role', value: account.role.label),
+          _InfoRow(label: 'Assigned role', value: account.role.label),
+          _InfoRow(label: 'City', value: account.city),
           if (caseNumber != null)
             _InfoRow(label: 'Assigned case', value: caseNumber),
         ],

@@ -5,14 +5,18 @@ import '../../shared/widgets/demo_note.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../controllers/personnel_notifications_controller.dart';
+import '../services/incident_report_source.dart';
+import '../services/notification_source.dart';
+import 'widgets/action_error_banner.dart';
 import 'widgets/back_to_home_title.dart';
 import 'widgets/notification_card.dart';
+import 'widgets/refresh_gate.dart';
 
 /// Figma 5.11 Personnel Notifications, opened by the dashboard's bell.
 ///
 /// Shows sample notifications. None were sent, and read marks are kept on
 /// this screen only.
-class PersonnelNotificationsView extends StatefulWidget {
+class PersonnelNotificationsView extends StatelessWidget {
   const PersonnelNotificationsView({super.key, this.clock});
 
   /// Tells the time for "12m ago". The real clock when null.
@@ -23,12 +27,24 @@ class PersonnelNotificationsView extends StatefulWidget {
       'marks are not saved.';
 
   @override
-  State<PersonnelNotificationsView> createState() =>
-      _PersonnelNotificationsViewState();
+  Widget build(BuildContext context) => RefreshGate(
+    sources: const [notificationSource, incidentReportSource],
+    builder: (_) => _PersonnelNotificationsBody(clock: clock),
+  );
 }
 
-class _PersonnelNotificationsViewState
-    extends State<PersonnelNotificationsView> {
+class _PersonnelNotificationsBody extends StatefulWidget {
+  const _PersonnelNotificationsBody({this.clock});
+
+  final DateTime Function()? clock;
+
+  @override
+  State<_PersonnelNotificationsBody> createState() =>
+      _PersonnelNotificationsBodyState();
+}
+
+class _PersonnelNotificationsBodyState
+    extends State<_PersonnelNotificationsBody> {
   late final PersonnelNotificationsController _controller;
 
   @override
@@ -77,11 +93,14 @@ class _PersonnelNotificationsViewState
                     backLabel: 'Back',
                     onBackToHome: _controller.goBack,
                     actionLabel: 'Mark all read',
-                    onAction: _controller.unreadCount == 0
+                    onAction:
+                        _controller.unreadCount == 0 || _controller.isLoading
                         ? null
                         : _controller.markAllRead,
                   ),
                   const SizedBox(height: 14),
+                  if (_controller.errorMessage != null)
+                    ActionErrorBanner(message: _controller.errorMessage!),
                   for (final notification in _controller.notifications) ...[
                     NotificationCard(
                       key: ValueKey(notification.id),
@@ -95,7 +114,11 @@ class _PersonnelNotificationsViewState
                     const SizedBox(height: 10),
                   ],
                   const SizedBox(height: 4),
-                  const DemoNote(message: PersonnelNotificationsView.demoNote),
+                  // The demonstration note is true only for the Sample source.
+                  if (!_controller.savesReadMarks)
+                    const DemoNote(
+                      message: PersonnelNotificationsView.demoNote,
+                    ),
                 ],
               ),
             ),

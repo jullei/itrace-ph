@@ -17,6 +17,7 @@ import 'package:itraceph/slot5_incident_management/views/verify_report_view.dart
 import 'package:itraceph/slot5_incident_management/views/widgets/checklist_row.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/bottom_action_bar.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/hifi_colors.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_summary_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/stat_tile.dart';
@@ -32,7 +33,8 @@ const List<String> labels = [
   'Incident is legitimate',
   'Report is relevant and valid',
 ];
-const String helperText = 'Complete every check to continue';
+const String helperText = 'Complete all 5 checks to continue';
+const String doneText = 'All checks complete';
 const String demoNote =
     'Demo only. No findings were saved, the report status was not changed, '
     'and no notification was sent.';
@@ -141,6 +143,7 @@ Future<void> openVerify(
   );
   if (fromList) await doubleTap(tester, inNav('Reports'));
   await doubleTap(tester, find.text('Review Report').first);
+  await doubleTap(tester, find.text('Start Review'));
   await doubleTap(tester, find.text('Verify Report'));
   expect(screen, findsOneWidget);
 }
@@ -231,6 +234,7 @@ void main() {
       expect(find.byType(ReportDetailView), findsOneWidget);
       expect(find.byType(VerifyReportView, skipOffstage: false), findsNothing);
 
+      // Back from Verify lands on 5.3b, which has Verify Report.
       await doubleTap(tester, find.text('Verify Report'));
       expect(screen, findsOneWidget);
       await back(tester);
@@ -240,15 +244,18 @@ void main() {
     testWidgets('Matches the Figma text', (tester) async {
       await openVerify(tester);
       for (final text in [
-        'Verify Report',
-        'Online selling scam',
+        'Paid ₱4,800 via e-wallet for a pre-loved camera.…',
         'ITP-2026-0124 · Gabrielle Lim · 4 evidence files',
         'Verification checklist',
-        'Verify Incident',
+        '0 of 5',
+        '* All 5 checks required',
         helperText,
       ]) {
         expect(find.text(text), findsOneWidget);
       }
+      // The screen title and the button share the words "Verify Incident".
+      expect(find.text('Verify Incident'), findsNWidgets(2));
+      expect(find.text('Verify Report'), findsNothing);
       expect([
         for (final check in VerificationCheck.values) check.label,
       ], labels);
@@ -265,12 +272,12 @@ void main() {
       expect(
         // The test font is wider than Inter, so the first label wraps here.
         tester.getSize(find.byType(ChecklistRow).at(1)),
-        const Size(358, 46),
+        const Size(358, 47),
       );
-      // Figma's revised full-width size, enabled or not.
-      expect(tester.getSize(verifyButton), const Size(358, 51));
+      // The hi-fi's 358 x 52 button, enabled or not.
+      expect(tester.getSize(verifyButton), const Size(358, 52));
       await checkAll(tester);
-      expect(tester.getSize(verifyButton), const Size(358, 51));
+      expect(tester.getSize(verifyButton), const Size(358, 52));
     });
 
     testWidgets('Verify Incident is in a bar fixed above the nav', (
@@ -294,17 +301,64 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('The helper sits directly below the checklist', (tester) async {
+    testWidgets('The helper sits under the button and changes when done', (
+      tester,
+    ) async {
       await openVerify(tester);
-      final Finder helper = find.text('Complete every check to continue');
-      await tester.ensureVisible(helper);
-      await tester.pumpAndSettle();
       expect(
-        tester.getRect(helper).top,
-        tester.getRect(find.byType(ChecklistRow).last).bottom + 8,
+        tester.getRect(find.text(helperText)).top,
+        greaterThanOrEqualTo(tester.getRect(verifyButton).bottom),
       );
+      expect(find.text(doneText), findsNothing);
       await checkAll(tester);
-      expect(helper, findsNothing);
+      expect(find.text(helperText), findsNothing);
+      expect(
+        tester.getRect(find.text(doneText)).top,
+        greaterThanOrEqualTo(tester.getRect(verifyButton).bottom),
+      );
+    });
+
+    testWidgets('The info banner keeps the paper wording', (tester) async {
+      await openVerify(tester);
+      final Finder banner = find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.textSpan != null &&
+            widget.textSpan!.toPlainText().startsWith("This is the officer's"),
+      );
+      expect(
+        tester.widget<Text>(banner).textSpan!.toPlainText(),
+        "This is the officer's first screening. After you confirm, the report "
+        "goes to the Admin's second screening before it becomes Verified.",
+      );
+      expect(find.textContaining('QA'), findsNothing);
+    });
+
+    testWidgets('The counter reads "n of 5" and follows the checks', (
+      tester,
+    ) async {
+      await openVerify(tester);
+      expect(find.text('0 of 5'), findsOneWidget);
+      await tapOnce(tester, find.text(labels[0]));
+      await tapOnce(tester, find.text(labels[1]));
+      expect(find.text('2 of 5'), findsOneWidget);
+      await tapOnce(tester, find.text(labels[1]));
+      expect(find.text('1 of 5'), findsOneWidget);
+      for (final label in labels.skip(1)) {
+        await tapOnce(tester, find.text(label));
+      }
+      expect(find.text('5 of 5'), findsOneWidget);
+    });
+
+    testWidgets('Every row shows the required asterisk', (tester) async {
+      await openVerify(tester);
+      expect(
+        find.descendant(
+          of: find.byType(ChecklistRow),
+          matching: find.text('*'),
+        ),
+        findsNWidgets(5),
+      );
     });
 
     testWidgets('Missing or unknown reports show a safe placeholder', (
@@ -343,6 +397,7 @@ void main() {
         await checkAll(tester);
         expect(isEnabled(tester), isTrue);
         expect(find.text(helperText), findsNothing);
+        expect(find.text(doneText), findsOneWidget);
 
         await tapOnce(tester, find.text(label));
         expect(isEnabled(tester), isFalse);
@@ -365,7 +420,7 @@ void main() {
           .color;
       expect(color(), AppColors.pureWhite);
       await tapOnce(tester, find.text(labels.first));
-      expect(color(), AppColors.blushPink);
+      expect(color(), HifiColors.checkedFill);
     });
 
     testWidgets('Disabled button is grey but readable', (tester) async {
@@ -373,11 +428,19 @@ void main() {
       Material surface() => tester.widget<Material>(
         find.descendant(of: verifyButton, matching: find.byType(Material)),
       );
-      Color textColor() =>
-          tester.widget<Text>(find.text('Verify Incident')).style!.color!;
+      Color textColor() => tester
+          .widget<Text>(
+            find.descendant(
+              of: verifyButton,
+              matching: find.text('Verify Incident'),
+            ),
+          )
+          .style!
+          .color!;
 
+      // Hi-fi colours: #EEEDEB with #A59D9B (low contrast, as specified).
       expect(surface().color, AppColors.softGrey);
-      expect(contrast(textColor(), surface().color!), greaterThan(4.5));
+      expect(textColor(), HifiColors.disabledText);
 
       await checkAll(tester);
       expect(surface().color, AppColors.burgundy);
@@ -485,7 +548,7 @@ void main() {
       expect(textsIn(tester, successSheet), [
         'Verification demonstration complete',
         'The verification workflow has been demonstrated. The report status '
-            'remains New.',
+            'remains Submitted.',
         demoNote,
         'Example for Gabrielle Lim · Not sent',
         'Your report ITP-2026-0124 has been verified and is now an incident.',
@@ -555,27 +618,28 @@ void main() {
       );
       expect(
         pillIn(find.byType(ReportListCard).first).status,
-        ReportStatus.newReport,
+        ReportStatus.submitted,
       );
       expect(
         [
           for (final tile in tester.widgetList<StatTile>(find.byType(StatTile)))
             tile.statusCount.count,
         ],
-        [2, 2, 1, 5, 1, 1],
+        [2, 1, 2, 5, 1, 1],
       );
-      expect(sampleReports.first.status, ReportStatus.newReport);
+      expect(sampleReports.first.status, ReportStatus.submitted);
 
       await doubleTap(tester, inNav('Reports'));
       expect(
         pillIn(find.byType(ReportListCard).first).status,
-        ReportStatus.newReport,
+        ReportStatus.submitted,
       );
       await doubleTap(tester, find.text('Review Report').first);
       expect(
         pillIn(find.byType(ReportSummaryCard)).status,
-        ReportStatus.newReport,
+        ReportStatus.submitted,
       );
+      await doubleTap(tester, find.text('Start Review'));
       await doubleTap(tester, find.text('Verify Report'));
       expect(checkedLabels(tester), isEmpty);
     });

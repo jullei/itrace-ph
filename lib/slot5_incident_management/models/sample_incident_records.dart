@@ -6,7 +6,8 @@ import 'sample_personnel_data.dart';
 // STATIC SAMPLE DATA copied from Figma 5.10, for frontend demonstration only.
 // The records below are not real or live.
 //
-// Figma's order is kept. Its list includes Closed and Resolved records, and
+// Figma's order is kept. Its list includes Resolved records (Figma's Closed
+// record is shown as Resolved, the final status in the Final Paper), and
 // three reports that are not in the Reports list (5.2). Those three stay here
 // only, so the dashboard and Reports list do not change.
 
@@ -18,7 +19,7 @@ final List<IncidentRecord> sampleIncidentRecords = [
       reference: 'ITP-2026-0131',
       status: ReportStatus.verified,
       title: 'Fake loan app: upfront fee',
-      category: 'Other',
+      category: 'Loan scam',
       dateLabel: 'Nov 12, 2026',
       reporterName: 'Anonymous reporter',
       description:
@@ -61,7 +62,7 @@ final List<IncidentRecord> sampleIncidentRecords = [
       reference: 'ITP-2026-0097',
       status: ReportStatus.resolved,
       title: 'Unreceived online order',
-      category: 'Online selling scam',
+      category: 'Online shopping scam',
       dateLabel: 'Oct 21, 2026',
       reporterName: 'Gabrielle Lim',
       description:

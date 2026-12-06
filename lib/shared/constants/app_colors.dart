@@ -19,7 +19,7 @@ abstract final class AppColors {
   static const Color successTint = Color(0xFFE4F2E7);
   static const Color warningText = Color(0xFF8A6412);
 
-  // "New" status pill. These have no color style name in Figma.
+  // "Submitted" status pill. These have no color style name in Figma.
   static const Color statusNewBackground = Color(0xFFFFEBD9);
   static const Color statusNewText = Color(0xFFA3460A);
 
@@ -28,9 +28,16 @@ abstract final class AppColors {
   static const Color allowedTint = Color(0xFFDDEFE0);
   static const Color restrictedText = Color(0xFF7D7371);
 
-  // "Needs information" status. No color style name in Figma.
+  // "Needs More Information" status. No color style name in Figma.
   static const Color statusInfoBackground = Color(0xFFE3EEFB);
   static const Color statusInfoText = Color(0xFF1F4E8C);
+
+  // Slot 1 (Main Figma). No color style names in Figma.
+  /// Disabled text on the Resend button and the SMS / email switch.
+  static const Color stoneGrey = Color(0xFF8F8684);
+
+  /// Splash gradient, end color.
+  static const Color splashDark = Color(0xFF5E1514);
 
   // Roles used by the theme.
   static const Color primary = burgundy;

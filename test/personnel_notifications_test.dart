@@ -4,7 +4,6 @@ import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/app/app_theme.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
-import 'package:itraceph/slot5_incident_management/controllers/personnel_notifications_controller.dart';
 import 'package:itraceph/slot5_incident_management/models/personnel_notification.dart';
 import 'package:itraceph/slot5_incident_management/services/notification_source.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
@@ -145,22 +144,22 @@ void main() {
     testWidgets('Shows title and unread subtitle', (tester) async {
       await openNotifications(tester);
       expect(find.text('Notifications'), findsOneWidget);
-      // Sample data has 2 unread (notif-001 and notif-003).
-      expect(find.text('2 unread notifications'), findsOneWidget);
+      // Sample data has 1 unread (notif-0124-new).
+      expect(find.text('1 unread'), findsOneWidget);
     });
 
-    testWidgets('Shows all 6 sample notification cards', (tester) async {
+    testWidgets('Shows all 3 sample notification cards', (tester) async {
       await openNotifications(tester);
       // Scroll to load all cards.
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -1000));
       await tester.pumpAndSettle();
-      expect(find.byType(NotificationCard), findsNWidgets(6));
+      expect(find.byType(NotificationCard), findsNWidgets(3));
     });
 
     testWidgets('Unread cards have an indicator dot', (tester) async {
       await openNotifications(tester);
       // The unread dot is a Container with BoxShape.circle. This checks there
-      // are 2 of them (matching the 2 unread sample notifications).
+      // is 1 of them (matching the 1 unread sample notification).
       final int dots = tester
           .widgetList<Container>(find.byType(Container))
           .where((c) {
@@ -170,10 +169,12 @@ void main() {
                 c.constraints?.minWidth == 8;
           })
           .length;
-      expect(dots, 2);
+      expect(dots, 1);
     });
 
-    testWidgets('Empty source shows the no-notifications state', (tester) async {
+    testWidgets('Empty source shows the no-notifications state', (
+      tester,
+    ) async {
       // Open the notifications screen and scroll to verify no cards are shown
       // when the source returns no data. Here we just verify the controller
       // correctly reports 0 unread on a fresh empty source.
@@ -191,7 +192,9 @@ void main() {
       expect(find.textContaining('unread'), findsOneWidget);
     });
 
-    testWidgets('Sample data is not injected directly in the view', (tester) async {
+    testWidgets('Sample data is not injected directly in the view', (
+      tester,
+    ) async {
       // The view imports the controller, not the sample models.
       // This is verified in the architecture test in personnel_access_test.dart,
       // so we simply confirm the view is built from the controller's data.
@@ -210,11 +213,7 @@ void main() {
 
     screens.forEach((name, layout) {
       testWidgets('No overflow and no clipping: $name', (tester) async {
-        await openNotifications(
-          tester,
-          size: layout.$1,
-          textScale: layout.$2,
-        );
+        await openNotifications(tester, size: layout.$1, textScale: layout.$2);
         expect(tester.takeException(), isNull);
         await tester.drag(
           find.byType(Scrollable).first,
@@ -228,36 +227,39 @@ void main() {
 
   group('Controller', () {
     test('unreadCount counts only unread notifications', () {
+      final DateTime now = DateTime.utc(2026, 11, 21, 20);
       final _FakeSource fake = _FakeSource([
-        const PersonnelNotification(
+        PersonnelNotification(
           id: 'a',
-          type: NotificationType.newReport,
+          kind: NotificationKind.newReport,
           title: 'T',
-          body: 'B',
-          timeLabel: 'now',
+          message: 'B',
+          receivedAt: now,
+          reportReference: 'ITP-2026-0124',
+          isUnread: true,
         ),
-        const PersonnelNotification(
+        PersonnelNotification(
           id: 'b',
-          type: NotificationType.system,
+          kind: NotificationKind.relatedIncidents,
           title: 'T',
-          body: 'B',
-          timeLabel: 'now',
-          isRead: true,
+          message: 'B',
+          receivedAt: now,
+          reportReference: 'ITP-2026-0131',
         ),
       ]);
-      expect(fake.notifications.where((n) => !n.isRead).length, 1);
+      expect(fake.notifications.where((n) => n.isUnread).length, 1);
       expect(fake.notifications, hasLength(2));
     });
 
     test('notifications returns all items from the source', () {
       final List<PersonnelNotification> items = [
-        const PersonnelNotification(
+        PersonnelNotification(
           id: 'x1',
-          type: NotificationType.statusChange,
+          kind: NotificationKind.evidenceOpened,
           title: 'T',
-          body: 'B',
-          timeLabel: 'yesterday',
-          isRead: true,
+          message: 'B',
+          receivedAt: DateTime.utc(2026, 11, 20),
+          reportReference: 'ITP-2026-0098',
         ),
       ];
       final _FakeSource fake = _FakeSource(items);

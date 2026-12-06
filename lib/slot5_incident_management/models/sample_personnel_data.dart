@@ -6,20 +6,26 @@ import 'incident_report.dart';
 // The officer, counts and reports below are not real or live.
 
 /// SAMPLE officer. Not a logged-in user.
-const Officer sampleOfficer = Officer(name: 'Officer J. Reyes', initials: 'JR');
+const Officer sampleOfficer = Officer(
+  name: 'Officer J. Reyes',
+  initials: 'JR',
+  city: 'Quezon City',
+);
 
-/// SAMPLE counts. Fixed numbers, not calculated from [sampleReports].
+/// SAMPLE counts in the paper's status order (two tiles per row: Submitted,
+/// Under Review / Needs More Information, Verified / Resolved, Rejected).
+/// Fixed numbers, not calculated from [sampleReports].
 const List<StatusCount> sampleStatusCounts = [
-  StatusCount(status: ReportStatus.newReport, label: 'New reports', count: 2),
-  StatusCount(
-    status: ReportStatus.needsInformation,
-    label: 'Needs information',
-    count: 2,
-  ),
+  StatusCount(status: ReportStatus.submitted, label: 'Submitted', count: 2),
   StatusCount(
     status: ReportStatus.underReview,
-    label: 'Under review',
+    label: 'Under Review',
     count: 1,
+  ),
+  StatusCount(
+    status: ReportStatus.needsMoreInformation,
+    label: 'Needs More Information',
+    count: 2,
   ),
   StatusCount(status: ReportStatus.verified, label: 'Verified', count: 5),
   StatusCount(status: ReportStatus.resolved, label: 'Resolved', count: 1),
@@ -30,9 +36,9 @@ const List<StatusCount> sampleStatusCounts = [
 const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0124',
-    status: ReportStatus.newReport,
-    title: 'Online selling scam',
-    category: 'Online selling scam',
+    status: ReportStatus.submitted,
+    title: 'Paid ₱4,800 via e-wallet for a pre-loved camera.…',
+    category: 'Online shopping scam',
     dateLabel: 'Nov 21, 2026',
     reporterName: 'Gabrielle Lim',
     description:
@@ -43,9 +49,9 @@ const List<IncidentReport> sampleReports = [
   ),
   IncidentReport(
     reference: 'ITP-2026-0123',
-    status: ReportStatus.needsInformation,
-    title: 'Phishing link',
-    category: 'Phishing or fake link',
+    status: ReportStatus.needsMoreInformation,
+    title: 'Received an SMS saying my bank account was locked…',
+    category: 'Phishing / smishing',
     shortCategory: 'Phishing',
     dateLabel: 'Nov 20, 2026',
     reporterName: 'Marco Dela Cruz',
@@ -57,7 +63,7 @@ const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0122',
     status: ReportStatus.verified,
-    title: 'Identity theft',
+    title: 'Someone opened a loan app account using my name…',
     category: 'Identity theft',
     dateLabel: 'Nov 19, 2026',
     reporterName: 'Ana Reyes',
@@ -69,7 +75,7 @@ const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0121',
     status: ReportStatus.verified,
-    title: 'Investment scam',
+    title: 'Invited into a crypto group promising 30% weekly…',
     category: 'Investment scam',
     dateLabel: 'Nov 18, 2026',
     reporterName: 'Paolo Santos',
@@ -81,8 +87,8 @@ const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0119',
     status: ReportStatus.rejected,
-    title: 'Duplicate scam report',
-    category: 'Online selling scam',
+    title: 'Same incident as an earlier report. No new…',
+    category: 'Online shopping scam',
     dateLabel: 'Nov 15, 2026',
     reporterName: 'Liza Tan',
     description: 'Same incident as an earlier report. No new details.',
@@ -90,8 +96,8 @@ const List<IncidentReport> sampleReports = [
   ),
   IncidentReport(
     reference: 'ITP-2026-0115',
-    status: ReportStatus.closed,
-    title: 'Hacked social account',
+    status: ReportStatus.resolved,
+    title: 'Account taken over after a fake login page.',
     category: 'Identity theft',
     dateLabel: 'Nov 10, 2026',
     reporterName: 'Jon Bautista',
