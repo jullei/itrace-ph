@@ -15,6 +15,7 @@ import '../slot1_public_access/views/register_view.dart';
 import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/verification_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 import '../slot5_incident_management/models/incident_details.dart';
 import '../slot5_incident_management/models/progress_event.dart';
 import '../slot5_incident_management/models/report_details.dart';
@@ -119,12 +120,36 @@ abstract final class AppRouter {
           settings,
         );
 
-      // Slot 4 is not built yet: each role's dashboard is a placeholder.
-      case AppRoutes.reportingUserDashboard:
+      // Slot 2 and Slot 3 screens, until they are built.
+      case AppRoutes.reportForm:
+        return _page(_placeholder(PlaceholderPages.reportForm), settings);
+      case AppRoutes.myReports:
+        return _tabPage(_placeholder(PlaceholderPages.myReports), settings);
+      case AppRoutes.statusTimeline:
+        return _page(_placeholder(PlaceholderPages.statusTimeline), settings);
+      case AppRoutes.reportingNotifications:
         return _page(
-          _placeholder(PlaceholderPages.reportingUserDashboard),
+          _placeholder(PlaceholderPages.reportingNotifications),
           settings,
         );
+
+      // Slot 4. The Admin side is not built yet.
+      case AppRoutes.reportingUserDashboard:
+        return _tabPage(
+          ReportingUserDashboardView(
+            profile: settings.arguments is AccountProfile
+                ? settings.arguments as AccountProfile
+                : null,
+          ),
+          settings,
+        );
+      case AppRoutes.profileSettings:
+        return _tabPage(
+          _placeholder(PlaceholderPages.profileSettings),
+          settings,
+        );
+      case AppRoutes.signedInExplore:
+        return _page(const ExploreView(signedIn: true), settings);
       case AppRoutes.adminDashboard:
         return _page(_placeholder(PlaceholderPages.adminDashboard), settings);
 

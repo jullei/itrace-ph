@@ -161,7 +161,7 @@ class LoginController extends ChangeNotifier {
   Future<void> _openHome(AccountRole role, AccountProfile? profile) async {
     switch (role) {
       case AccountRole.reportingUser:
-        await _pages.open(AppRoutes.reportingUserDashboard);
+        await _pages.open(AppRoutes.reportingUserDashboard, arguments: profile);
       case AccountRole.admin:
         await _pages.open(AppRoutes.adminDashboard);
       case AccountRole.authorizedOfficer:
