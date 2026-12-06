@@ -3,13 +3,11 @@ import 'package:app_settings/app_settings.dart';
 
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_spacing.dart';
-import '../../shared/constants/app_text_styles.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
 import '../../shared/widgets/page_top_bar.dart';
 import '../controllers/report_flow_controller.dart';
-import '../models/report_form_models.dart';
 import '../services/evidence_picker.dart';
 import 'details_step.dart';
 import 'evidence_step.dart';

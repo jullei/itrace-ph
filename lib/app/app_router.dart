@@ -120,13 +120,10 @@ abstract final class AppRouter {
           settings,
         );
 
-<<<<<<< HEAD
       // Slot 2: Report an Incident. Needs a Reporting User session token.
       case AppRoutes.reportIncident:
         return _page(const ReportFlowView(), settings);
-
-=======
->>>>>>> origin/slot5-backend
+        
       // Slot 4 is not built yet: each role's dashboard is a placeholder.
       case AppRoutes.reportingUserDashboard:
         return _page(
