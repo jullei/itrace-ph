@@ -14,6 +14,9 @@ class ReportFilterChip extends StatelessWidget {
 
   static const double _borderWidth = 1.5;
 
+  /// Hi-fi: the chip is 31 tall.
+  static const double _height = 31;
+
   /// Invisible tappable space above and below the chip.
   static const double _tapPadding = 8;
 
@@ -44,14 +47,18 @@ class ReportFilterChip extends StatelessWidget {
             ),
             child: InkWell(
               onTap: onTap,
-              child: Padding(
+              child: Container(
+                constraints: const BoxConstraints(minHeight: _height),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12 + _borderWidth,
-                  vertical: 6 + _borderWidth,
                 ),
+                alignment: Alignment.center,
                 child: Text(
                   label,
                   style: AppTextStyles.actionLink.copyWith(
+                    fontSize: 13,
+                    // Active chip Bold, the others Regular.
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
                     color: isSelected
                         ? AppColors.deepBurgundy
                         : AppColors.textDark,

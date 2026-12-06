@@ -172,7 +172,9 @@ void main() {
       expect(dots, 1);
     });
 
-    testWidgets('Empty source shows the no-notifications state', (tester) async {
+    testWidgets('Empty source shows the no-notifications state', (
+      tester,
+    ) async {
       // Open the notifications screen and scroll to verify no cards are shown
       // when the source returns no data. Here we just verify the controller
       // correctly reports 0 unread on a fresh empty source.
@@ -190,7 +192,9 @@ void main() {
       expect(find.textContaining('unread'), findsOneWidget);
     });
 
-    testWidgets('Sample data is not injected directly in the view', (tester) async {
+    testWidgets('Sample data is not injected directly in the view', (
+      tester,
+    ) async {
       // The view imports the controller, not the sample models.
       // This is verified in the architecture test in personnel_access_test.dart,
       // so we simply confirm the view is built from the controller's data.
@@ -209,11 +213,7 @@ void main() {
 
     screens.forEach((name, layout) {
       testWidgets('No overflow and no clipping: $name', (tester) async {
-        await openNotifications(
-          tester,
-          size: layout.$1,
-          textScale: layout.$2,
-        );
+        await openNotifications(tester, size: layout.$1, textScale: layout.$2);
         expect(tester.takeException(), isNull);
         await tester.drag(
           find.byType(Scrollable).first,

@@ -26,6 +26,8 @@ class PersonnelAccount {
     required this.initials,
     required this.accountType,
     required this.role,
+    required this.email,
+    required this.city,
     this.assignedCaseNumber,
   });
 
@@ -39,6 +41,12 @@ class PersonnelAccount {
   final String initials;
   final PersonnelAccountType accountType;
   final PersonnelRole role;
+
+  /// For example "j.reyes@email.com".
+  final String email;
+
+  /// The NCR city this officer is assigned to, for example "Quezon City".
+  final String city;
 
   /// The case this person works on, for example "CASE-021", if any.
   final String? assignedCaseNumber;

@@ -6,20 +6,33 @@ import '../../models/incident_report.dart';
 import 'action_button.dart';
 import 'personnel_sheet.dart';
 
-/// Figma "Modal · Success confirmation", shown as a demonstration.
+/// Figma "Modal · Success confirmation".
 ///
-/// The text differs from Figma, because nothing is verified, saved or sent.
-/// Restore Figma's text only when verification really works.
+/// In the demonstration the text says nothing is verified, saved or sent.
+/// With the backend ([isLive]) it appears only after the first screening was
+/// saved, and says only that. It does not say the report is Verified: the
+/// Admin's second screening comes first.
 class VerifySuccessSheet extends StatelessWidget {
-  const VerifySuccessSheet({super.key, required this.report});
+  const VerifySuccessSheet({
+    super.key,
+    required this.report,
+    this.isLive = false,
+  });
 
   final IncidentReport report;
 
+  /// True after the first screening was really saved. Shown only then.
+  final bool isLive;
+
   /// Returns true only if the officer chose to proceed.
-  static Future<bool> show(BuildContext context, IncidentReport report) async {
+  static Future<bool> show(
+    BuildContext context,
+    IncidentReport report, {
+    bool isLive = false,
+  }) async {
     final bool? isProceeding = await PersonnelSheet.show<bool>(
       context,
-      VerifySuccessSheet(report: report),
+      VerifySuccessSheet(report: report, isLive: isLive),
     );
     return isProceeding ?? false;
   }
@@ -32,24 +45,31 @@ class VerifySuccessSheet extends StatelessWidget {
         const Center(child: _SuccessBadge()),
         const SizedBox(height: 10),
         Text(
-          'Verification demonstration complete',
+          isLive
+              ? 'First screening saved'
+              : 'Verification demonstration complete',
           textAlign: TextAlign.center,
           style: AppTextStyles.detailTitle.copyWith(color: AppColors.textDark),
         ),
         const SizedBox(height: 4),
         Text(
-          'The verification workflow has been demonstrated. The report status '
-          'remains Submitted.',
+          isLive
+              ? 'All 5 checks were recorded. ${report.reference} stays Under '
+                    'Review until the Admin completes the second screening.'
+              : 'The verification workflow has been demonstrated. The report '
+                    'status remains Submitted.',
           textAlign: TextAlign.center,
           style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
         ),
         const SizedBox(height: 10),
-        const _DemoNote(),
-        const SizedBox(height: 10),
-        _NotificationBox(report: report),
-        const SizedBox(height: 8),
+        if (!isLive) ...[
+          const _DemoNote(),
+          const SizedBox(height: 10),
+          _NotificationBox(report: report),
+          const SizedBox(height: 8),
+        ],
         ActionButton(
-          label: 'Proceed to Incident Management',
+          label: isLive ? 'Back to reports' : 'Proceed to Incident Management',
           kind: ActionKind.primary,
           onTap: () => Navigator.of(context).pop(true),
         ),

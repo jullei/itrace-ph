@@ -139,7 +139,7 @@ Future<void> openReview(
   );
   if (fromList) await doubleTap(tester, inNav('Reports'));
   await doubleTap(tester, find.text('Review Report').first);
-  await doubleTap(tester, find.text('Review all'));
+  await doubleTap(tester, find.text('Review All'));
   expect(review, findsOneWidget);
 }
 
@@ -188,7 +188,7 @@ void main() {
         findsNothing,
       );
 
-      await doubleTap(tester, find.text('Review all'));
+      await doubleTap(tester, find.text('Review All'));
       expect(review, findsOneWidget);
       await back(tester);
       expect(find.byType(ReportDetailView), findsOneWidget);
@@ -210,7 +210,7 @@ void main() {
           for (final MapEntry(key: name, value: type) in files.entries) ...[
             type,
             name,
-            'Uploaded Nov 21, 2026',
+            '$type · Uploaded Nov 21, 2026',
             'View',
           ],
         ],

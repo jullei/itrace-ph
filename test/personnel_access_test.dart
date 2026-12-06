@@ -31,16 +31,18 @@ final Finder confirmButton = find.widgetWithText(
 final Finder cancelButton = find.widgetWithText(ActionButton, 'Cancel');
 
 const List<String> allowedLabels = [
-  'View and review all submitted reports',
-  'Verify, reject or request information',
-  'Manage incident records and status',
+  'Review reports for Quezon City',
+  'Screen, request info or reject reports',
+  'Open Incident Records',
   'Identify and link related incidents',
-  'Open evidence on reports assigned to you',
+  'Open evidence on reports you can access',
+  'Search Verified reports in all NCR cities',
 ];
 
 const List<String> restrictedLabels = [
-  'Identity of anonymous reporters',
-  'Evidence on reports not assigned to you',
+  'Managing evidence for other cities’ reports',
+  'Reporting User info for other cities',
+  'Final QA / HR verification',
   'Changing your own access',
 ];
 
@@ -88,7 +90,10 @@ const List<String> fromLogin = [
   AppRoutes.personnelDashboard,
 ];
 
-Future<void> openAccessTab(WidgetTester tester, PersonnelSession session) async {
+Future<void> openAccessTab(
+  WidgetTester tester,
+  PersonnelSession session,
+) async {
   await openRoutes(tester, session, fromLogin);
   await doubleTap(tester, inNav('Access'));
   expect(screen, findsOneWidget);
@@ -105,7 +110,10 @@ void main() {
   group('Access tab', () {
     testWidgets('Opens 5.12 above one dashboard, never 6.10', (tester) async {
       await openAccessTab(tester, signedIn());
-      expect(find.byType(EvidenceAccessView, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(EvidenceAccessView, skipOffstage: false),
+        findsNothing,
+      );
       expect(
         find.byType(PersonnelDashboardView, skipOffstage: false),
         findsOneWidget,
@@ -143,28 +151,35 @@ void main() {
       );
       await doubleTap(tester, inNav('Access'));
       expect(screen, findsOneWidget);
-      expect(find.byType(EvidenceAccessView, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(EvidenceAccessView, skipOffstage: false),
+        findsNothing,
+      );
     });
   });
 
   group('Content', () {
-    testWidgets('Figma 5.12 account card', (tester) async {
+    testWidgets('Figma 5.16 account card', (tester) async {
       await openAccessTab(tester, signedIn());
       for (final text in [
         'Personnel Access',
         'Your account and what your role can do',
         'JR',
         'Officer J. Reyes',
-        'Authorized Personnel',
-        'Role',
-        'Officer',
+        'j.reyes@email.com',
+        'Assigned role',
+        'City',
+        'Quezon City',
         'Assigned case',
         'CASE-021',
         'My Access',
-        'Set by an administrator. You can’t change it here.',
+        'Set by Admin. You can’t change it here.',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
+      // The role pill and the "Assigned role" row both say it.
+      expect(find.text('Authorized Officer'), findsNWidgets(2));
+      expect(find.text('Authorized Personnel'), findsNothing);
     });
 
     testWidgets('Allowed, then restricted, as in Figma', (tester) async {
@@ -172,7 +187,9 @@ void main() {
       expect(find.text('ALLOWED FOR YOUR ROLE'), findsOneWidget);
       expect(find.text('RESTRICTED FOR YOUR ROLE'), findsOneWidget);
       final List<String> labels = [...allowedLabels, ...restrictedLabels];
-      double previous = tester.getTopLeft(find.text('ALLOWED FOR YOUR ROLE')).dy;
+      double previous = tester
+          .getTopLeft(find.text('ALLOWED FOR YOUR ROLE'))
+          .dy;
       for (final label in labels) {
         final double y = tester.getTopLeft(find.text(label)).dy;
         expect(y, greaterThan(previous), reason: label);
@@ -349,10 +366,7 @@ void main() {
       await openLogoutSheet(tester);
       await tester.tap(confirmButton);
       await tester.pumpAndSettle();
-      await doubleTap(
-        tester,
-        find.widgetWithText(FilledButton, 'Log in'),
-      );
+      await doubleTap(tester, find.widgetWithText(FilledButton, 'Log in'));
       expect(session.personnelId, demoPersonnelId);
       await doubleTap(tester, inNav('Access'));
       expect(find.text('Officer J. Reyes'), findsOneWidget);
@@ -394,9 +408,9 @@ void main() {
               file.path.endsWith('.dart') &&
               !file.path.contains('/services/') &&
               !file.path.contains('/models/sample_') &&
-              RegExp(r"import '[^']*sample_").hasMatch(
-                File(file.path).readAsStringSync(),
-              ))
+              RegExp(
+                r"import '[^']*sample_",
+              ).hasMatch(File(file.path).readAsStringSync()))
             file.path,
       ];
       expect(offenders, isEmpty);

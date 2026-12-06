@@ -114,7 +114,7 @@ void main() {
     final Map<String, Finder> entries = {
       'Reports tab': inNav('Reports'),
       'View & Review Reports': find.text('View & Review Reports'),
-      'See all': find.text('See all'),
+      'See All': find.text('See All'),
     };
 
     entries.forEach((name, target) {
@@ -370,14 +370,12 @@ void main() {
       ],
     ];
 
-    testWidgets('Cards show the text in order', (
-      tester,
-    ) async {
+    testWidgets('Cards show the text in order', (tester) async {
       await openReports(tester);
       for (final text in [
         'Incident Reports',
         'Review and manage submitted reports',
-        'Search ID, title, user or category',
+        'Reference number, Title, Reporting User, Category',
       ]) {
         expect(find.text(text), findsOneWidget);
       }
@@ -412,7 +410,7 @@ void main() {
       }
     });
 
-    testWidgets('Dashboard keeps its four reports and short category', (
+    testWidgets('Dashboard shows only the newest Submitted report', (
       tester,
     ) async {
       await openDashboard(tester);
@@ -421,12 +419,10 @@ void main() {
           of: find.byType(PersonnelDashboardView),
           matching: find.byType(ReportListCard),
         ),
-        findsNWidgets(4),
-      );
-      expect(
-        find.text('Phishing · Nov\u00A020,\u00A02026 · Marco Dela Cruz'),
         findsOneWidget,
       );
+      expect(find.textContaining('0124'), findsOneWidget);
+      expect(find.textContaining('0123'), findsNothing);
       expect(find.textContaining('0119'), findsNothing);
     });
 
@@ -452,7 +448,7 @@ void main() {
       'Rejected': ['0119'],
     };
 
-    testWidgets('Chips look 30 tall but can be tapped 46 tall', (tester) async {
+    testWidgets('Chips look 31 tall but can be tapped 47 tall', (tester) async {
       await openReports(tester);
       final Rect area = tester.getRect(find.byType(ReportFilterChip).at(1));
       final Rect visible = tester.getRect(
@@ -461,8 +457,8 @@ void main() {
           matching: find.byType(Material),
         ),
       );
-      expect(area.height, 46);
-      expect(visible.height, 30);
+      expect(area.height, 47);
+      expect(visible.height, 31);
 
       for (final double y in [area.top + 1, area.bottom - 1]) {
         await tester.tapAt(Offset(area.center.dx, y));

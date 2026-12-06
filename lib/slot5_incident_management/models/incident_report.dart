@@ -32,6 +32,21 @@ class IncidentReport {
   /// Shorter category used on the dashboard, if Figma shows a different one.
   final String? shortCategory;
 
+  /// The same report shown with another [status]. Used by the demonstration
+  /// of 5.3b only; nothing is changed or saved.
+  IncidentReport withStatus(ReportStatus status) => IncidentReport(
+    reference: reference,
+    status: status,
+    title: title,
+    category: category,
+    dateLabel: dateLabel,
+    reporterName: reporterName,
+    description: description,
+    fileCount: fileCount,
+    priority: priority,
+    shortCategory: shortCategory,
+  );
+
   String get dashboardCategory => shortCategory ?? category;
 
   /// For example "4 files · Priority: High".

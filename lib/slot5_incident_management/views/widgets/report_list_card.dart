@@ -88,7 +88,11 @@ class ReportListCard extends StatelessWidget {
 
   /// Files on the left, the action on the right. The action moves under
   /// the files when there is no room beside them.
-  Widget _footer(TextStyle filesStyle, FontWeight actionWeight) {
+  Widget _footer(
+    TextStyle filesStyle,
+    FontWeight actionWeight, {
+    double actionSize = 12,
+  }) {
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -99,7 +103,8 @@ class ReportListCard extends StatelessWidget {
         Text(
           actionLabel,
           style: _muted.copyWith(
-            height: 15 / 12,
+            fontSize: actionSize,
+            height: 16 / actionSize,
             fontWeight: actionWeight,
             color: AppColors.burgundy,
           ),
@@ -158,53 +163,51 @@ class ReportListCard extends StatelessWidget {
   }
 
   Widget _buildListed() {
-    final TextStyle small = _muted.copyWith(height: 13.715 / 12);
+    final TextStyle small = _muted.copyWith(height: 14 / 12);
 
-    // Figma draws these cards 5 px in from the list's edges.
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
-      child: ShadowCard(
-        padding: 12.66,
-        radius: 16.88,
-        border: const BorderSide(color: AppColors.softGrey),
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 4.22,
-          children: [
-            Wrap(
-              spacing: 6.33,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                InfoPill(label: report.category),
-                StatusPill(status: report.status),
-              ],
+    // Hi-fi: the card is as wide as the list (357 of 390).
+    return ShadowCard(
+      padding: 12.66,
+      radius: 16.88,
+      border: const BorderSide(color: AppColors.softGrey),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4.22,
+        children: [
+          Wrap(
+            spacing: 6.33,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              InfoPill(label: report.category),
+              StatusPill(status: report.status),
+            ],
+          ),
+          Text(
+            report.title,
+            style: AppTextStyles.itemTitle.copyWith(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              height: 18 / 15,
+              color: AppColors.textDark,
             ),
-            Text(
-              report.title,
-              style: AppTextStyles.itemTitle.copyWith(
-                fontSize: 13.715,
-                height: 16.88 / 13.715,
-                color: AppColors.textDark,
-              ),
-            ),
-            _excerpt(_muted.copyWith(fontSize: 12.66, height: 15.825 / 12.66)),
-            Text(
-              [
-                report.reference,
-                ?incidentNumber,
-                _date,
-                report.reporterName,
-              ].join(' · '),
-              style: small,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4.22),
-              child: _footer(small, FontWeight.w600),
-            ),
-          ],
-        ),
+          ),
+          _excerpt(_muted.copyWith(fontSize: 13, height: 16 / 13)),
+          Text(
+            [
+              report.reference,
+              ?incidentNumber,
+              _date,
+              report.reporterName,
+            ].join(' · '),
+            style: small,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4.22),
+            child: _footer(small, FontWeight.w700, actionSize: 13),
+          ),
+        ],
       ),
     );
   }

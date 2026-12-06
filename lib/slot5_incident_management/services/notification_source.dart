@@ -1,5 +1,8 @@
 import '../models/personnel_notification.dart';
 import '../models/sample_notifications.dart';
+import 'api_client.dart';
+import 'refreshable.dart';
+import 'slot5_json.dart';
 
 /// Where the signed-in person's notifications come from (Figma 5.11).
 ///
@@ -23,5 +26,41 @@ class SampleNotificationSource implements NotificationSource {
       sampleNotifications((clock ?? DateTime.now)());
 }
 
-/// The source the app uses. Replace this one line to use a backend.
+/// A source that can tell the backend every notification was read.
+///
+/// Separate from [NotificationSource] so read-only sources need nothing.
+abstract interface class NotificationReadMarker {
+  /// Completes only after the server marked them read.
+  Future<void> markAllRead();
+}
+
+/// Reads the officer's notifications from the backend (GET /notifications).
+/// Call [refresh] before reading. [markAllRead] calls POST
+/// /notifications/read-all.
+class HttpNotificationSource
+    implements NotificationSource, NotificationReadMarker, Refreshable {
+  const HttpNotificationSource();
+
+  static List<PersonnelNotification> _notifications = const [];
+
+  @override
+  List<PersonnelNotification> get notifications => _notifications;
+
+  @override
+  Future<void> markAllRead() async {
+    await Slot5Api.post('/notifications/read-all');
+  }
+
+  @override
+  Future<void> refresh() async {
+    final Map<String, dynamic> json = await Slot5Api.get('/notifications');
+    _notifications = [
+      for (final Object? row in (json['notifications'] as List? ?? const []))
+        if (row is Map<String, dynamic>) Slot5Json.notification(row),
+    ];
+  }
+}
+
+/// The source the app uses. Replace this one line to use a backend
+/// (HttpNotificationSource).
 const NotificationSource notificationSource = SampleNotificationSource();

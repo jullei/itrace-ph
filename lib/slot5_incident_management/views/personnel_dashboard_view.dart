@@ -1,25 +1,39 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/constants/app_constants.dart';
-import '../../shared/widgets/info_pill.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/section_heading.dart';
 import '../controllers/personnel_dashboard_controller.dart';
+import '../services/dashboard_source.dart';
+import '../services/incident_report_source.dart';
 import 'widgets/function_row.dart';
+import 'widgets/refresh_gate.dart';
 import 'widgets/officer_greeting.dart';
 import 'widgets/report_list_card.dart';
 import 'widgets/stat_tile.dart';
 
-/// Figma 5.1 Dashboard (Authorized Personnel). Shows static sample data.
-class PersonnelDashboardView extends StatefulWidget {
+/// Figma 5.1 Dashboard (Authorized Personnel). Shows sample data, or backend
+/// data when the sources are switched to the Http ones.
+class PersonnelDashboardView extends StatelessWidget {
   const PersonnelDashboardView({super.key});
 
   @override
-  State<PersonnelDashboardView> createState() => _PersonnelDashboardViewState();
+  Widget build(BuildContext context) => RefreshGate(
+    sources: const [dashboardSource, incidentReportSource],
+    builder: (_) => const _PersonnelDashboardBody(),
+  );
 }
 
-class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
+class _PersonnelDashboardBody extends StatefulWidget {
+  const _PersonnelDashboardBody();
+
+  @override
+  State<_PersonnelDashboardBody> createState() =>
+      _PersonnelDashboardBodyState();
+}
+
+class _PersonnelDashboardBodyState extends State<_PersonnelDashboardBody> {
   late final PersonnelDashboardController _controller;
 
   @override
@@ -51,20 +65,17 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
                 OfficerGreeting(
                   officer: _controller.officer,
                   onNotifications: _controller.openNotifications,
+                  unreadCount: _controller.unreadNotificationCount,
                 ),
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: InfoPill(label: 'Authorized Personnel'),
-                ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 4),
                 StatGrid(counts: _controller.statusCounts),
                 // Figma 5.1: the functions, then the latest reports.
-                const SectionHeading(title: 'Administrative functions'),
+                const SectionHeading(title: 'Administrative Functions'),
                 _buildFunctions(),
                 SectionHeading(
-                  title: 'Latest submitted',
+                  title: 'Latest Submitted',
                   trailing: SectionLink(
-                    label: 'See all',
+                    label: 'See All',
                     onTap: _controller.openReports,
                   ),
                 ),
@@ -83,25 +94,25 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
       children: [
         FunctionRow(
           title: 'View & Review Reports',
-          description: 'Verify or flag submitted reports',
+          description: 'Screen, verify, request info or reject',
           iconPath: 'assets/icons/function_reports.png',
           onTap: _controller.openReports,
         ),
         FunctionRow(
           title: 'Manage Incident Records',
-          description: 'Categorize, assign and update status',
+          description: 'Search and open stored report records',
           iconPath: 'assets/icons/function_records.png',
           onTap: _controller.openRecords,
         ),
         FunctionRow(
           title: 'Identify Related Incidents',
-          description: 'Find and link similar reports',
+          description: 'Possible connections by contact number',
           iconPath: 'assets/icons/function_related.png',
           onTap: _controller.openRelated,
         ),
         FunctionRow(
           title: 'Manage Evidence & Access',
-          description: 'Set evidence and personnel permissions',
+          description: 'Open evidence and set who can view it',
           iconPath: 'assets/icons/function_access.png',
           onTap: _controller.openAccess,
         ),
@@ -116,10 +127,10 @@ class _PersonnelDashboardViewState extends State<PersonnelDashboardView> {
       spacing: 10,
       children: [
         for (final report in _controller.latestReports)
-          ReportListCard.latest(
+          // Same card as 5.2.
+          ReportListCard(
+            key: ValueKey(report.reference),
             report: report,
-            // The dashboard uses Figma's shorter category names.
-            categoryLabel: report.dashboardCategory,
             onTap: () => _controller.reviewReport(report),
           ),
       ],
