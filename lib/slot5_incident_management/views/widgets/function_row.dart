@@ -25,52 +25,58 @@ class FunctionRow extends StatelessWidget {
       button: true,
       child: ShadowCard(
         padding: 10,
+        radius: 14,
+        border: const BorderSide(color: AppColors.softGrey),
         onTap: onTap,
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.blushPink,
-                borderRadius: BorderRadius.circular(10),
+        child: ConstrainedBox(
+          // Figma: the row is 57 tall.
+          constraints: const BoxConstraints(minHeight: 57 - 2 * 10 - 2),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.paleBlush,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Image.asset(
+                  iconPath,
+                  width: 18,
+                  height: 18,
+                  excludeFromSemantics: true,
+                ),
               ),
-              child: Image.asset(
-                iconPath,
-                width: 18,
-                height: 18,
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTextStyles.itemTitle.copyWith(
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    Text(
+                      description,
+                      style: AppTextStyles.meta.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Image.asset(
+                'assets/icons/chevron_right.png',
+                width: 16,
+                height: 16,
                 excludeFromSemantics: true,
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTextStyles.itemTitle.copyWith(
-                      color: AppColors.textDark,
-                    ),
-                  ),
-                  Text(
-                    description,
-                    style: AppTextStyles.meta.copyWith(
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            Image.asset(
-              'assets/icons/chevron_right.png',
-              width: 16,
-              height: 16,
-              excludeFromSemantics: true,
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

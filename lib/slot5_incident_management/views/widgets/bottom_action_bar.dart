@@ -16,6 +16,7 @@ class BottomActionBar extends StatelessWidget {
     super.key,
     required this.semanticLabel,
     required this.actions,
+    this.footer,
   }) : _isInline = false;
 
   /// At the end of the scrolling page, for short screens.
@@ -23,6 +24,7 @@ class BottomActionBar extends StatelessWidget {
     super.key,
     required this.semanticLabel,
     required this.actions,
+    this.footer,
   }) : _isInline = true;
 
   static const double _padding = PersonnelSizes.space12;
@@ -32,6 +34,9 @@ class BottomActionBar extends StatelessWidget {
   /// Read by screen readers, for example "Review actions".
   final String semanticLabel;
   final List<ActionButton> actions;
+
+  /// Small text under the buttons, for example a helper line.
+  final Widget? footer;
   final bool _isInline;
 
   /// Whether the fixed bar leaves the page at least half of [height].
@@ -44,6 +49,7 @@ class BottomActionBar extends StatelessWidget {
     required List<ActionButton> actions,
     required double width,
     required double height,
+    double footerHeight = 0,
   }) {
     final TextScaler scaler = MediaQuery.textScalerOf(context);
     // Room for a label: the bar's margins, the button's padding and border.
@@ -54,7 +60,8 @@ class BottomActionBar extends StatelessWidget {
     final double labelWidth =
         buttonWidth - 2 * (ActionButton.sidePadding + 1.5);
 
-    double barHeight = 2 * _padding + _lineWidth + _gap * (actions.length - 1);
+    double barHeight =
+        2 * _padding + _lineWidth + _gap * (actions.length - 1) + footerHeight;
     for (final action in actions) {
       final TextPainter painter = TextPainter(
         text: TextSpan(text: action.label, style: ActionButton.textStyle),
@@ -80,7 +87,7 @@ class BottomActionBar extends StatelessWidget {
     final Widget buttons = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: _gap,
-      children: actions,
+      children: [...actions, ?footer],
     );
 
     return Semantics(

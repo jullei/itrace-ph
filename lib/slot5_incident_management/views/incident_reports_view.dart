@@ -8,20 +8,33 @@ import '../../shared/widgets/personnel_content_width.dart';
 import '../controllers/incident_reports_controller.dart';
 import '../models/incident_report.dart';
 import '../models/report_filter.dart';
+import '../services/incident_report_source.dart';
+import 'widgets/refresh_gate.dart';
 import 'widgets/report_filter_chip.dart';
 import 'widgets/back_to_home_title.dart';
 import 'widgets/report_list_card.dart';
 import 'widgets/report_search_field.dart';
 
-/// Figma 5.2 Incident Reports. Shows static sample data.
-class IncidentReportsView extends StatefulWidget {
+/// Figma 5.2 Incident Reports. Shows sample data, or backend data when the
+/// source is switched to the Http one.
+class IncidentReportsView extends StatelessWidget {
   const IncidentReportsView({super.key});
 
   @override
-  State<IncidentReportsView> createState() => _IncidentReportsViewState();
+  Widget build(BuildContext context) => RefreshGate(
+    sources: const [incidentReportSource],
+    builder: (_) => const _IncidentReportsBody(),
+  );
 }
 
-class _IncidentReportsViewState extends State<IncidentReportsView> {
+class _IncidentReportsBody extends StatefulWidget {
+  const _IncidentReportsBody();
+
+  @override
+  State<_IncidentReportsBody> createState() => _IncidentReportsBodyState();
+}
+
+class _IncidentReportsBodyState extends State<_IncidentReportsBody> {
   late final IncidentReportsController _controller;
 
   @override
@@ -63,7 +76,10 @@ class _IncidentReportsViewState extends State<IncidentReportsView> {
                   onBackToHome: _controller.goHome,
                 ),
                 const SizedBox(height: 10),
-                ReportSearchField(onChanged: _controller.search),
+                ReportSearchField(
+                  onChanged: _controller.search,
+                  hint: 'Reference number, Title, Reporting User, Category',
+                ),
                 // Rebuilds the chips and cards when the filter or search changes.
                 ListenableBuilder(
                   listenable: _controller,

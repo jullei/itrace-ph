@@ -6,20 +6,26 @@ import 'incident_report.dart';
 // The officer, counts and reports below are not real or live.
 
 /// SAMPLE officer. Not a logged-in user.
-const Officer sampleOfficer = Officer(name: 'Officer J. Reyes', initials: 'JR');
+const Officer sampleOfficer = Officer(
+  name: 'Officer J. Reyes',
+  initials: 'JR',
+  city: 'Quezon City',
+);
 
-/// SAMPLE counts. Fixed numbers, not calculated from [sampleReports].
+/// SAMPLE counts in the paper's status order (two tiles per row: Submitted,
+/// Under Review / Needs More Information, Verified / Resolved, Rejected).
+/// Fixed numbers, not calculated from [sampleReports].
 const List<StatusCount> sampleStatusCounts = [
   StatusCount(status: ReportStatus.submitted, label: 'Submitted', count: 2),
-  StatusCount(
-    status: ReportStatus.needsMoreInformation,
-    label: 'Needs More Information',
-    count: 2,
-  ),
   StatusCount(
     status: ReportStatus.underReview,
     label: 'Under Review',
     count: 1,
+  ),
+  StatusCount(
+    status: ReportStatus.needsMoreInformation,
+    label: 'Needs More Information',
+    count: 2,
   ),
   StatusCount(status: ReportStatus.verified, label: 'Verified', count: 5),
   StatusCount(status: ReportStatus.resolved, label: 'Resolved', count: 1),

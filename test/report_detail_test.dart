@@ -17,8 +17,10 @@ import 'package:itraceph/slot5_incident_management/views/incident_records_view.d
 import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
+import 'package:itraceph/slot5_incident_management/views/report_history_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/bottom_action_bar.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/evidence_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/evidence_tile.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_filter_chip.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
@@ -93,6 +95,19 @@ Future<void> openDetail(
   await openDashboard(tester, size: size, textScale: textScale);
   await doubleTap(tester, find.text('Review Report').first);
   expect(detail, findsOneWidget);
+}
+
+/// Opens ITP-2026-0124, then taps Start Review to reach 5.3b (Under Review,
+/// a demonstration: nothing is changed).
+Future<void> openUnderReview(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+}) async {
+  await openDetail(tester, size: size, textScale: textScale);
+  await doubleTap(tester, find.text('Start Review'));
+  expect(detail, findsOneWidget);
+  expect(find.text('Start Review'), findsNothing);
 }
 
 /// Opens ITP-2026-0124 from the report list.
@@ -238,25 +253,59 @@ void main() {
 
     expect(textsIn(PersonnelTopBar), ['ITP-2026-0124']);
     expect(textsIn(ReportSummaryCard), [
-      'Online selling scam',
+      'Online shopping scam',
       'Submitted',
-      'Online shopping scam · Submitted Nov 21, 2026',
+      'Online selling scam',
       'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
           'right after payment and stopped replying.',
-      'Incident: Nov 21, 2026, 8:15 PM · Facebook Marketplace, Quezon City',
+      'Date submitted',
+      'Nov 21, 2026',
+      'Date and time',
+      'Nov 21, 2026, 8:15 PM',
+      'City (within NCR)',
+      'Quezon City',
+      'Platform',
+      'Facebook Marketplace',
+      'Amount lost (₱)',
+      '4,800',
     ]);
     expect(textsIn(ReporterCard), [
+      'REPORTING USER',
+      'GL',
       'Gabrielle Lim',
+      'Verified Email',
       'gabrielle.lim@email.com · ',
       '+63 917 123 4567',
-      'Reporting User · Verified email',
+      'Confidential · visible to Quezon City officers only.',
     ]);
-    expect(textsIn(EvidenceTile), [
-      'Chat screenshot',
-      'Payment receipt',
-      'Seller profile',
+    expect(textsIn(EvidenceCard), [
+      'EVIDENCE (4)',
+      'Manage Access',
+      'Review All',
+      'PDF',
     ]);
     // The main action first.
+    expect(
+      [
+        for (final button in tester.widgetList<ActionButton>(
+          find.byType(ActionButton),
+        ))
+          (button.label, button.kind),
+      ],
+      [('Start Review', ActionKind.primary)],
+    );
+    // Bottom row of links.
+    for (final text in ['Incident History', 'Related Incidents']) {
+      expect(find.text(text), findsOneWidget);
+    }
+    // The heading is gone; screen readers get it from the action group.
+    expect(find.text('Review actions'), findsNothing);
+  });
+
+  testWidgets('5.3b: Under Review chip, and Verify, Request Info, Reject', (
+    tester,
+  ) async {
+    await openUnderReview(tester);
     expect(
       [
         for (final button in tester.widgetList<ActionButton>(
@@ -268,27 +317,40 @@ void main() {
         ('Verify Report', ActionKind.primary),
         ('Request Additional Information', ActionKind.secondary),
         ('Reject Report', ActionKind.destructive),
-        ('View incident history', ActionKind.quiet),
       ],
     );
-    for (final text in ['Reporting user', 'Evidence (4)', 'Review all']) {
-      expect(find.text(text), findsOneWidget);
-    }
-    // The heading is gone; screen readers get it from the action group.
-    expect(find.text('Review actions'), findsNothing);
+    // Chip: text #8A6412 on fill #FEF7E1.
+    final Finder chip = find.descendant(
+      of: find.byType(ReportSummaryCard),
+      matching: find.text('Under Review'),
+    );
+    expect(chip, findsOneWidget);
+    expect(tester.widget<Text>(chip).style!.color, const Color(0xFF8A6412));
+    final Container pill = tester.widget<Container>(
+      find.ancestor(of: chip, matching: find.byType(Container)).first,
+    );
+    expect(
+      (pill.decoration! as ShapeDecoration).color,
+      const Color(0xFFFEF7E1),
+    );
+  });
+
+  testWidgets('Incident History opens the history screen', (tester) async {
+    await openDetail(tester);
+    await doubleTap(tester, find.text('Incident History'));
+    expect(find.byType(ReportHistoryView), findsOneWidget);
   });
 
   const Map<String, String> actions = {
     'Request Additional Information': 'Request Additional Information',
     'Reject Report': 'Reject Report',
-    'View incident history': 'Incident History',
   };
 
   actions.forEach((label, title) {
     testWidgets('$label opens its placeholder once, and back returns', (
       tester,
     ) async {
-      await openDetail(tester);
+      await openUnderReview(tester);
       await doubleTap(tester, find.text(label));
       expect(find.widgetWithText(AppBar, title), findsOneWidget);
       expect(find.text('Not implemented yet'), findsOneWidget);
@@ -298,11 +360,9 @@ void main() {
     });
   });
 
-  testWidgets('Only the arrow, link and buttons are tappable', (
-    tester,
-  ) async {
+  testWidgets('Only the arrow, link and buttons are tappable', (tester) async {
     await openDetail(tester);
-    for (final Type type in [ReportSummaryCard, ReporterCard, EvidenceTile]) {
+    for (final Type type in [ReportSummaryCard, ReporterCard]) {
       expect(
         find.descendant(
           of: find.byType(type),
@@ -311,9 +371,10 @@ void main() {
         findsNothing,
       );
     }
-    // The Back to Home arrow and "Review all" in the page, four actions in
-    // the bar. Figma 5.3 has no separate Home icon. The nav is counted
-    // separately.
+    // The Back to Home arrow, "Manage Access", "Review All", "Incident
+    // History" and "Related Incidents" in the page, one action (Start
+    // Review) in the bar. Figma 5.3 has no separate Home icon. The nav is
+    // counted separately.
     final int all = find
         .descendant(
           of: find.byType(ReportDetailView),
@@ -344,7 +405,7 @@ void main() {
     testWidgets('Is fixed above the nav on a tall phone, in order', (
       tester,
     ) async {
-      await openDetail(tester);
+      await openUnderReview(tester);
       expect(bar, findsOneWidget);
       expect(isFixed(tester), isTrue);
       final Rect barRect = tester.getRect(bar);
@@ -365,7 +426,6 @@ void main() {
           ('Verify Report', ActionKind.primary),
           ('Request Additional Information', ActionKind.secondary),
           ('Reject Report', ActionKind.destructive),
-          ('View incident history', ActionKind.quiet),
         ],
       );
     });
@@ -409,7 +469,7 @@ void main() {
     testWidgets('Short screens put the actions at the end of the page', (
       tester,
     ) async {
-      await openDetail(tester, size: const Size(844, 390));
+      await openUnderReview(tester, size: const Size(844, 390));
       expect(isFixed(tester), isFalse);
       await doubleTap(tester, find.text('Request Additional Information'));
       expect(
@@ -471,34 +531,25 @@ void main() {
     });
   });
 
-  testWidgets('Buttons are full width and at least 48 tall', (tester) async {
-    await openDetail(tester);
-    for (int i = 0; i < 4; i++) {
+  testWidgets('Buttons are full width, 52 and 43 tall', (tester) async {
+    await openUnderReview(tester);
+    for (int i = 0; i < 3; i++) {
       final Size size = tester.getSize(find.byType(ActionButton).at(i));
       expect(size.width, 358);
-      expect(size.height, greaterThanOrEqualTo(48));
+      // Hi-fi: Verify is 52 tall, Request Info and Reject are 43.
+      expect(size.height, greaterThanOrEqualTo(i == 0 ? 52 : 43));
     }
-    // Three tiles in one row (114 wide), or two per row (175) or one per row
-    // (358) if a word would not fit.
-    final List<Size> tiles = [
-      for (int i = 0; i < 3; i++)
-        tester.getSize(find.byType(EvidenceTile).at(i)),
-    ];
-    expect(tiles.map((size) => size.width).toSet(), hasLength(1));
-    expect(tiles.first.width, anyOf(114, 175, 358));
-    expect(tiles.first.height, 64);
   });
 
   testWidgets('Each style is readable, and Reject looks different', (
     tester,
   ) async {
-    await openDetail(tester);
+    await openUnderReview(tester);
     final Map<String, (Color, Color)> colors = {
       for (final label in [
         'Verify Report',
         'Request Additional Information',
         'Reject Report',
-        'View incident history',
       ])
         label: (
           tester
@@ -524,18 +575,29 @@ void main() {
     expect(colors['Reject Report'], isNot(colors['Verify Report']));
   });
 
-  testWidgets('Three tiles and no "+1 more", as in Figma 5.3', (tester) async {
+  testWidgets('Four 75 x 40 thumbnails; a PDF shows a tint tile with "PDF"', (
+    tester,
+  ) async {
     await openDetail(tester);
     final ReportDetails details = sampleReportDetails['ITP-2026-0124']!;
-    // One file has no tile; "Review all" is the way to every file.
-    expect(details.evidenceFiles.length - details.evidenceLabels.length, 1);
-    expect(find.byType(EvidenceTile), findsNWidgets(3));
-    expect(find.text('+1 more'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(EvidenceTile),
-        matching: find.bySubtype<InkResponse>(),
+    expect(details.evidenceFiles, hasLength(4));
+    final Finder thumbnails = find.descendant(
+      of: find.byType(EvidenceCard),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.constraints?.maxWidth == EvidenceCard.thumbnailWidth &&
+            w.constraints?.maxHeight == EvidenceCard.thumbnailHeight,
       ),
+    );
+    expect(thumbnails, findsNWidgets(4));
+    for (final Element e in thumbnails.evaluate()) {
+      expect(tester.getSize(find.byWidget(e.widget)), const Size(75, 40));
+    }
+    expect(find.text('PDF'), findsOneWidget);
+    // Not tappable: "Review All" opens every file.
+    expect(
+      find.descendant(of: thumbnails, matching: find.bySubtype<InkResponse>()),
       findsNothing,
     );
   });
@@ -554,7 +616,7 @@ void main() {
       for (final element
           in find
               .descendant(
-                of: find.byType(EvidenceTile),
+                of: find.byType(EvidenceCard),
                 matching: find.byType(Text),
               )
               .evaluate()) {
@@ -577,31 +639,29 @@ void main() {
     });
   }
 
-  testWidgets('When and where come from separate fields, on one line', (
-    tester,
-  ) async {
+  testWidgets('Rows appear only for values the report has', (tester) async {
     await openDetail(tester);
     final ReportDetails details = sampleReportDetails['ITP-2026-0124']!;
     expect(details.incidentTime, 'Nov 21, 2026, 8:15 PM');
-    expect(details.incidentPlace, 'Facebook Marketplace, Quezon City');
-    expect(
-      find.text(
-        'Incident: ${details.incidentTime} · ${details.incidentPlace}',
-      ),
-      findsOneWidget,
-    );
+    // Sample 0124 has no scammer contact, e-wallet, suspect name or link.
+    for (final key in [
+      'Scammer contact no.',
+      'E-wallet',
+      'Suspect name',
+      'Suspect link',
+    ]) {
+      expect(find.text(key), findsNothing, reason: key);
+    }
+    for (final key in ['Date submitted', 'Date and time', 'Amount lost (₱)']) {
+      expect(find.text(key), findsOneWidget, reason: key);
+    }
   });
 
-  testWidgets('Evidence tiles use the more readable Deep Burgundy', (
-    tester,
-  ) async {
+  testWidgets('The PDF label uses the readable Deep Burgundy', (tester) async {
     await openDetail(tester);
-    final Color text = tester
-        .widget<Text>(find.text('Chat screenshot'))
-        .style!
-        .color!;
+    final Color text = tester.widget<Text>(find.text('PDF')).style!.color!;
     expect(text, AppColors.deepBurgundy);
-    expect(contrast(text, AppColors.blushPink), greaterThan(4.5));
+    expect(contrast(text, AppColors.paleBlush), greaterThan(4.5));
   });
 
   const Map<String, (Size, double)> screens = {
@@ -629,9 +689,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getRect(last).bottom, lessThanOrEqualTo(navTop));
 
-      // The last evidence tile can be scrolled fully into view, above the
-      // bar when it is fixed.
-      final Finder tile = find.byType(EvidenceTile).last;
+      // The evidence card can be scrolled fully into view, above the bar
+      // when it is fixed.
+      final Finder tile = find.byType(EvidenceCard).last;
       await tester.ensureVisible(tile);
       await tester.pumpAndSettle();
       final Finder bar = find.byType(BottomActionBar);

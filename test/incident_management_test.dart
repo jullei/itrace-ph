@@ -212,12 +212,16 @@ void main() {
     testWidgets('Proceed from 5.5 never opens this incident', (tester) async {
       await openDashboard(tester);
       await doubleTap(tester, find.text('Review Report').first);
+      await doubleTap(tester, find.text('Start Review'));
       await doubleTap(tester, find.text('Verify Report'));
       for (int i = 0; i < 5; i++) {
         await tester.tap(find.byType(ChecklistRow).at(i));
         await tester.pumpAndSettle();
       }
-      await doubleTap(tester, find.text('Verify Incident'));
+      await doubleTap(
+        tester,
+        find.widgetWithText(ActionButton, 'Verify Incident'),
+      );
       await doubleTap(tester, find.text('Confirm Verification'));
       await doubleTap(tester, find.text('Proceed to Incident Management'));
 

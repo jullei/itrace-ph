@@ -12,7 +12,9 @@ import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
 import 'package:itraceph/shared/widgets/status_pill.dart';
 import 'package:itraceph/slot1_public_access/views/personnel_login_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
+import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_notifications_view.dart';
+import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/function_row.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/officer_greeting.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
@@ -103,13 +105,48 @@ void main() {
       'JR',
       'Good morning,',
       'Officer J. Reyes',
-      'Authorized Personnel',
-      'Administrative functions',
-      'Latest submitted',
-      'See all',
+      'Authorized Officer',
+      'Quezon City',
+      'Administrative Functions',
+      'Latest Submitted',
+      'See All',
     ]) {
       expect(find.text(text), findsOneWidget);
     }
+  });
+
+  testWidgets('Latest Submitted shows one card: the newest Submitted report', (
+    tester,
+  ) async {
+    await openDashboard(tester);
+    expect(find.byType(ReportListCard), findsOneWidget);
+    expect(find.textContaining('ITP-2026-0124'), findsOneWidget);
+    // Not the other statuses.
+    expect(find.textContaining('ITP-2026-0123'), findsNothing);
+  });
+
+  testWidgets('See All opens the reports list, and back returns', (
+    tester,
+  ) async {
+    await openDashboard(tester);
+    await show(tester, find.text('See All'));
+    await tester.tap(find.text('See All'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IncidentReportsView), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(PersonnelDashboardView), findsOneWidget);
+  });
+
+  testWidgets('The bell shows the number of unread notifications', (
+    tester,
+  ) async {
+    await openDashboard(tester);
+    final Finder badge = find.descendant(
+      of: find.byType(OfficerGreeting),
+      matching: find.text('1'),
+    );
+    expect(badge, findsOneWidget);
   });
 
   testWidgets('Shows the fixed counts from Figma, in order', (tester) async {
@@ -121,8 +158,8 @@ void main() {
       ],
       [
         ('Submitted', 2),
-        ('Needs More Information', 2),
         ('Under Review', 1),
+        ('Needs More Information', 2),
         ('Verified', 5),
         ('Resolved', 1),
         ('Rejected', 1),
@@ -140,55 +177,28 @@ void main() {
           (row.title, row.description),
       ],
       [
-        ('View & Review Reports', 'Verify or flag submitted reports'),
-        ('Manage Incident Records', 'Categorize, assign and update status'),
-        ('Identify Related Incidents', 'Find and link similar reports'),
-        ('Manage Evidence & Access', 'Set evidence and personnel permissions'),
+        ('View & Review Reports', 'Screen, verify, request info or reject'),
+        ('Manage Incident Records', 'Search and open stored report records'),
+        (
+          'Identify Related Incidents',
+          'Possible connections by contact number',
+        ),
+        ('Manage Evidence & Access', 'Open evidence and set who can view it'),
       ],
     );
   });
 
-  /// Text of each card (Figma 5.1 "Latest submitted"): status, reference,
-  /// title, category · date · reporter, a one-line excerpt, files and action.
-  /// The dashboard keeps Figma's shorter category names.
+  /// Text of the card (hi-fi 5.1 "Latest Submitted"): the same card as 5.2.
+  /// It shows only the most recent Submitted report.
   const List<List<String>> cards = [
     [
+      'Online shopping scam',
       'Submitted',
-      'ITP-2026-0124',
       'Online selling scam',
-      'Online shopping scam · Nov 21, 2026 · Gabrielle Lim',
       'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
           'right after payment and stopped replying.',
+      'ITP-2026-0124 · Nov 21, 2026 · Gabrielle Lim',
       '4 files · Priority: High',
-      'Review Report',
-    ],
-    [
-      'Needs More Information',
-      'ITP-2026-0123',
-      'Phishing link',
-      'Phishing · Nov 20, 2026 · Marco Dela Cruz',
-      'Received an SMS saying my bank account was locked and clicked the '
-          'link. Entered my login details.',
-      '2 files',
-      'Review Report',
-    ],
-    [
-      'Verified',
-      'ITP-2026-0122',
-      'Identity theft',
-      'Identity theft · Nov 19, 2026 · Ana Reyes',
-      'Someone opened a loan app account using my name and government ID.',
-      '3 files · Priority: High',
-      'Review Report',
-    ],
-    [
-      'Verified',
-      'ITP-2026-0121',
-      'Investment scam',
-      'Investment scam · Nov 18, 2026 · Paolo Santos',
-      'Invited into a crypto group promising 30% weekly returns. Lost '
-          '₱25,000.',
-      '5 files',
       'Review Report',
     ],
   ];
@@ -208,45 +218,6 @@ void main() {
         for (final text in texts) text.data!.replaceAll('\u00A0', ' '),
       ], cards[i]);
     }
-  });
-
-  final Map<String, (Finder, String)> actions = {
-    // 'Bell' is intentionally excluded: the bell now opens the real Figma 5.11
-    // PersonnelNotificationsView, not a placeholder. See the test below.
-    // The Related tab and "Identify Related Incidents" open the real Figma
-    // 6.1 screen. They are tested in related_incidents_test.dart.
-    // The Access tab and "Manage Evidence & Access" open the real Figma
-    // 6.10 screen. They are tested in evidence_access_test.dart.
-    // The first report has a real detail screen, tested separately.
-    for (int i = 1; i < cards.length; i++)
-      'Review Report ${i + 1}': (
-        find.text('Review Report').at(i),
-        'Report Detail',
-      ),
-  };
-
-  actions.forEach((name, action) {
-    final (Finder target, String title) = action;
-
-    testWidgets('$name opens the $title placeholder once', (tester) async {
-      await openDashboard(tester);
-      await show(tester, target);
-      await tester.tap(target);
-      await tester.tap(target, warnIfMissed: false);
-      await tester.pumpAndSettle();
-
-      // It is clearly a placeholder, with the dashboard still underneath.
-      expect(find.widgetWithText(AppBar, title), findsOneWidget);
-      expect(find.text('Not implemented yet'), findsOneWidget);
-      expect(
-        find.byType(PersonnelDashboardView, skipOffstage: false),
-        findsOneWidget,
-      );
-
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.byType(PersonnelDashboardView), findsOneWidget);
-    });
   });
 
   testWidgets('Bell opens the real Figma 5.11 Notifications screen', (
@@ -290,7 +261,7 @@ void main() {
     Finder tappableAbove(Finder target) =>
         find.ancestor(of: target, matching: find.bySubtype<InkResponse>());
 
-    for (final text in ['Under Review', 'JR', 'Administrative functions']) {
+    for (final text in ['Under Review', 'JR', 'Administrative Functions']) {
       expect(tappableAbove(find.text(text)), findsNothing);
     }
     expect(
@@ -310,15 +281,15 @@ void main() {
     );
   });
 
-  testWidgets('The functions come before Latest submitted', (tester) async {
+  testWidgets('The functions come before Latest Submitted', (tester) async {
     await openDashboard(tester);
     final double functions = tester
-        .getRect(find.text('Administrative functions'))
+        .getRect(find.text('Administrative Functions'))
         .top;
     final double lastFunction = tester
         .getRect(find.byType(FunctionRow).last)
         .bottom;
-    final double latest = tester.getRect(find.text('Latest submitted')).top;
+    final double latest = tester.getRect(find.text('Latest Submitted')).top;
     expect(
       functions,
       lessThan(tester.getRect(find.byType(FunctionRow).first).top),
@@ -335,20 +306,15 @@ void main() {
   ) async {
     await openDashboard(tester);
     for (final spot in [Alignment(-0.9, -0.8), Alignment(0.9, 0.8)]) {
-      final Finder card = find.byType(ReportListCard).at(1);
+      final Finder card = find.byType(ReportListCard).first;
       await show(tester, card);
       final Offset point = spot.withinRect(tester.getRect(card));
       await tester.tapAt(point);
       await tester.tapAt(point);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Report Detail'), findsOneWidget);
-      expect(
-        ModalRoute.of(
-          tester.element(find.text('Not implemented yet')),
-        )!.settings.arguments,
-        'ITP-2026-0123',
-      );
-      await tester.pageBack();
+      // ITP-2026-0124 has a real detail screen.
+      expect(find.byType(ReportDetailView), findsOneWidget);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(PersonnelDashboardView), findsOneWidget);
     }
@@ -357,7 +323,7 @@ void main() {
   testWidgets('Tiles and cards are read as single items', (tester) async {
     final SemanticsHandle handle = tester.ensureSemantics();
     await openDashboard(tester);
-    final SemanticsNode tile = tester.getSemantics(find.byType(StatTile).at(1));
+    final SemanticsNode tile = tester.getSemantics(find.byType(StatTile).at(2));
     expect(tile.label, '2\nNeeds More Information');
     expect(tile, isSemantics(hasTapAction: false));
     final SemanticsNode card = tester.getSemantics(

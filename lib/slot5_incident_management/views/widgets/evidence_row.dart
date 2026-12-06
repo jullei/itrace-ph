@@ -8,7 +8,6 @@ import '../../../shared/constants/personnel_sizes.dart';
 import '../../../shared/constants/personnel_text_styles.dart';
 import '../../models/evidence_file.dart';
 import 'evidence_tile.dart';
-import 'shadow_card.dart';
 
 /// A file name that may wrap only after "_" or before its extension.
 ///
@@ -24,20 +23,24 @@ String fileNameWithBreaks(String name) {
       '${withUnderscores.substring(dot)}';
 }
 
-/// Card for one evidence file. The whole card is one button that opens the
-/// preview.
+/// One file row inside the Evidence Review card (hi-fi 5.4): a 40 x 40 tint
+/// tile with the file type, the file name, "PNG · Uploaded Nov 21, 2026",
+/// and an outlined "View" button (65 x 31).
+///
+/// The whole row is one button that opens the preview.
 class EvidenceRow extends StatelessWidget {
   const EvidenceRow({super.key, required this.file, required this.onView});
 
-  static const double _thumbnailSize = 44;
+  static const double _thumbnailSize = 40;
+  static const double viewWidth = 65;
+  static const double viewHeight = 31;
 
   final EvidenceFile file;
   final VoidCallback onView;
 
   /// Non-breaking spaces keep the date on one line.
-  String get _date => file.uploadedLabel.replaceAll(' ', '\u00A0');
-
-  String get _uploaded => 'Uploaded $_date';
+  String get _meta =>
+      '${file.type} · Uploaded ${file.uploadedLabel.replaceAll(' ', '\u00A0')}';
 
   @override
   Widget build(BuildContext context) {
@@ -49,59 +52,74 @@ class EvidenceRow extends StatelessWidget {
       excludeSemantics: true,
       // Same action as a tap, for screen readers.
       onTap: onView,
-      child: ShadowCard(
-        padding: PersonnelSizes.cardPadding,
+      child: InkWell(
         onTap: onView,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight:
-                PersonnelSizes.tapTarget - 2 * PersonnelSizes.cardPadding,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: PersonnelSizes.cardPadding,
+            vertical: PersonnelSizes.space8,
           ),
-          child: LayoutBuilder(builder: _buildContent),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48 - 2 * 8),
+            child: _buildContent(context),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildContent(BuildContext context, BoxConstraints constraints) {
+  Widget _buildContent(BuildContext context) {
     final TextScaler scaler = MediaQuery.textScalerOf(context);
     final TextStyle nameStyle = AppTextStyles.fileName.copyWith(
+      fontWeight: FontWeight.w700,
       color: AppColors.textDark,
     );
     final TextStyle metaStyle = PersonnelTextStyles.meta.copyWith(
       color: AppColors.textMuted,
     );
-    final TextStyle viewStyle = PersonnelTextStyles.action.copyWith(
-      color: AppColors.burgundy,
+    final TextStyle tileStyle = EvidenceTile.labelStyle.copyWith(
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
     );
 
     // The tile widens if large text needs it, so "PNG" never breaks.
     final double tileWidth = max(
       _thumbnailSize,
-      _width(file.type, EvidenceTile.labelStyle, scaler) +
-          2 * EvidenceTile.padding,
+      _width(file.type, tileStyle, scaler) + 2 * EvidenceTile.padding,
     );
-    // "View" moves below the date if a piece of the name, or the date,
-    // would not fit beside it. Pieces are the parts between allowed breaks.
-    final double room =
-        constraints.maxWidth -
-        tileWidth -
-        PersonnelSizes.space12 -
-        PersonnelSizes.space8 -
-        _width('View', viewStyle, scaler);
-    final bool isViewBeside =
-        fileNameWithBreaks(file.name)
-            .split(_breakHere)
-            .every((piece) => _width(piece, nameStyle, scaler) <= room) &&
-        _width(_date, metaStyle, scaler) <= room;
 
-    final Widget view = Text('View', style: viewStyle);
+    final Widget viewButton = Container(
+      constraints: const BoxConstraints(
+        minWidth: viewWidth,
+        minHeight: viewHeight,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.burgundy, width: 1.5),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        'View',
+        style: PersonnelTextStyles.action.copyWith(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: AppColors.burgundy,
+        ),
+      ),
+    );
 
-    return Row(
+    final Widget info = Row(
       children: [
-        SizedBox(
+        Container(
           width: tileWidth,
-          child: EvidenceTile(label: file.type, minHeight: _thumbnailSize),
+          height: _thumbnailSize,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.paleBlush,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(file.type, style: tileStyle),
         ),
         const SizedBox(width: PersonnelSizes.space12),
         Expanded(
@@ -109,18 +127,30 @@ class EvidenceRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(fileNameWithBreaks(file.name), style: nameStyle),
-              Text(_uploaded, style: metaStyle),
-              if (!isViewBeside) ...[
-                const SizedBox(height: PersonnelSizes.space4),
-                view,
-              ],
+              Text(_meta, style: metaStyle),
             ],
           ),
         ),
-        if (isViewBeside) ...[
-          const SizedBox(width: PersonnelSizes.space8),
-          view,
+      ],
+    );
+
+    // Very large text: the button goes under the text so nothing breaks
+    // inside a word or a date.
+    if (scaler.scale(10) > 15) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          info,
+          const SizedBox(height: PersonnelSizes.space8),
+          viewButton,
         ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: info),
+        const SizedBox(width: PersonnelSizes.space8),
+        viewButton,
       ],
     );
   }

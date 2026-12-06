@@ -87,7 +87,7 @@ final Map<Type, (Future<void> Function(WidgetTester), Type)> screens = {
     (tester) async {
       await doubleTap(tester, inNav('Reports'));
       await doubleTap(tester, find.text('Review Report').first);
-      await doubleTap(tester, find.text('Review all'));
+      await doubleTap(tester, find.text('Review All'));
     },
     ReportDetailView,
   ),
@@ -95,6 +95,7 @@ final Map<Type, (Future<void> Function(WidgetTester), Type)> screens = {
     (tester) async {
       await doubleTap(tester, inNav('Reports'));
       await doubleTap(tester, find.text('Review Report').first);
+      await doubleTap(tester, find.text('Start Review'));
       await doubleTap(tester, find.text('Verify Report'));
     },
     ReportDetailView,

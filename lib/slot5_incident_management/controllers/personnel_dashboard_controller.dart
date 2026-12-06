@@ -1,12 +1,14 @@
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_routes.dart';
+import '../../shared/models/report_status.dart';
 import '../../shared/utils/page_opener.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../models/dashboard_summary.dart';
 import '../models/incident_report.dart';
 import '../services/dashboard_source.dart';
 import '../services/incident_report_source.dart';
+import '../services/notification_source.dart';
 
 /// Provides the dashboard's content and handles its actions.
 ///
@@ -29,10 +31,16 @@ class PersonnelDashboardController {
 
   List<StatusCount> get statusCounts => _dashboard.statusCounts;
 
-  static const int _latestReportCount = 4;
+  /// The red badge on the bell: notifications not read yet.
+  int get unreadNotificationCount =>
+      notificationSource.notifications.where((n) => n.isUnread).length;
 
-  List<IncidentReport> get latestReports =>
-      _reports.reports.take(_latestReportCount).toList();
+  /// "Latest Submitted" (Figma 5.1): the most recent Submitted report, or
+  /// none if there is no Submitted report.
+  List<IncidentReport> get latestReports => _reports.reports
+      .where((report) => report.status == ReportStatus.submitted)
+      .take(1)
+      .toList();
 
   /// Opens a tab's page on top of the dashboard.
   void openTab(PersonnelTab tab) {
