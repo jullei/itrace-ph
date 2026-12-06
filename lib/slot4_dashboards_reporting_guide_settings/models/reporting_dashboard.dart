@@ -84,6 +84,21 @@ class ReportingDashboard {
 
   /// Null when the user has no reports yet.
   final RecentReport? recent;
+
+  /// The same dashboard with the name the user saved in Personal
+  /// Information.
+  ReportingDashboard withName(String firstName, String surname) =>
+      ReportingDashboard(
+        firstName: firstName,
+        surname: surname,
+        total: total,
+        needsMoreInformation: needsMoreInformation,
+        resolved: resolved,
+        unreadNotifications: unreadNotifications,
+        actionNeeded: actionNeeded,
+        draft: draft,
+        recent: recent,
+      );
 }
 
 /// Short dates as the Figma screens write them: "Nov 21".

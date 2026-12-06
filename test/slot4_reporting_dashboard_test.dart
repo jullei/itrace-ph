@@ -10,6 +10,7 @@ import 'package:itraceph/slot1_public_access/views/explore_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/models/reporting_dashboard.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/services/reporting_dashboard_source.dart';
+import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/profile_settings_view.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_guide_view.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 
@@ -286,7 +287,6 @@ void main() {
       final Map<String, String> shortcuts = {
         'View & Track\nReports': AppRoutes.myReports,
         'See all': AppRoutes.myReports,
-        'Profile &\nSettings': AppRoutes.profileSettings,
       };
       for (final entry in shortcuts.entries) {
         await tapText(tester, entry.key);
@@ -297,6 +297,11 @@ void main() {
 
       await tapText(tester, 'Reporting\nGuide');
       expect(find.byType(ReportingGuideView), findsOneWidget);
+      await back(tester);
+      expect(find.byType(ReportingUserDashboardView), findsOneWidget);
+
+      await tapText(tester, 'Profile &\nSettings');
+      expect(find.byType(ProfileSettingsView), findsOneWidget);
       await back(tester);
       expect(find.byType(ReportingUserDashboardView), findsOneWidget);
     });

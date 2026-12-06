@@ -93,6 +93,9 @@ Add Officer page (Slot 4) is built, it replaces this for officers.
 | Add More Evidence only while Needs More Information and before the 3-day deadline | `report_add_more_evidence` |
 | The reporter never sees which officer acted | column privileges (officer id columns are not readable) |
 | Evidence files: PNG, JPG/JPEG or PDF, 10 MB each, opened only by those allowed | private Storage bucket `evidence` and its access rules (section 6) |
+| Personal Information follows the registration rules; email and mobile cannot be changed | `reporting_user_update_profile` (section 7) |
+| Change Password refuses a password used before; the user stays logged in | `account_password_used_before` and Supabase Auth (section 7) |
+| A session expires 15 minutes after log in | `user_sessions` (section 5), checked by the backend API and the Profile and Settings functions |
 
 Every table has Row Level Security on. Tables without a rule are closed to
 the app until the slot that uses them adds its rules. Every view uses the
@@ -262,7 +265,42 @@ BEGIN
 END $$;
 ```
 
-## 7. Known limits (say these in the paper's Project Limitations)
+## 7. Profile and Settings for Reporting Users (Slot 4)
+
+Reading uses the person's own rows, which the rules in section 4 already
+allow: `users` (email, `email_verified_at`, `contact_number`, `city_id`,
+`push_notifications_enabled`, `email_notifications_enabled`, `role`),
+`reporting_user_profiles` (names, birthdate, sex) and `cities` (the city's
+name). Every change goes through a function:
+
+| Function | Does |
+|---|---|
+| `reporting_user_update_profile(p_first_name, p_middle_name, p_surname, p_city, p_birthdate, p_sex)` | Personal Information. Same rules as Create Account (letters only, at most 50 characters, 18 or older, born 1900 or later, an NCR city, one of the three sex options). Email and mobile number cannot be changed. Changing the city changes the account only: reports keep their own city. Returns the saved values. |
+| `account_set_notification_preferences(p_push, p_email)` | The push and email switches; a missing (NULL) argument keeps that one. Returns both. |
+| `account_password_used_before(p_password)` | Change Password: `true` when the account has used this password before (`password_history`). The app asks before giving the new password to Supabase Auth. |
+
+Errors: `42501` not signed in, suspended, or not a Reporting User;
+`28000` the 15-minute session (section 5) has ended, so the app shows
+"Session expired" (Figma 4.18) and the person logs in again; `23514` a
+rule above.
+
+Change Password uses Supabase Auth like Forgot Password:
+`resetPasswordForEmail` sends the 6-digit code, `verifyOTP(type: recovery)`
+checks it, then `account_password_used_before` and
+`updateUser(password: ...)`. Unlike Forgot Password, the person stays
+logged in afterwards. The trigger on `auth.users` copies the new hash, so
+the next change refuses it too.
+
+```dart
+await supabase.rpc('reporting_user_update_profile', params: {
+  'p_first_name': 'Gabrielle', 'p_middle_name': '', 'p_surname': 'Lim',
+  'p_city': 'Makati City', 'p_birthdate': '1990-10-14', 'p_sex': 'Female',
+});
+await supabase.rpc('account_set_notification_preferences',
+    params: {'p_push': true});
+```
+
+## 8. Known limits (say these in the paper's Project Limitations)
 
 * **SMS codes** are not available: the project has no SMS provider. The app
   hides the "send by SMS" option when the backend cannot send SMS.
@@ -291,8 +329,19 @@ END $$;
 * **Sample evidence has no files.** The sample reports' evidence
   (`Database/07`) was recorded before files were stored, so opening it shows
   that the file cannot be opened. Evidence on new reports has its files.
+* **The 15-minute session** is checked when Personal Information or a
+  notification preference is saved (section 7) and by the backend API
+  (section 5). The other Reporting User screens read Supabase directly and
+  do not check it.
+* **Earlier passwords** are refused by the app's Change Password page,
+  which asks `account_password_used_before` first. Someone changing the
+  password through Supabase Auth directly, outside the app, is not stopped
+  by that check.
+* The security advisor also flags the three Profile and Settings functions
+  as callable by signed-in people. That is intended: each one acts only on
+  the signed-in person's own account.
 
-## 8. Changing the database
+## 9. Changing the database
 
 * Add a new file to `migrations/` (`YYYYMMDDHHMMSS_name.sql`), test it
   locally, then apply it to the project.
@@ -301,7 +350,7 @@ END $$;
   only to the roles that need it (nothing is granted by default).
 
 The live project was set up from these files through the Supabase
-connector, in parts named `itraceph_01_tables` … `itraceph_12_evidence_storage`.
+connector, in parts named `itraceph_01_tables` … `itraceph_13_reporting_user_profile`.
 The `COMMENT ON` descriptions in `Database/02`–`06` were left out of the
 live project to keep the uploads small; they change no behaviour. Do not
 run `supabase db push` against the live project without first marking
@@ -311,7 +360,7 @@ these files as applied (`supabase migration repair`).
 `Database/02`–`06` by `build_schema_migration.sh`; edit those files, not
 the generated one.
 
-## 9. Tests
+## 10. Tests
 
 ```sh
 sudo -u postgres bash supabase/tests/run_local.sh
@@ -322,6 +371,7 @@ stand-in for Supabase's `auth` schema and roles (`tests/00_local_supabase_stub.s
 never run on Supabase), applies every migration and runs the checks:
 `10_slot1_accounts_test.sql` (49 checks), `20_personnel_setup_test.sql`
 (11 checks), `30_backend_sessions_test.sql` (10 checks),
-`40_reporting_user_reports_test.sql` (34 checks) and
-`50_evidence_storage_test.sql` (18 checks). The stand-in also has a small
+`40_reporting_user_reports_test.sql` (34 checks),
+`50_evidence_storage_test.sql` (18 checks) and
+`60_reporting_user_profile_test.sql` (22 checks). The stand-in also has a small
 copy of Supabase Storage's tables (`storage.buckets`, `storage.objects`).

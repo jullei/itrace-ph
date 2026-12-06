@@ -1,6 +1,8 @@
 import '../../slot1_public_access/models/account.dart';
 import '../models/reporting_dashboard.dart';
+import '../models/reporting_profile.dart';
 import '../models/sample_reporting_dashboard.dart';
+import 'reporting_profile_source.dart';
 
 /// The data of the Reporting User Dashboard.
 ///
@@ -16,6 +18,7 @@ abstract interface class ReportingDashboardSource {
 
 /// NOT REAL DATA. The demo Reporting User gets the Figma 4.1 dashboard;
 /// every other account (for example one just registered) has no reports.
+/// The name is the one saved in the demo Personal Information, if any.
 class DemoReportingDashboardSource implements ReportingDashboardSource {
   DemoReportingDashboardSource({DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
@@ -25,14 +28,26 @@ class DemoReportingDashboardSource implements ReportingDashboardSource {
   @override
   Future<ReportingDashboard> load(AccountProfile? profile) async {
     final String email = profile?.email.trim().toLowerCase() ?? '';
+    final ReportingDashboard dashboard;
     if (profile == null || email == sampleReportingUserEmail) {
-      return sampleReportingDashboard(_clock());
+      dashboard = sampleReportingDashboard(_clock());
+    } else {
+      final List<String> words = profile.name.trim().split(RegExp(r'\s+'));
+      dashboard = ReportingDashboard(
+        firstName: words.first,
+        surname: words.length > 1 ? words.last : '',
+      );
     }
-    final List<String> words = profile.name.trim().split(RegExp(r'\s+'));
-    return ReportingDashboard(
-      firstName: words.first,
-      surname: words.length > 1 ? words.last : '',
-    );
+    final bool isSample = profile == null || email == sampleReportingUserEmail;
+    // A name saved in Personal Information shows at once (Final Paper
+    // 2.3.4.3), as it does with the backend.
+    final ReportingProfileSource profiles = reportingProfileSource;
+    final ReportingProfile? saved = profiles is DemoReportingProfileSource
+        ? profiles.savedProfile(isSample ? sampleReportingUserEmail : email)
+        : null;
+    return saved == null
+        ? dashboard
+        : dashboard.withName(saved.details.firstName, saved.details.surname);
   }
 }
 
