@@ -38,6 +38,11 @@ dependencies:
   # Slot 5 backend calls (lib/slot5_incident_management/services/).
   http: ^1.2.0
 
+  # Slot 2 report form: choosing evidence and opening phone settings.
+  image_picker: ^1.1.2
+  file_picker: ^8.1.2
+  app_settings: ^5.1.1
+
   # Accounts and log in (Slot 1), see supabase/README.md.
   supabase_flutter: ^2.13.0
 
