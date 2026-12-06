@@ -27,7 +27,7 @@ async function list(officer, { status, q }) {
   return withUser(officer.id, async (db) => {
     const { rows } = await db.query(
       `SELECT r.report_id, r.reference_no, r.title, r.status, r.priority, r.submitted_at,
-              cat.name AS category, r.description, n.display_name AS reporter_name,
+              cat.name AS category, r.category_other_text, r.description, n.display_name AS reporter_name,
               (SELECT count(*)::int FROM evidence_files e WHERE e.report_id = r.report_id) AS file_count
          FROM reports r
          LEFT JOIN incident_categories cat ON cat.category_id = r.category_id
