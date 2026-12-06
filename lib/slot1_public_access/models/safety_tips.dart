@@ -1,32 +1,35 @@
+import 'package:flutter/material.dart';
+
 import 'safety_tip.dart';
 
-/// The safety tips shown to the public. Fixed text from Figma.
+/// The safety tips shown to the public. Fixed text from Figma 1.6.2; the
+/// icons are the closest Material icons to the Figma ones.
 const List<SafetyTip> safetyTips = [
   SafetyTip(
-    title: 'Verify before you pay',
-    description: 'Check the seller, page, and reviews before sending money.',
-    iconPath: 'assets/icons/tip_check.png',
-    // Figma exports this icon together with its background.
-    iconSize: 37.98,
+    title: 'Verify suspicious transactions',
+    description:
+        'Confirm the recipient and amount with your bank or e-wallet first.',
+    icon: Icons.check_rounded,
   ),
   SafetyTip(
-    title: 'Never share your OTP',
-    description: 'No bank, e-wallet, or agency will ask for your code.',
-    iconPath: 'assets/icons/alert.png',
+    title: 'Protect your info and OTPs',
+    description: 'Never share your OTP, PIN, or password with anyone.',
+    icon: Icons.warning_amber_rounded,
   ),
   SafetyTip(
-    title: 'Check links and numbers',
-    description: 'Watch out for lookalike links and spoofed numbers.',
-    iconPath: 'assets/icons/tip_document.png',
+    title: 'Check links before opening',
+    description:
+        'Watch for lookalike links and spoofed numbers before you tap.',
+    icon: Icons.description_outlined,
   ),
   SafetyTip(
     title: 'Keep your evidence',
     description: 'Save chats, receipts, reference numbers, and profiles.',
-    iconPath: 'assets/icons/tip_upload.png',
+    icon: Icons.file_upload_outlined,
   ),
   SafetyTip(
     title: 'Use official channels',
-    description: 'Contact hotlines listed on your card or official app.',
-    iconPath: 'assets/icons/tip_clock.png',
+    description: 'Call only the hotline on your card or in the official app.',
+    icon: Icons.schedule_rounded,
   ),
 ];

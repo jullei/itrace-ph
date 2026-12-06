@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -8,13 +9,14 @@ import '../../shared/constants/app_type.dart';
 import '../controllers/register_controller.dart';
 import '../models/account_options.dart';
 import '../utils/form_rules.dart';
+import '../utils/grouped_digits_formatter.dart';
 import 'widgets/auth_page.dart';
 import 'widgets/auth_text_field.dart';
 import 'widgets/form_banner.dart';
 import 'widgets/form_parts.dart';
 import 'widgets/password_rule_list.dart';
 
-/// Create Account 
+/// Figma 1.3 Create Account (1.3.1–1.3.8).
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
 
@@ -61,14 +63,83 @@ class _RegisterViewState extends State<RegisterView> {
     // The picker only opens on a date inside its range.
     final bool typedFits =
         typed != null && !typed.isBefore(first) && !typed.isAfter(now);
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: typedFits ? typed : DateTime(now.year - 18, now.month),
-      firstDate: first,
-      lastDate: now,
-      initialEntryMode: DatePickerEntryMode.calendarOnly,
-    );
+    final DateTime initial = typedFits
+        ? typed
+        : DateTime(now.year - 18, now.month);
+    final DateTime? picked = Theme.of(context).platform == TargetPlatform.iOS
+        ? await _pickDateWheel(initial, first, now)
+        : await showDatePicker(
+            context: context,
+            initialDate: initial,
+            firstDate: first,
+            lastDate: now,
+            initialEntryMode: DatePickerEntryMode.calendarOnly,
+          );
     if (picked != null) _controller.selectBirthdate(picked);
+  }
+
+  /// The iPhone date wheel in a sheet with Cancel and Done.
+  Future<DateTime?> _pickDateWheel(
+    DateTime initial,
+    DateTime first,
+    DateTime last,
+  ) {
+    DateTime selected = initial;
+    return showModalBottomSheet<DateTime>(
+      context: context,
+      backgroundColor: AppColors.pureWhite,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadii.xl),
+        ),
+      ),
+      builder: (context) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                CupertinoButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    'Cancel',
+                    style: AppType.body.copyWith(color: AppColors.textMuted),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'Birthdate',
+                    textAlign: TextAlign.center,
+                    style: AppType.section.copyWith(color: AppColors.textDark),
+                  ),
+                ),
+                CupertinoButton(
+                  onPressed: () => Navigator.of(context).pop(selected),
+                  child: Text(
+                    'Done',
+                    style: AppType.bodyStrong.copyWith(
+                      color: AppColors.burgundy,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(
+              height: 216,
+              child: CupertinoDatePicker(
+                mode: CupertinoDatePickerMode.date,
+                dateOrder: DatePickerDateOrder.mdy,
+                initialDateTime: initial,
+                minimumDate: first,
+                maximumDate: last,
+                onDateTimeChanged: (date) => selected = date,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _pickFrom(
@@ -92,7 +163,10 @@ class _RegisterViewState extends State<RegisterView> {
       builder: (context) =>
           _OptionSheet(title: title, options: options, current: current),
     );
-    if (picked != null) onPicked(picked);
+    if (picked != null) {
+      HapticFeedback.selectionClick();
+      onPicked(picked);
+    }
   }
 
   @override
@@ -104,6 +178,19 @@ class _RegisterViewState extends State<RegisterView> {
         onBack: _controller.goBack,
         gap: AppSpacing.lg,
         scrollController: _scroll,
+        // The main button stays in reach, above the keyboard when it is open.
+        bottomBar: FormButton(
+          label: 'Create account',
+          isLoading: _controller.isBusy,
+          onPressed: _createAccount,
+        ),
+        footer: [
+          FooterLink(
+            prompt: 'Already have an account?',
+            action: 'Log in',
+            onTap: _controller.logIn,
+          ),
+        ],
         children: [
           const AuthHeader(
             title: 'Join iTracePH',
@@ -118,12 +205,6 @@ class _RegisterViewState extends State<RegisterView> {
             value: _controller.acceptedPrivacy,
             onChanged: _controller.setAcceptedPrivacy,
             error: _controller.privacyError,
-          ),
-          FormButton(label: 'Create account', onPressed: _createAccount),
-          FooterLink(
-            prompt: 'Already have an account?',
-            action: 'Log in',
-            onTap: _controller.logIn,
           ),
         ],
       ),
@@ -168,7 +249,7 @@ class _RegisterViewState extends State<RegisterView> {
           hint: 'MM / DD / YYYY',
           isRequired: true,
           keyboardType: TextInputType.number,
-          inputFormatters: [_BirthdateFormatter()],
+          inputFormatters: [GroupedDigitsFormatter.birthdate()],
           trailing: FieldIcon(
             Icons.calendar_today_outlined,
             label: 'Choose a date',
@@ -209,10 +290,8 @@ class _RegisterViewState extends State<RegisterView> {
           isRequired: true,
           keyboardType: TextInputType.phone,
           autofillHints: const [AutofillHints.telephoneNumber],
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(11),
-          ],
+          // Spaced as typed: 0917 123 4567.
+          inputFormatters: [GroupedDigitsFormatter.contactNumber()],
         ),
         _field(
           RegisterField.city,
@@ -272,7 +351,7 @@ class _RegisterViewState extends State<RegisterView> {
     );
   }
 
-  /// Notification preferences 
+  /// Notification preferences (Figma "Frame 31").
   Widget _preferences() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -350,28 +429,7 @@ class _RegisterViewState extends State<RegisterView> {
   }
 }
 
-/// Writes the birthdate as "MM / DD / YYYY" while it is typed.
-class _BirthdateFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    String digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.length > 8) digits = digits.substring(0, 8);
-    final StringBuffer text = StringBuffer();
-    for (int i = 0; i < digits.length; i++) {
-      if (i == 2 || i == 4) text.write(' / ');
-      text.write(digits[i]);
-    }
-    final String formatted = text.toString();
-    return TextEditingValue(
-      text: formatted,
-      selection: TextSelection.collapsed(offset: formatted.length),
-    );
-  }
-}
-
+/// A list to pick from, shown from the bottom. The current choice is
 /// marked with a check.
 class _OptionSheet extends StatelessWidget {
   const _OptionSheet({

@@ -1,51 +1,40 @@
+import 'package:flutter/material.dart';
+
 /// Something iTracePH helps people do.
 class AboutFeature {
   const AboutFeature({
     required this.title,
     required this.description,
-    required this.iconPath,
+    required this.icon,
   });
 
   final String title;
   final String description;
-  final String iconPath;
+  final IconData icon;
 }
 
-/// A type of person who uses iTracePH.
-class AboutRole {
-  const AboutRole({required this.name, required this.description});
+// Fixed text from Figma 1.6.3.
 
-  final String name;
-  final String description;
-}
-
-// Fixed text from Figma.
+const String aboutIntro =
+    'A safe place to report online scams, track report status, and help '
+    'Authorized Officers link related cases.';
 
 const List<AboutFeature> aboutFeatures = [
   AboutFeature(
     title: 'Report safely',
-    description: 'Submit incident details and evidence, even anonymously.',
-    iconPath: 'assets/icons/tip_upload.png',
+    description: 'Submit incident details, e-wallet details, and evidence.',
+    icon: Icons.file_upload_outlined,
   ),
   AboutFeature(
     title: 'Track progress',
-    description: 'Follow Submitted, Under Review, and Resolved updates.',
-    iconPath: 'assets/icons/tip_clock.png',
+    description:
+        'Follow Submitted, Under Review, Needs More Information, Verified, '
+        'and Resolved.',
+    icon: Icons.schedule_rounded,
   ),
   AboutFeature(
     title: 'Connect cases',
-    description: 'Related incidents are linked for investigators.',
-    iconPath: 'assets/icons/link.png',
-  ),
-];
-
-const List<AboutRole> aboutRoles = [
-  AboutRole(
-    name: 'Reporting User',
-    description: 'Reports and tracks incidents',
-  ),
-  AboutRole(
-    name: 'Authorized Personnel',
-    description: 'Reviews and manages reports',
+    description: 'Related incidents are linked for Authorized Officers.',
+    icon: Icons.link_rounded,
   ),
 ];

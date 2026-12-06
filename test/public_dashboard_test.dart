@@ -1,55 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
-import 'package:itraceph/app/app_theme.dart';
-import 'package:itraceph/slot1_public_access/views/account_type_view.dart';
+import 'package:itraceph/slot1_public_access/views/explore_view.dart';
+import 'package:itraceph/slot1_public_access/views/guide_view.dart';
+import 'package:itraceph/slot1_public_access/views/login_view.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
+import 'package:itraceph/slot1_public_access/views/widgets/dashboard_header.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/scam_alert_card.dart';
+
+import 'slot1_test_helpers.dart';
 
 Future<void> openDashboard(
   WidgetTester tester, {
   Size size = const Size(390, 844),
   double textScale = 1,
-}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  tester.platformDispatcher.textScaleFactorTestValue = textScale;
-  addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}) => openRoutes(
+  tester,
+  [AppRoutes.publicDashboard],
+  size: size,
+  textScale: textScale,
+);
 
-  await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light,
-      onGenerateRoute: AppRouter.onGenerateRoute,
-      // Opens only the dashboard, without Splash underneath.
-      onGenerateInitialRoutes: (_) => [
-        AppRouter.onGenerateRoute(
-          const RouteSettings(name: AppRoutes.publicDashboard),
-        ),
-      ],
-    ),
-  );
-  await tester.pumpAndSettle();
-}
+Finder inNav(String label) => find.descendant(
+  of: find.byType(PublicBottomNav),
+  matching: find.text(label),
+);
 
 void main() {
-  Finder inNav(String label) => find.descendant(
-    of: find.byType(PublicBottomNav),
-    matching: find.text(label),
-  );
-  Finder inHeader(String label) =>
-      find.descendant(of: find.byType(SafeArea), matching: find.text(label));
-
   final Map<String, (Finder, Finder)> actions = {
-    'Header Log in': (inHeader('Log in'), find.byType(AccountTypeView)),
-    'Report now': (find.text('Report now'), find.byType(AccountTypeView)),
-    'Guide tab': (
-      inNav('Guide'),
-      find.widgetWithText(AppBar, 'Reporting Guide'),
+    'Header Log in': (
+      find.descendant(
+        of: find.byType(DashboardHeader),
+        matching: find.text('Log in'),
+      ),
+      find.byType(LoginView),
     ),
-    'Log in tab': (inNav('Log in'), find.byType(AccountTypeView)),
+    'Report now': (find.text('Report now'), find.byType(LoginView)),
+    'Track a report': (find.text('Track a report'), find.byType(LoginView)),
+    'Scam Alerts tile': (find.text('Scam Alerts'), find.byType(ExploreView)),
+    'See all': (find.text('See all'), find.byType(ExploreView)),
+    'Explore tab': (inNav('Explore'), find.byType(ExploreView)),
+    'Guide tab': (inNav('Guide'), find.byType(GuideView)),
+    'Log in tab': (inNav('Log in'), find.byType(LoginView)),
   };
 
   actions.forEach((name, action) {
@@ -57,11 +50,7 @@ void main() {
 
     testWidgets('$name opens its page once', (tester) async {
       await openDashboard(tester);
-
-      await tester.ensureVisible(target);
-      await tester.tap(target);
-      await tester.tap(target, warnIfMissed: false);
-      await tester.pumpAndSettle();
+      await doubleTapAndSettle(tester, target);
       expect(destination, findsOneWidget);
 
       await tester.binding.handlePopRoute();
@@ -77,17 +66,37 @@ void main() {
     expect(find.byType(PublicDashboardView), findsOneWidget);
   });
 
-  testWidgets('Shows the two latest alerts and the login reminder', (
+  testWidgets('Shows the Figma 1.1.3 content', (tester) async {
+    await openDashboard(tester);
+    for (final text in [
+      'Been scammed or saw a crime?\nReport it safely.',
+      'Log in or create an account to file a report.',
+      'Explore',
+      'Safety Tips',
+      'About',
+      'Track a report',
+      'Log in to follow each report from Submitted to Resolved.',
+      'Latest scam alerts',
+      'Log in to report an incident and track its status.',
+    ]) {
+      expect(find.text(text), findsWidgets, reason: text);
+    }
+  });
+
+  testWidgets('Shows the two most recently updated alerts, newest first', (
     tester,
   ) async {
     await openDashboard(tester);
-    expect(find.byType(ScamAlertCard), findsNWidgets(2));
+    final List<ScamAlertCard> cards = tester
+        .widgetList<ScamAlertCard>(find.byType(ScamAlertCard))
+        .toList();
+    expect(cards.map((card) => card.alert.reference), [
+      'ITP-2026-0132',
+      'ITP-2026-0120',
+    ]);
+    expect(find.text('Fake seller after payment'), findsOneWidget);
     expect(
-      find.text('ITP-2026-0120 · Nov 18, 2026 · 128 reports'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Log in to report an incident and track its status.'),
+      find.text('ITP-2026-0132 · Updated 12 min ago · 94 reports'),
       findsOneWidget,
     );
   });

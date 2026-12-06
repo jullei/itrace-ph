@@ -9,7 +9,10 @@ import '../models/banner_message.dart';
 import '../services/account_service.dart';
 import '../utils/form_rules.dart';
 
-/// Handles the one Log In page for every role 
+/// Handles the one Log In page for every role (Figma 1.2).
+///
+/// PROTOTYPE: the email and password are checked against sample accounts in
+/// memory. Nothing is sent or saved.
 class LoginController extends ChangeNotifier {
   LoginController(
     this._navigator, {
@@ -75,7 +78,7 @@ class LoginController extends ChangeNotifier {
     _navigator.pushReplacementNamed(AppRoutes.register);
   }
 
-  /// Checks the form, then the account 
+  /// Checks the form, then the account (Final Paper 2.3.1 and 3.3.1).
   Future<void> logIn() async {
     if (_isBusy) return;
 
@@ -101,21 +104,30 @@ class LoginController extends ChangeNotifier {
       return;
     }
 
+    // Busy only while the account is checked, so the button shows a
+    // spinner then, and again normally when the user comes back.
     _isBusy = true;
     _notify();
-    LogInResult? result;
+    final LogInResult result;
     try {
       result = await _accounts.logIn(typedEmail, typedPassword);
+    } on AccountServiceOffline {
+      // Not counted as a failed attempt (QA 1.5.17).
+      _showProblem(connectionProblemMessage);
+      return;
+    } on AccountServiceFailure catch (failure) {
+      _showProblem(failure.message);
+      return;
     } finally {
       _isBusy = false;
       _notify();
     }
-    if (_isDisposed || result == null) return;
+    if (_isDisposed) return;
 
     switch (result) {
-      case LogInSucceeded(:final role):
+      case LogInSucceeded(:final role, :final profile):
         password.clear();
-        await _openHome(role);
+        await _openHome(role, profile);
       case LogInSuspended():
         password.clear();
         await _pages.open(AppRoutes.accountSuspended);
@@ -129,17 +141,24 @@ class LoginController extends ChangeNotifier {
         _passwordHighlighted = true;
         _passwordError = 'Enter the correct email and password.';
         _notify();
-      case LogInLocked():
+      case LogInLocked(:final until):
         password.clear();
-        await _pages.open(AppRoutes.loginLocked, arguments: typedEmail);
+        await _pages.open(AppRoutes.loginLocked, arguments: until);
     }
   }
 
+  void _showProblem(String message) {
+    _banner = BannerMessage.danger(message);
+  }
+
+  // The page may be closed while a page opened from it is still open.
   void _notify() {
     if (!_isDisposed) notifyListeners();
   }
 
-  Future<void> _openHome(AccountRole role) async {
+  /// Opens the dashboard of the account's role (Final Paper 2.3.1). The
+  /// role comes from the account itself, never from the email's text.
+  Future<void> _openHome(AccountRole role, AccountProfile? profile) async {
     switch (role) {
       case AccountRole.reportingUser:
         await _pages.open(AppRoutes.reportingUserDashboard);
@@ -148,7 +167,7 @@ class LoginController extends ChangeNotifier {
       case AccountRole.authorizedOfficer:
         final String? personnelId = await _personnelAuth.signIn();
         if (personnelId == null) return;
-        _session()?.start(personnelId);
+        _session()?.start(personnelId, profile: profile);
         await _pages.open(AppRoutes.personnelDashboard);
     }
   }
