@@ -15,9 +15,6 @@ abstract final class AppConstants {
   static const double spacingMedium = 16;
   static const double spacingLarge = 24;
 
-  // From Figma.
-  static const double screenPadding = 21.1;
+  // From Figma. Slot 1 sizes are in app_spacing.dart.
   static const double personnelPadding = 16;
-  static const double buttonHeight = 50.64;
-  static const double buttonRadius = 12;
 }

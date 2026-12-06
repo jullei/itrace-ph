@@ -35,6 +35,12 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  # Slot 5 backend calls (lib/slot5_incident_management/services/).
+  http: ^1.2.0
+
+  # Accounts and log in (Slot 1), see supabase/README.md.
+  supabase_flutter: ^2.13.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -70,6 +76,8 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
+        - asset: assets/fonts/Inter-ExtraBold.otf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -31,9 +31,12 @@ abstract final class AppRoutes {
   static const String adminDashboard = '/admin-dashboard';
   static const String reportingGuide = '/reporting-guide';
 
+<<<<<<< HEAD
   // Slot 2: Report an Incident (3-step flow, success and failure screens).
   static const String reportIncident = '/report-incident';
 
+=======
+>>>>>>> origin/slot5-backend
   // Slot 5.
   static const String personnelDashboard = '/personnel-dashboard';
   static const String personnelNotifications = '/personnel-notifications';

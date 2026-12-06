@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/constants/app_colors.dart';
-import '../../shared/constants/app_text_styles.dart';
 import '../../shared/constants/app_constants.dart';
-import '../../shared/widgets/app_button.dart';
+import '../../shared/constants/app_spacing.dart';
+import '../../shared/constants/app_type.dart';
 import '../controllers/welcome_controller.dart';
+import 'widgets/auth_page.dart';
+import 'widgets/form_parts.dart';
 import 'widgets/itrace_logo.dart';
 
-/// Figma 1.1 Welcome.
+/// Figma 1.1.2 Welcome.
 class WelcomeView extends StatefulWidget {
   const WelcomeView({super.key});
 
@@ -16,9 +18,9 @@ class WelcomeView extends StatefulWidget {
 }
 
 class _WelcomeViewState extends State<WelcomeView> {
-  static const SizedBox _gap = SizedBox(height: 12.66);
-
   late final WelcomeController _controller;
+
+  static const Duration _step = Duration(milliseconds: 70);
 
   @override
   void initState() {
@@ -28,77 +30,66 @@ class _WelcomeViewState extends State<WelcomeView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        // Fills the screen, and scrolls if the screen is too short.
-        child: CustomScrollView(
-          slivers: [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppConstants.screenPadding,
-                  8.44,
-                  AppConstants.screenPadding,
-                  16.88,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _Brand(),
-                    _gap,
-                    const _IllustrationCard(),
-                    _gap,
-                    Text(
-                      'Report scams safely.\nTrace incidents together.',
-                      style: AppTextStyles.heading.copyWith(
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                    _gap,
-                    Text(
-                      'File a report, upload evidence, and track status '
-                      'updates. Authorized personnel review and link related '
-                      'cases.',
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.textMuted,
-                      ),
-                    ),
-                    _gap,
-                    // Pushes the buttons to the bottom.
-                    const Spacer(),
-                    _gap,
-                    AppButton(label: 'Log in', onPressed: _controller.logIn),
-                    _gap,
-                    AppButton.outlined(
-                      label: 'Create an account',
-                      onPressed: _controller.createAccount,
-                    ),
-                    _gap,
-                    _GuestLink(onTap: _controller.exploreAsGuest),
-                  ],
-                ),
+    // A page of three choices: it stays still (AuthPage.fixed).
+    return AuthPage(
+      fixed: true,
+      gap: AppSpacing.lg,
+      footer: [
+        Entrance(
+          delay: _step * 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
+            children: [
+              FormButton(label: 'Log in', onPressed: _controller.logIn),
+              FormButton.outlined(
+                label: 'Create an account',
+                onPressed: _controller.createAccount,
               ),
-            ),
-          ],
+              _GuestLink(onTap: _controller.continueAsGuest),
+            ],
+          ),
         ),
-      ),
+      ],
+      children: [
+        const Entrance(child: _Brand()),
+        const Entrance(delay: _step, child: _Illustration()),
+        Entrance(
+          delay: _step * 2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Report scams safely.\nTrace incidents together.',
+                style: AppType.headline.copyWith(color: AppColors.textDark),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Submit reports, provide supporting evidence, and monitor '
+                'their status as authorities review and investigate related '
+                'incidents.',
+                style: AppType.body.copyWith(color: AppColors.textMuted),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// Small logo and app name at the top.
+/// The logo and app name at the top.
 class _Brand extends StatelessWidget {
   const _Brand();
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 10.55),
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
       child: Row(
         children: [
-          const ITraceLogo(size: 37.98, fontSize: 9.495),
-          const SizedBox(width: 8.44),
+          const ITraceLogo(size: 36),
+          const SizedBox(width: AppSpacing.xs + 2),
           // Shrinks only if very large text would not fit. Never breaks.
           Flexible(
             child: FittedBox(
@@ -106,7 +97,7 @@ class _Brand extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 AppConstants.brandName,
-                style: AppTextStyles.title.copyWith(color: AppColors.textDark),
+                style: AppType.titleSmall.copyWith(color: AppColors.textDark),
               ),
             ),
           ),
@@ -116,51 +107,56 @@ class _Brand extends StatelessWidget {
   }
 }
 
-/// The illustration area. Figma itself labels this as a placeholder.
-class _IllustrationCard extends StatelessWidget {
-  const _IllustrationCard();
+/// The illustration card. Figma keeps the artwork as a placeholder, so this
+/// shows the app's purpose with an icon until the artwork exists.
+class _Illustration extends StatelessWidget {
+  const _Illustration();
+
+  /// Screens shorter than this get a shorter card, so Welcome fits small
+  /// phones without scrolling.
+  static const double _shortScreen = 700;
 
   @override
   Widget build(BuildContext context) {
-    // Grows if very large text needs more room.
+    final bool isShort = MediaQuery.sizeOf(context).height < _shortScreen;
     return Container(
-      constraints: const BoxConstraints(minHeight: 221.55),
+      constraints: BoxConstraints(minHeight: isShort ? 140 : 200),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.paleBlush,
-        borderRadius: BorderRadius.circular(21.1),
+        borderRadius: BorderRadius.circular(AppRadii.xl),
       ),
-      child: Column(
+      child: const Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 46.42,
-            height: 46.42,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.blushPink,
-              shape: BoxShape.circle,
-            ),
-            child: Image.asset(
-              'assets/icons/shield_check.png',
-              width: 24,
-              height: 25,
-              excludeFromSemantics: true,
-            ),
+          HeroIcon(
+            icon: Icons.verified_user_outlined,
+            size: 56,
+            background: AppColors.blushPink,
           ),
-          const SizedBox(height: 8.44),
-          Text(
-            'Encrypted incident reporting & case linking',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.label.copyWith(color: AppColors.deepBurgundy),
-          ),
+          SizedBox(height: AppSpacing.sm),
+          _IllustrationLabel(),
         ],
       ),
     );
   }
 }
 
-/// "Explore as guest" text link. The whole row is tappable.
+class _IllustrationLabel extends StatelessWidget {
+  const _IllustrationLabel();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'Incident reporting & case linking',
+      textAlign: TextAlign.center,
+      style: AppType.label.copyWith(color: AppColors.deepBurgundy),
+    );
+  }
+}
+
+/// "Continue as Guest" text button.
 class _GuestLink extends StatelessWidget {
   const _GuestLink({required this.onTap});
 
@@ -171,13 +167,16 @@ class _GuestLink extends StatelessWidget {
     return Semantics(
       button: true,
       child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadii.md),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4.22),
-          child: Text(
-            'Explore as guest',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.link.copyWith(color: AppColors.burgundy),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSizes.buttonSmall),
+          child: Center(
+            child: Text(
+              'Continue as Guest',
+              textAlign: TextAlign.center,
+              style: AppType.bodyStrong.copyWith(color: AppColors.burgundy),
+            ),
           ),
         ),
       ),

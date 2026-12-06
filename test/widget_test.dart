@@ -4,11 +4,13 @@ import 'package:itraceph/app/itrace_app.dart';
 import 'package:itraceph/shared/constants/app_constants.dart';
 
 void main() {
-  testWidgets('App starts on the Splash screen', (tester) async {
+  testWidgets('App starts on the Splash screen (Figma 1.1.1)', (tester) async {
     await tester.pumpWidget(const ITraceApp());
 
-    expect(find.text(AppConstants.brandName), findsOneWidget);
-    expect(find.text(AppConstants.versionLabel), findsOneWidget);
+    expect(find.text('iTrace PH'), findsOneWidget);
+    expect(find.text('iT'), findsOneWidget);
+    expect(find.text('Report. Trace. Connect.'), findsOneWidget);
+    expect(find.text('Para sa mas ligtas na komunidad.'), findsOneWidget);
   });
 
   testWidgets('Unknown routes show an error page', (tester) async {

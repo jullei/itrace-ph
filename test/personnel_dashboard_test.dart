@@ -10,9 +10,13 @@ import 'package:itraceph/app/app_theme.dart';
 import 'package:itraceph/shared/models/report_status.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
 import 'package:itraceph/shared/widgets/status_pill.dart';
-import 'package:itraceph/slot1_public_access/views/personnel_login_view.dart';
+import 'package:itraceph/slot1_public_access/services/account_service.dart';
+import 'package:itraceph/slot1_public_access/views/login_view.dart';
+import 'package:itraceph/slot1_public_access/views/widgets/auth_text_field.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
+import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_notifications_view.dart';
+import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/function_row.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/officer_greeting.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
@@ -46,13 +50,32 @@ Future<void> openDashboard(
       onGenerateRoute: AppRouter.onGenerateRoute,
       onGenerateInitialRoutes: (_) => [
         AppRouter.onGenerateRoute(
-          const RouteSettings(name: AppRoutes.authorizedPersonnelLogin),
+          const RouteSettings(name: AppRoutes.login),
         ),
       ],
     ),
   );
   await tester.pumpAndSettle();
 
+  // The sample Authorized Officer account (README, Slot 1).
+  await tester.enterText(
+    find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) => widget is AuthTextField && widget.label == 'Email address',
+      ),
+      matching: find.byType(TextField),
+    ),
+    'j.reyes@email.com',
+  );
+  await tester.enterText(
+    find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) => widget is AuthTextField && widget.label == 'Password',
+      ),
+      matching: find.byType(TextField),
+    ),
+    'Demo@1234',
+  );
   final Finder logIn = find.widgetWithText(FilledButton, 'Log in');
   await tester.ensureVisible(logIn);
   await tester.pumpAndSettle();
@@ -84,13 +107,16 @@ Future<void> show(WidgetTester tester, Finder target) async {
 }
 
 void main() {
+  // Failed log-ins in one test must not lock the account in the next.
+  setUp(() => accountService = DemoAccountService());
+
   testWidgets('Opens once from the login, and back returns there', (
     tester,
   ) async {
     await openDashboard(tester);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.byType(PersonnelLoginView), findsOneWidget);
+    expect(find.byType(LoginView), findsOneWidget);
     expect(
       find.byType(PersonnelDashboardView, skipOffstage: false),
       findsNothing,
@@ -103,13 +129,48 @@ void main() {
       'JR',
       'Good morning,',
       'Officer J. Reyes',
-      'Authorized Personnel',
-      'Administrative functions',
-      'Latest submitted',
-      'See all',
+      'Authorized Officer',
+      'Quezon City',
+      'Administrative Functions',
+      'Latest Submitted',
+      'See All',
     ]) {
       expect(find.text(text), findsOneWidget);
     }
+  });
+
+  testWidgets('Latest Submitted shows one card: the newest Submitted report', (
+    tester,
+  ) async {
+    await openDashboard(tester);
+    expect(find.byType(ReportListCard), findsOneWidget);
+    expect(find.textContaining('ITP-2026-0124'), findsOneWidget);
+    // Not the other statuses.
+    expect(find.textContaining('ITP-2026-0123'), findsNothing);
+  });
+
+  testWidgets('See All opens the reports list, and back returns', (
+    tester,
+  ) async {
+    await openDashboard(tester);
+    await show(tester, find.text('See All'));
+    await tester.tap(find.text('See All'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IncidentReportsView), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(PersonnelDashboardView), findsOneWidget);
+  });
+
+  testWidgets('The bell shows the number of unread notifications', (
+    tester,
+  ) async {
+    await openDashboard(tester);
+    final Finder badge = find.descendant(
+      of: find.byType(OfficerGreeting),
+      matching: find.text('1'),
+    );
+    expect(badge, findsOneWidget);
   });
 
   testWidgets('Shows the fixed counts from Figma, in order', (tester) async {
@@ -120,9 +181,9 @@ void main() {
           (tile.statusCount.label, tile.statusCount.count),
       ],
       [
-        ('New reports', 2),
-        ('Needs information', 2),
-        ('Under review', 1),
+        ('Submitted', 2),
+        ('Under Review', 1),
+        ('Needs More Information', 2),
         ('Verified', 5),
         ('Resolved', 1),
         ('Rejected', 1),
@@ -140,47 +201,28 @@ void main() {
           (row.title, row.description),
       ],
       [
-        ('View & Review Reports', 'Verify or flag submitted reports'),
-        ('Manage Incident Records', 'Categorize, assign and update status'),
-        ('Identify Related Incidents', 'Find and link similar reports'),
-        ('Manage Evidence & Access', 'Set evidence and personnel permissions'),
+        ('View & Review Reports', 'Screen, verify, request info or reject'),
+        ('Manage Incident Records', 'Search and open stored report records'),
+        (
+          'Identify Related Incidents',
+          'Possible connections by contact number',
+        ),
+        ('Manage Evidence & Access', 'Open evidence and set who can view it'),
       ],
     );
   });
 
-  /// Text of each card. The description is not shown (Option A), and the
-  /// dashboard keeps Figma's shorter category names.
+  /// Text of the card (hi-fi 5.1 "Latest Submitted"): the same card as 5.2.
+  /// It shows only the most recent Submitted report.
   const List<List<String>> cards = [
     [
-      'Online selling scam',
-      'New',
-      'ITP-2026-0124 · Nov 21, 2026',
-      'Online selling scam · Gabrielle Lim',
+      'Online shopping scam',
+      'Submitted',
+      'Paid ₱4,800 via e-wallet for a pre-loved camera.…',
+      'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
+          'right after payment and stopped replying.',
+      'ITP-2026-0124 · Nov 21, 2026 · Gabrielle Lim',
       '4 files · Priority: High',
-      'Review Report',
-    ],
-    [
-      'Phishing link',
-      'Needs information',
-      'ITP-2026-0123 · Nov 20, 2026',
-      'Phishing · Marco Dela Cruz',
-      '2 files',
-      'Review Report',
-    ],
-    [
-      'Identity theft',
-      'Verified',
-      'ITP-2026-0122 · Nov 19, 2026',
-      'Identity theft · Ana Reyes',
-      '3 files · Priority: High',
-      'Review Report',
-    ],
-    [
-      'Investment scam',
-      'Verified',
-      'ITP-2026-0121 · Nov 18, 2026',
-      'Investment scam · Paolo Santos',
-      '5 files',
       'Review Report',
     ],
   ];
@@ -200,45 +242,6 @@ void main() {
         for (final text in texts) text.data!.replaceAll('\u00A0', ' '),
       ], cards[i]);
     }
-  });
-
-  final Map<String, (Finder, String)> actions = {
-    // 'Bell' is intentionally excluded: the bell now opens the real Figma 5.11
-    // PersonnelNotificationsView, not a placeholder. See the test below.
-    // The Related tab and "Identify Related Incidents" open the real Figma
-    // 6.1 screen. They are tested in related_incidents_test.dart.
-    // The Access tab and "Manage Evidence & Access" open the real Figma
-    // 6.10 screen. They are tested in evidence_access_test.dart.
-    // The first report has a real detail screen, tested separately.
-    for (int i = 1; i < cards.length; i++)
-      'Review Report ${i + 1}': (
-        find.text('Review Report').at(i),
-        'Report Detail',
-      ),
-  };
-
-  actions.forEach((name, action) {
-    final (Finder target, String title) = action;
-
-    testWidgets('$name opens the $title placeholder once', (tester) async {
-      await openDashboard(tester);
-      await show(tester, target);
-      await tester.tap(target);
-      await tester.tap(target, warnIfMissed: false);
-      await tester.pumpAndSettle();
-
-      // It is clearly a placeholder, with the dashboard still underneath.
-      expect(find.widgetWithText(AppBar, title), findsOneWidget);
-      expect(find.text('Not implemented yet'), findsOneWidget);
-      expect(
-        find.byType(PersonnelDashboardView, skipOffstage: false),
-        findsOneWidget,
-      );
-
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.byType(PersonnelDashboardView), findsOneWidget);
-    });
   });
 
   testWidgets('Bell opens the real Figma 5.11 Notifications screen', (
@@ -282,7 +285,7 @@ void main() {
     Finder tappableAbove(Finder target) =>
         find.ancestor(of: target, matching: find.bySubtype<InkResponse>());
 
-    for (final text in ['New reports', 'JR', 'ITP-2026-0124']) {
+    for (final text in ['Under Review', 'JR', 'Administrative Functions']) {
       expect(tappableAbove(find.text(text)), findsNothing);
     }
     expect(
@@ -302,23 +305,23 @@ void main() {
     );
   });
 
-  testWidgets('Latest submitted comes before the functions', (tester) async {
+  testWidgets('The functions come before Latest Submitted', (tester) async {
     await openDashboard(tester);
-    final double latest = tester.getRect(find.text('Latest submitted')).top;
-    final double lastCard = tester
-        .getRect(find.byType(ReportListCard).last)
-        .bottom;
     final double functions = tester
-        .getRect(find.text('Administrative functions'))
+        .getRect(find.text('Administrative Functions'))
         .top;
-    expect(
-      latest,
-      lessThan(tester.getRect(find.byType(ReportListCard).first).top),
-    );
-    expect(lastCard, lessThan(functions));
+    final double lastFunction = tester
+        .getRect(find.byType(FunctionRow).last)
+        .bottom;
+    final double latest = tester.getRect(find.text('Latest Submitted')).top;
     expect(
       functions,
       lessThan(tester.getRect(find.byType(FunctionRow).first).top),
+    );
+    expect(lastFunction, lessThan(latest));
+    expect(
+      latest,
+      lessThan(tester.getRect(find.byType(ReportListCard).first).top),
     );
   });
 
@@ -327,20 +330,15 @@ void main() {
   ) async {
     await openDashboard(tester);
     for (final spot in [Alignment(-0.9, -0.8), Alignment(0.9, 0.8)]) {
-      final Finder card = find.byType(ReportListCard).at(1);
+      final Finder card = find.byType(ReportListCard).first;
       await show(tester, card);
       final Offset point = spot.withinRect(tester.getRect(card));
       await tester.tapAt(point);
       await tester.tapAt(point);
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppBar, 'Report Detail'), findsOneWidget);
-      expect(
-        ModalRoute.of(
-          tester.element(find.text('Not implemented yet')),
-        )!.settings.arguments,
-        'ITP-2026-0123',
-      );
-      await tester.pageBack();
+      // ITP-2026-0124 has a real detail screen.
+      expect(find.byType(ReportDetailView), findsOneWidget);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(PersonnelDashboardView), findsOneWidget);
     }
@@ -349,14 +347,14 @@ void main() {
   testWidgets('Tiles and cards are read as single items', (tester) async {
     final SemanticsHandle handle = tester.ensureSemantics();
     await openDashboard(tester);
-    final SemanticsNode tile = tester.getSemantics(find.byType(StatTile).at(1));
-    expect(tile.label, '2\nNeeds information');
+    final SemanticsNode tile = tester.getSemantics(find.byType(StatTile).at(2));
+    expect(tile.label, '2\nNeeds More Information');
     expect(tile, isSemantics(hasTapAction: false));
     final SemanticsNode card = tester.getSemantics(
       find.byType(ReportListCard).first,
     );
     expect(card, isSemantics(isButton: true, hasTapAction: true));
-    expect(card.label, contains('Online selling scam'));
+    expect(card.label, contains('Paid ₱4,800 via e-wallet for a pre-loved camera.…'));
     handle.dispose();
   });
 
@@ -365,7 +363,6 @@ void main() {
     final List<StatTile> tiles = tester
         .widgetList<StatTile>(find.byType(StatTile))
         .toList();
-    expect(tiles.map((tile) => tile.isCompact).toSet(), hasLength(1));
     for (int i = 0; i < tiles.length; i += 2) {
       final Rect left = tester.getRect(find.byType(StatTile).at(i));
       final Rect right = tester.getRect(find.byType(StatTile).at(i + 1));
@@ -414,14 +411,12 @@ void main() {
 
   test('Every status has the Figma colors', () {
     const Map<ReportStatus, (Color, Color)> colors = {
-      ReportStatus.newReport: (Color(0xFFFFEBD9), Color(0xFFA3460A)),
-      ReportStatus.needsInformation: (Color(0xFFE3EEFB), Color(0xFF1F4E8C)),
+      ReportStatus.submitted: (Color(0xFFFFEBD9), Color(0xFFA3460A)),
+      ReportStatus.needsMoreInformation: (Color(0xFFE3EEFB), Color(0xFF1F4E8C)),
       ReportStatus.underReview: (Color(0xFFFEF7E1), Color(0xFF8A6412)),
       ReportStatus.verified: (Color(0xFFE4F2E7), Color(0xFF2E6B3E)),
-      ReportStatus.ongoing: (Color(0xFFFBDDDB), Color(0xFF992623)),
       ReportStatus.resolved: (Color(0xFFE4F2E7), Color(0xFF2E6B3E)),
       ReportStatus.rejected: (Color(0xFFFBDDDB), Color(0xFF992623)),
-      ReportStatus.closed: (Color(0xFFEEEDEB), Color(0xFF6E6563)),
     };
     for (final status in ReportStatus.values) {
       expect((status.backgroundColor, status.textColor), colors[status]);

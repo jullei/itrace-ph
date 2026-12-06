@@ -33,6 +33,9 @@ class ActionButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.kind = ActionKind.secondary,
+    this.minHeight,
+    this.isOnWhite = false,
+    this.disabledTextColor,
   });
 
   static const TextStyle textStyle = AppTextStyles.personnelButton;
@@ -51,11 +54,25 @@ class ActionButton extends StatelessWidget {
   final VoidCallback? onTap;
   final ActionKind kind;
 
+  /// Replaces the kind's smallest height, for example 52 for the main
+  /// button on Report Details (hi-fi).
+  final double? minHeight;
+
+  /// Draws a destructive button on white instead of pale pink (hi-fi 5.3b).
+  final bool isOnWhite;
+
+  /// Label colour while disabled, for example #A59D9B on Verify (hi-fi 5.5).
+  final Color? disabledTextColor;
+
   @override
   Widget build(BuildContext context) {
     final (Color fill, Color text, Color? border) = switch (kind) {
       // Text Muted on Soft Grey is still readable (contrast 4.8).
-      _ when onTap == null => (AppColors.softGrey, AppColors.textMuted, null),
+      _ when onTap == null => (
+        AppColors.softGrey,
+        disabledTextColor ?? AppColors.textMuted,
+        null,
+      ),
       ActionKind.primary => (AppColors.burgundy, AppColors.pureWhite, null),
       ActionKind.secondary => (
         AppColors.pureWhite,
@@ -79,7 +96,7 @@ class ActionButton extends StatelessWidget {
       button: true,
       enabled: onTap != null,
       child: Material(
-        color: fill,
+        color: isOnWhite && onTap != null ? AppColors.pureWhite : fill,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(PersonnelSizes.controlRadius),
@@ -90,7 +107,9 @@ class ActionButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: minHeightFor(kind)),
+            constraints: BoxConstraints(
+              minHeight: minHeight ?? minHeightFor(kind),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: sidePadding,

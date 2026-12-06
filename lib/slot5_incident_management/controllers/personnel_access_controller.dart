@@ -58,10 +58,10 @@ class PersonnelAccessController extends ChangeNotifier {
   void openTab(PersonnelTab tab) => _tabs.open(tab);
 
   /// Asks with [confirm], then signs out, ends the session and opens the
-  /// personnel login screen. Cancelling changes nothing.
+  /// Log In page. Cancelling changes nothing.
   ///
-  /// The new login screen sits above Welcome and Account Type, so its Back
-  /// still works. The personnel pages are all closed.
+  /// The Log In page sits above Welcome, so its Back still works. The
+  /// personnel pages are all closed.
   Future<void> logOut({required Future<bool> Function() confirm}) async {
     if (_isLoggingOut) return;
     _isLoggingOut = true;
@@ -75,13 +75,9 @@ class PersonnelAccessController extends ChangeNotifier {
     final String? id = session?.personnelId;
     if (id != null) await _auth.signOut(id);
     session?.end();
-    _navigator.pushNamedAndRemoveUntil(
-      AppRoutes.authorizedPersonnelLogin,
-      _isBeforeLogin,
-    );
+    _navigator.pushNamedAndRemoveUntil(AppRoutes.login, _isBeforeLogin);
   }
 
   static bool _isBeforeLogin(Route<dynamic> route) =>
-      route.settings.name == AppRoutes.accountType ||
       route.settings.name == AppRoutes.welcome;
 }

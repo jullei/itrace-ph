@@ -1,9 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/itrace_app.dart';
+import 'shared/config/backend_config.dart';
+import 'slot1_public_access/services/account_service.dart';
+import 'slot1_public_access/services/supabase_account_service.dart';
 
 /// Entry point of iTrace PH. Keep this file small.
-void main() {
-  // Firebase will be initialized here once the project is connected.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (BackendConfig.isConfigured) {
+    await Supabase.initialize(
+      url: BackendConfig.supabaseUrl,
+      publishableKey: BackendConfig.supabasePublicKey,
+      // Sessions are kept in memory only: closing the app signs out, as the
+      // 15-minute session rule expects.
+      authOptions: const FlutterAuthClientOptions(
+        localStorage: EmptyLocalStorage(),
+        // Codes are typed into the app, so no browser redirect flow.
+        authFlowType: AuthFlowType.implicit,
+      ),
+    );
+    accountService = SupabaseAccountService(Supabase.instance.client);
+  }
   runApp(const ITraceApp());
 }

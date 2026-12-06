@@ -10,8 +10,8 @@ import 'package:itraceph/shared/services/personnel_auth_service.dart';
 import 'package:itraceph/shared/session/personnel_session.dart';
 import 'package:itraceph/shared/session/personnel_session_scope.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
-import 'package:itraceph/slot1_public_access/views/account_type_view.dart';
-import 'package:itraceph/slot1_public_access/views/personnel_login_view.dart';
+import 'package:itraceph/slot1_public_access/views/login_view.dart';
+import 'package:itraceph/slot1_public_access/views/welcome_view.dart';
 import 'package:itraceph/slot5_incident_management/models/role_permission.dart';
 import 'package:itraceph/slot5_incident_management/services/personnel_access_source.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_access_view.dart';
@@ -20,6 +20,7 @@ import 'package:itraceph/slot5_incident_management/views/widgets/action_button.d
 import 'package:itraceph/slot5_incident_management/views/widgets/logout_confirm_sheet.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/evidence_access_view.dart';
 
+import 'slot1_test_helpers.dart' show logIn, useFreshAccounts;
 import 'slot6_test_helpers.dart';
 
 final Finder screen = find.byType(PersonnelAccessView);
@@ -31,16 +32,18 @@ final Finder confirmButton = find.widgetWithText(
 final Finder cancelButton = find.widgetWithText(ActionButton, 'Cancel');
 
 const List<String> allowedLabels = [
-  'View and review all submitted reports',
-  'Verify, reject or request information',
-  'Manage incident records and status',
+  'Review reports for Quezon City',
+  'Screen, request info or reject reports',
+  'Open Incident Records',
   'Identify and link related incidents',
-  'Open evidence on reports assigned to you',
+  'Open evidence on reports you can access',
+  'Search Verified reports in all NCR cities',
 ];
 
 const List<String> restrictedLabels = [
-  'Identity of anonymous reporters',
-  'Evidence on reports not assigned to you',
+  'Managing evidence for other cities’ reports',
+  'Reporting User info for other cities',
+  'Final QA / HR verification',
   'Changing your own access',
 ];
 
@@ -83,12 +86,14 @@ PersonnelSession signedIn() {
 /// The real start of the personnel flow, then the dashboard on top.
 const List<String> fromLogin = [
   AppRoutes.welcome,
-  AppRoutes.accountType,
-  AppRoutes.authorizedPersonnelLogin,
+  AppRoutes.login,
   AppRoutes.personnelDashboard,
 ];
 
-Future<void> openAccessTab(WidgetTester tester, PersonnelSession session) async {
+Future<void> openAccessTab(
+  WidgetTester tester,
+  PersonnelSession session,
+) async {
   await openRoutes(tester, session, fromLogin);
   await doubleTap(tester, inNav('Access'));
   expect(screen, findsOneWidget);
@@ -102,10 +107,15 @@ Future<void> openLogoutSheet(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(useFreshAccounts);
+
   group('Access tab', () {
     testWidgets('Opens 5.12 above one dashboard, never 6.10', (tester) async {
       await openAccessTab(tester, signedIn());
-      expect(find.byType(EvidenceAccessView, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(EvidenceAccessView, skipOffstage: false),
+        findsNothing,
+      );
       expect(
         find.byType(PersonnelDashboardView, skipOffstage: false),
         findsOneWidget,
@@ -143,28 +153,35 @@ void main() {
       );
       await doubleTap(tester, inNav('Access'));
       expect(screen, findsOneWidget);
-      expect(find.byType(EvidenceAccessView, skipOffstage: false), findsNothing);
+      expect(
+        find.byType(EvidenceAccessView, skipOffstage: false),
+        findsNothing,
+      );
     });
   });
 
   group('Content', () {
-    testWidgets('Figma 5.12 account card', (tester) async {
+    testWidgets('Figma 5.16 account card', (tester) async {
       await openAccessTab(tester, signedIn());
       for (final text in [
         'Personnel Access',
         'Your account and what your role can do',
         'JR',
         'Officer J. Reyes',
-        'Authorized Personnel',
-        'Role',
-        'Officer',
+        'j.reyes@email.com',
+        'Assigned role',
+        'City',
+        'Quezon City',
         'Assigned case',
         'CASE-021',
         'My Access',
-        'Set by an administrator. You can’t change it here.',
+        'Set by Admin. You can’t change it here.',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
+      // The role pill and the "Assigned role" row both say it.
+      expect(find.text('Authorized Officer'), findsNWidgets(2));
+      expect(find.text('Authorized Personnel'), findsNothing);
     });
 
     testWidgets('Allowed, then restricted, as in Figma', (tester) async {
@@ -172,7 +189,9 @@ void main() {
       expect(find.text('ALLOWED FOR YOUR ROLE'), findsOneWidget);
       expect(find.text('RESTRICTED FOR YOUR ROLE'), findsOneWidget);
       final List<String> labels = [...allowedLabels, ...restrictedLabels];
-      double previous = tester.getTopLeft(find.text('ALLOWED FOR YOUR ROLE')).dy;
+      double previous = tester
+          .getTopLeft(find.text('ALLOWED FOR YOUR ROLE'))
+          .dy;
       for (final label in labels) {
         final double y = tester.getTopLeft(find.text(label)).dy;
         expect(y, greaterThan(previous), reason: label);
@@ -330,17 +349,14 @@ void main() {
       await openLogoutSheet(tester);
       await doubleTap(tester, confirmButton);
       expect(session.isSignedIn, isFalse);
-      expect(find.byType(PersonnelLoginView), findsOneWidget);
+      expect(find.byType(LoginView), findsOneWidget);
       for (final Type page in [PersonnelAccessView, PersonnelDashboardView]) {
         expect(find.byType(page, skipOffstage: false), findsNothing);
       }
-      // One login page, and its Back still reaches Account Type.
-      expect(
-        find.byType(PersonnelLoginView, skipOffstage: false),
-        findsOneWidget,
-      );
+      // One login page, and its Back still reaches Welcome.
+      expect(find.byType(LoginView, skipOffstage: false), findsOneWidget);
       await back(tester);
-      expect(find.byType(AccountTypeView), findsOneWidget);
+      expect(find.byType(WelcomeView), findsOneWidget);
     });
 
     testWidgets('Logging in again starts a new session', (tester) async {
@@ -349,10 +365,9 @@ void main() {
       await openLogoutSheet(tester);
       await tester.tap(confirmButton);
       await tester.pumpAndSettle();
-      await doubleTap(
-        tester,
-        find.widgetWithText(FilledButton, 'Log in'),
-      );
+      expect(session.isSignedIn, isFalse);
+      // The sample Authorized Officer account (README, Slot 1).
+      await logIn(tester, 'j.reyes@email.com', 'Demo@1234');
       expect(session.personnelId, demoPersonnelId);
       await doubleTap(tester, inNav('Access'));
       expect(find.text('Officer J. Reyes'), findsOneWidget);
@@ -394,9 +409,9 @@ void main() {
               file.path.endsWith('.dart') &&
               !file.path.contains('/services/') &&
               !file.path.contains('/models/sample_') &&
-              RegExp(r"import '[^']*sample_").hasMatch(
-                File(file.path).readAsStringSync(),
-              ))
+              RegExp(
+                r"import '[^']*sample_",
+              ).hasMatch(File(file.path).readAsStringSync()))
             file.path,
       ];
       expect(offenders, isEmpty);

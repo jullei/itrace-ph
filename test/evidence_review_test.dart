@@ -139,7 +139,7 @@ Future<void> openReview(
   );
   if (fromList) await doubleTap(tester, inNav('Reports'));
   await doubleTap(tester, find.text('Review Report').first);
-  await doubleTap(tester, find.text('Review all'));
+  await doubleTap(tester, find.text('Review All'));
   expect(review, findsOneWidget);
 }
 
@@ -188,7 +188,7 @@ void main() {
         findsNothing,
       );
 
-      await doubleTap(tester, find.text('Review all'));
+      await doubleTap(tester, find.text('Review All'));
       expect(review, findsOneWidget);
       await back(tester);
       expect(find.byType(ReportDetailView), findsOneWidget);
@@ -210,7 +210,8 @@ void main() {
           for (final MapEntry(key: name, value: type) in files.entries) ...[
             type,
             name,
-            'Uploaded Nov 21, 2026',
+            '$type · Uploaded Nov 21, 2026',
+            if (name == 'Transaction_record.pdf') 'Added after request',
             'View',
           ],
         ],
@@ -257,7 +258,9 @@ void main() {
         expect(
           tester.getSemantics(viewOf(name)),
           isSemantics(
-            label: 'View $name, $type, uploaded Nov 21, 2026',
+            label:
+                'View $name, $type, uploaded Nov 21, 2026'
+                '${name == 'Transaction_record.pdf' ? ', added after request' : ''}',
             isButton: true,
             hasTapAction: true,
           ),

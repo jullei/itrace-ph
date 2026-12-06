@@ -1,19 +1,27 @@
-/// Type of scam.
+/// Type of scam: the 11 incident categories agreed in the Final Paper (2.3.2)
+/// and stored in the database (`incident_categories`).
 enum ScamAlertCategory {
-  phishing('Phishing or fake link'),
-  onlineSelling('Online selling scam'),
-  eWalletOrBank('E-wallet or bank fraud'),
-  textOrCall('Text or call scam');
+  onlineShopping('Online shopping scam'),
+  eWalletPayment('E-wallet / payment scam'),
+  phishing('Phishing / smishing'),
+  investment('Investment scam'),
+  jobEmployment('Job / employment scam'),
+  loan('Loan scam'),
+  romance('Romance scam'),
+  impersonation('Impersonation scam'),
+  prizeLottery('Prize / lottery scam'),
+  identityTheft('Identity theft'),
+  other('Other (Specify)');
 
   const ScamAlertCategory(this.label);
 
   final String label;
 }
 
-/// Review status of a scam alert.
+/// Status of the verified report behind a scam alert (database:
+/// `scam_alerts.status`, verified or resolved).
 enum ScamAlertStatus {
-  newReport('New'),
-  underReview('Under review'),
+  verified('Verified'),
   resolved('Resolved');
 
   const ScamAlertStatus(this.label);
@@ -29,8 +37,9 @@ class ScamAlert {
     required this.status,
     required this.title,
     required this.summary,
-    required this.postedLabel,
+    required this.updatedLabel,
     required this.reportCount,
+    required this.recency,
   });
 
   final String reference;
@@ -39,7 +48,10 @@ class ScamAlert {
   final String title;
   final String summary;
 
-  /// When it was posted, as text, for example "12 min ago".
-  final String postedLabel;
+  /// When it was last updated, as text, for example "12 min ago".
+  final String updatedLabel;
   final int reportCount;
+
+  /// 0 for the most recently updated alert, 1 for the next, and so on.
+  final int recency;
 }

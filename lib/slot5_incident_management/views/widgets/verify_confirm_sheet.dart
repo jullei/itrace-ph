@@ -7,15 +7,19 @@ import 'personnel_sheet.dart';
 
 /// Figma "Modal · Verify this incident?".
 ///
-/// The message differs from Figma, because confirming saves and sends nothing.
+/// The message differs from Figma. In the demonstration it says nothing is
+/// saved or sent; with the backend it says what saving does.
 class VerifyConfirmSheet extends StatelessWidget {
-  const VerifyConfirmSheet({super.key});
+  const VerifyConfirmSheet({super.key, this.isLive = false});
+
+  /// True when confirming really saves the first screening.
+  final bool isLive;
 
   /// Returns true only if the officer confirmed.
-  static Future<bool> show(BuildContext context) async {
+  static Future<bool> show(BuildContext context, {bool isLive = false}) async {
     final bool? isConfirmed = await PersonnelSheet.show<bool>(
       context,
-      const VerifyConfirmSheet(),
+      VerifyConfirmSheet(isLive: isLive),
     );
     return isConfirmed ?? false;
   }
@@ -30,13 +34,17 @@ class VerifyConfirmSheet extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'This is a demonstration. No findings will be saved and no '
-          'notification will be sent.',
+          isLive
+              ? 'This saves your first screening of all 5 checks. The report '
+                    'stays Under Review until the Admin completes the second '
+                    'screening.'
+              : 'This is a demonstration. No findings will be saved and no '
+                    'notification will be sent.',
           style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
         ),
         const SizedBox(height: 10),
         ActionButton(
-          label: 'Confirm Verification',
+          label: isLive ? 'Save first screening' : 'Confirm Verification',
           kind: ActionKind.primary,
           onTap: () => Navigator.of(context).pop(true),
         ),
