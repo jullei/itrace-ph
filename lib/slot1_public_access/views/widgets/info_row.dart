@@ -1,70 +1,60 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
-import '../../../shared/constants/app_text_styles.dart';
+import '../../../shared/constants/app_spacing.dart';
+import '../../../shared/constants/app_type.dart';
+import 'app_card.dart';
+import 'form_parts.dart';
 
-/// White row with an icon, a title and a description.
+/// A card with an icon tile, a title and a description. With [onTap] the
+/// whole card is a button and shows a chevron, as "Track a report".
 class InfoRow extends StatelessWidget {
   const InfoRow({
     super.key,
     required this.title,
     required this.description,
-    required this.iconPath,
-    this.iconSize = 21.1,
+    required this.icon,
+    this.onTap,
   });
 
   final String title;
   final String description;
-  final String iconPath;
-  final double iconSize;
+  final IconData icon;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12.66),
-      decoration: BoxDecoration(
-        color: AppColors.pureWhite,
-        border: Border.all(color: AppColors.softGrey, width: 1.055),
-        borderRadius: BorderRadius.circular(16.88),
-      ),
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.sm + 2),
       child: Row(
         children: [
-          Container(
-            width: 37.98,
-            height: 37.98,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.paleBlush,
-              borderRadius: BorderRadius.circular(11.605),
-            ),
-            child: Image.asset(
-              iconPath,
-              width: iconSize,
-              height: iconSize,
-              excludeFromSemantics: true,
-            ),
-          ),
-          const SizedBox(width: 12.66),
+          IconTile(icon),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: AppTextStyles.bodyStrong.copyWith(
-                    color: AppColors.textDark,
-                  ),
+                  style: AppType.bodyStrong.copyWith(color: AppColors.textDark),
                 ),
-                const SizedBox(height: 2.11),
+                const SizedBox(height: 2),
                 Text(
                   description,
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.textMuted,
-                  ),
+                  style: AppType.caption.copyWith(color: AppColors.textMuted),
                 ),
               ],
             ),
           ),
+          if (onTap != null) ...[
+            const SizedBox(width: AppSpacing.xs),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: AppSizes.icon,
+              color: AppColors.warmGrey,
+            ),
+          ],
         ],
       ),
     );

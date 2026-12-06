@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../shared/constants/app_colors.dart';
-import '../../shared/constants/app_constants.dart';
-import '../../shared/constants/app_text_styles.dart';
+import '../../shared/constants/app_spacing.dart';
 import '../controllers/public_dashboard_controller.dart';
+import 'widgets/auth_page.dart';
 import 'widgets/dashboard_header.dart';
 import 'widgets/explore_tile.dart';
-import 'widgets/login_reminder.dart';
+import 'widgets/info_row.dart';
+import 'widgets/notice_banner.dart';
 import 'widgets/public_bottom_nav.dart';
 import 'widgets/report_banner.dart';
 import 'widgets/scam_alert_card.dart';
 
-/// Figma 1.2 Public Dashboard.
+/// Figma 1.1.3 Guest Home (Public Dashboard).
 class PublicDashboardView extends StatefulWidget {
   const PublicDashboardView({super.key});
 
@@ -20,10 +20,9 @@ class PublicDashboardView extends StatefulWidget {
 }
 
 class _PublicDashboardViewState extends State<PublicDashboardView> {
-  static const SizedBox _gap = SizedBox(height: 12.66);
-  static const SizedBox _tileGap = SizedBox(width: 8.44);
-
   late final PublicDashboardController _controller;
+
+  static const Duration _step = Duration(milliseconds: 60);
 
   @override
   void initState() {
@@ -33,123 +32,86 @@ class _PublicDashboardViewState extends State<PublicDashboardView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AuthPage(
+      gap: AppSpacing.md,
       bottomNavigationBar: PublicBottomNav(
         selectedTab: PublicNavTab.home,
         onExplore: _controller.openScamAlerts,
         onGuide: _controller.openGuide,
         onLogIn: _controller.logIn,
       ),
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
-            AppConstants.screenPadding,
-            8.44,
-            AppConstants.screenPadding,
-            16.88,
-          ),
+      children: [
+        DashboardHeader(onLogIn: _controller.logIn),
+        Entrance(child: ReportBanner(onReport: _controller.reportNow)),
+        Entrance(
+          delay: _step,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
             children: [
-              DashboardHeader(onLogIn: _controller.logIn),
-              _gap,
-              ReportBanner(onReport: _controller.reportNow),
-              _gap,
-              const _SectionHeading(title: 'Explore'),
-              _gap,
-              _buildExploreTiles(),
-              _gap,
-              _SectionHeading(
-                title: 'Latest scam alerts',
-                onSeeAll: _controller.openScamAlerts,
+              const SectionTitle(title: 'Explore'),
+              _exploreTiles(),
+              InfoRow(
+                title: 'Track a report',
+                description:
+                    'Log in to follow each report from Submitted to '
+                    'Resolved.',
+                icon: Icons.schedule_rounded,
+                onTap: _controller.trackReport,
               ),
-              for (final alert in _controller.latestAlerts) ...[
-                _gap,
-                ScamAlertCard(alert: alert),
-              ],
-              _gap,
-              const LoginReminder(),
             ],
           ),
         ),
-      ),
+        Entrance(
+          delay: _step * 2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
+            children: [
+              SectionTitle(
+                title: 'Latest scam alerts',
+                onSeeAll: _controller.openScamAlerts,
+              ),
+              for (final alert in _controller.latestAlerts)
+                ScamAlertCard(alert: alert),
+              const NoticeBanner(
+                message: 'Log in to report an incident and track its status.',
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildExploreTiles() {
-    // IntrinsicHeight keeps the tiles equally tall if a label wraps.
+  Widget _exploreTiles() {
+    // Equal heights even if a label wraps with large text.
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xs,
         children: [
           Expanded(
             child: ExploreTile(
               label: 'Scam Alerts',
-              iconPath: 'assets/icons/alert.png',
-              iconSize: 20.045,
+              icon: Icons.warning_amber_rounded,
               onTap: _controller.openScamAlerts,
             ),
           ),
-          _tileGap,
           Expanded(
             child: ExploreTile(
               label: 'Safety Tips',
-              // Figma exports this icon together with its background.
-              iconPath: 'assets/icons/check_tile.png',
-              iconSize: 35.87,
+              icon: Icons.check_rounded,
               onTap: _controller.openSafetyTips,
             ),
           ),
-          _tileGap,
           Expanded(
             child: ExploreTile(
               label: 'About',
-              iconPath: 'assets/icons/info.png',
-              iconSize: 20.045,
+              icon: Icons.info_outline_rounded,
               onTap: _controller.openAbout,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Section title with an optional "See all" link.
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({required this.title, this.onSeeAll});
-
-  final String title;
-  final VoidCallback? onSeeAll;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 4.22),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: AppTextStyles.sectionTitle.copyWith(
-                color: AppColors.textDark,
-              ),
-            ),
-          ),
-          if (onSeeAll != null)
-            Semantics(
-              button: true,
-              child: InkWell(
-                onTap: onSeeAll,
-                child: Text(
-                  'See all',
-                  style: AppTextStyles.bodyStrong.copyWith(
-                    color: AppColors.burgundy,
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );

@@ -1,12 +1,12 @@
+import '../../slot1_public_access/services/account_service.dart';
+
 /// Signs personnel in and out.
 ///
-/// Controllers only see this interface. A backend version replaces
-/// [personnelAuthService]; the session and screens stay the same.
+/// Controllers only see this interface. The email and password are checked
+/// on the Log In page (Slot 1); this gives the personnel screens the signed-in
+/// person's ID and ends the log in at Log out.
 abstract interface class PersonnelAuthService {
-  /// Signs in and returns the person's ID, or null if sign-in is refused.
-  ///
-  /// A real version will need the typed email and password. The login
-  /// screen does not collect them yet.
+  /// Returns the signed-in person's ID, after the Log In page accepted them.
   Future<String?> signIn();
 
   /// Signs [personnelId] out.
@@ -28,5 +28,18 @@ class DemoPersonnelAuthService implements PersonnelAuthService {
   Future<void> signOut(String personnelId) async {}
 }
 
-/// The service the app uses. Replace this one line to use a backend.
-const PersonnelAuthService personnelAuthService = DemoPersonnelAuthService();
+/// Log out through the account service (Slot 1): it ends the log in and the
+/// backend session, so the backend no longer accepts the old token. The ID
+/// is the one the personnel screens' sample sources use.
+class AccountPersonnelAuthService implements PersonnelAuthService {
+  const AccountPersonnelAuthService();
+
+  @override
+  Future<String?> signIn() async => demoPersonnelId;
+
+  @override
+  Future<void> signOut(String personnelId) => accountService.logOut();
+}
+
+/// The service the app uses.
+const PersonnelAuthService personnelAuthService = AccountPersonnelAuthService();

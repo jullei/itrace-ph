@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_constants.dart';
-import '../../../shared/constants/app_text_styles.dart';
+import '../../../shared/constants/app_spacing.dart';
+import '../../../shared/constants/app_type.dart';
 import 'itrace_logo.dart';
 import 'pill_button.dart';
 
-/// Logo, app name and Log in button.
+/// Logo, app name and the Log in button at the top of Guest Home.
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({super.key, required this.onLogIn});
 
@@ -14,32 +15,23 @@ class DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.22),
-      child: Row(
-        children: [
-          const ITraceLogo(size: 33.76, fontSize: 9.495),
-          const SizedBox(width: 8.44),
-          // Shrinks only if large text would not fit. Never breaks.
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                AppConstants.brandName,
-                style: AppTextStyles.brand.copyWith(color: AppColors.textDark),
-              ),
+    return Row(
+      children: [
+        const ITraceLogo(size: 36),
+        const SizedBox(width: AppSpacing.xs + 2),
+        // Shrinks only if large text would not fit. Never breaks.
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              AppConstants.brandName,
+              style: AppType.titleSmall.copyWith(color: AppColors.textDark),
             ),
           ),
-          PillButton(
-            label: 'Log in',
-            style: AppTextStyles.label,
-            radius: 14.77,
-            borderWidth: 1.266,
-            onTap: onLogIn,
-          ),
-        ],
-      ),
+        ),
+        PillButton(label: 'Log in', outlined: true, onTap: onLogIn),
+      ],
     );
   }
 }

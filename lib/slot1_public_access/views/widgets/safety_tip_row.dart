@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/safety_tip.dart';
 import 'info_row.dart';
 
-/// White row showing one safety tip.
+/// One safety tip as a card.
 class SafetyTipRow extends StatelessWidget {
   const SafetyTipRow({super.key, required this.tip});
 
@@ -14,8 +14,7 @@ class SafetyTipRow extends StatelessWidget {
     return InfoRow(
       title: tip.title,
       description: tip.description,
-      iconPath: tip.iconPath,
-      iconSize: tip.iconSize,
+      icon: tip.icon,
     );
   }
 }

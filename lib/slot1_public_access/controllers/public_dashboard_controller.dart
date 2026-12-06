@@ -5,7 +5,7 @@ import '../models/scam_alert.dart';
 import '../services/scam_alert_source.dart';
 import 'public_navigation.dart';
 
-/// Provides the Guest Home content and handles its actions 
+/// Provides the Guest Home content and handles its actions (Figma 1.1.3).
 class PublicDashboardController {
   PublicDashboardController(
     NavigatorState navigator, {
@@ -17,7 +17,7 @@ class PublicDashboardController {
 
   static const int _latestAlertCount = 2;
 
-  /// The most recently updated alerts. 
+  /// The most recently updated alerts. Static sample data until the backend
   /// exists.
   List<ScamAlert> get latestAlerts {
     final List<ScamAlert> alerts = [..._source.alerts]

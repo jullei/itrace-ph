@@ -1,7 +1,10 @@
+// Fixed values for the Slot 1 forms and status pages. These are not sample
+// accounts, so views can use them directly.
 
+/// The support address in the Final Paper.
 const String supportEmail = 'itraceph.support@gmail.com';
 
-/// Sex options 
+/// Sex options in the Final Paper (2.3.1.4).
 const List<String> sexOptions = ['Female', 'Male', 'Prefer not to say'];
 
 /// Cities and the municipality of NCR / Metro Manila, the demo scope.

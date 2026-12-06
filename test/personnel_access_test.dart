@@ -10,8 +10,8 @@ import 'package:itraceph/shared/services/personnel_auth_service.dart';
 import 'package:itraceph/shared/session/personnel_session.dart';
 import 'package:itraceph/shared/session/personnel_session_scope.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
-import 'package:itraceph/slot1_public_access/views/account_type_view.dart';
-import 'package:itraceph/slot1_public_access/views/personnel_login_view.dart';
+import 'package:itraceph/slot1_public_access/views/login_view.dart';
+import 'package:itraceph/slot1_public_access/views/welcome_view.dart';
 import 'package:itraceph/slot5_incident_management/models/role_permission.dart';
 import 'package:itraceph/slot5_incident_management/services/personnel_access_source.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_access_view.dart';
@@ -20,6 +20,7 @@ import 'package:itraceph/slot5_incident_management/views/widgets/action_button.d
 import 'package:itraceph/slot5_incident_management/views/widgets/logout_confirm_sheet.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/evidence_access_view.dart';
 
+import 'slot1_test_helpers.dart' show logIn, useFreshAccounts;
 import 'slot6_test_helpers.dart';
 
 final Finder screen = find.byType(PersonnelAccessView);
@@ -85,8 +86,7 @@ PersonnelSession signedIn() {
 /// The real start of the personnel flow, then the dashboard on top.
 const List<String> fromLogin = [
   AppRoutes.welcome,
-  AppRoutes.accountType,
-  AppRoutes.authorizedPersonnelLogin,
+  AppRoutes.login,
   AppRoutes.personnelDashboard,
 ];
 
@@ -107,6 +107,8 @@ Future<void> openLogoutSheet(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(useFreshAccounts);
+
   group('Access tab', () {
     testWidgets('Opens 5.12 above one dashboard, never 6.10', (tester) async {
       await openAccessTab(tester, signedIn());
@@ -347,17 +349,14 @@ void main() {
       await openLogoutSheet(tester);
       await doubleTap(tester, confirmButton);
       expect(session.isSignedIn, isFalse);
-      expect(find.byType(PersonnelLoginView), findsOneWidget);
+      expect(find.byType(LoginView), findsOneWidget);
       for (final Type page in [PersonnelAccessView, PersonnelDashboardView]) {
         expect(find.byType(page, skipOffstage: false), findsNothing);
       }
-      // One login page, and its Back still reaches Account Type.
-      expect(
-        find.byType(PersonnelLoginView, skipOffstage: false),
-        findsOneWidget,
-      );
+      // One login page, and its Back still reaches Welcome.
+      expect(find.byType(LoginView, skipOffstage: false), findsOneWidget);
       await back(tester);
-      expect(find.byType(AccountTypeView), findsOneWidget);
+      expect(find.byType(WelcomeView), findsOneWidget);
     });
 
     testWidgets('Logging in again starts a new session', (tester) async {
@@ -366,7 +365,9 @@ void main() {
       await openLogoutSheet(tester);
       await tester.tap(confirmButton);
       await tester.pumpAndSettle();
-      await doubleTap(tester, find.widgetWithText(FilledButton, 'Log in'));
+      expect(session.isSignedIn, isFalse);
+      // The sample Authorized Officer account (README, Slot 1).
+      await logIn(tester, 'j.reyes@email.com', 'Demo@1234');
       expect(session.personnelId, demoPersonnelId);
       await doubleTap(tester, inNav('Access'));
       expect(find.text('Officer J. Reyes'), findsOneWidget);
