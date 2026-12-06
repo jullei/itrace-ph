@@ -15,6 +15,13 @@ import '../slot1_public_access/views/register_view.dart';
 import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/verification_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
+import '../slot3_report_tracking/views/add_more_evidence_view.dart';
+import '../slot3_report_tracking/views/evidence_list_view.dart';
+import '../slot3_report_tracking/views/my_reports_view.dart';
+import '../slot3_report_tracking/views/notification_detail_view.dart';
+import '../slot3_report_tracking/views/report_outcome_view.dart';
+import '../slot3_report_tracking/views/reporter_notifications_view.dart';
+import '../slot3_report_tracking/views/status_timeline_view.dart';
 import '../slot5_incident_management/models/incident_details.dart';
 import '../slot5_incident_management/models/progress_event.dart';
 import '../slot5_incident_management/models/report_details.dart';
@@ -192,6 +199,34 @@ abstract final class AppRouter {
       // Route only: no screen links here. A server refusing access would.
       case AppRoutes.accessDenied:
         return _page(const AccessDeniedView(), settings);
+      // Slot 3: Reporting User report tracking.
+      case AppRoutes.myReports:
+        return _tabPage(const MyReportsView(), settings);
+      case AppRoutes.reporterNotifications:
+        return _page(const ReporterNotificationsView(), settings);
+      case AppRoutes.reportTimeline:
+        return _page(_reportTimeline(settings.arguments), settings);
+      case AppRoutes.notificationDetail:
+        return _page(_notificationDetail(settings.arguments), settings);
+      case AppRoutes.addMoreEvidence:
+        return _page(_addMoreEvidence(settings.arguments), settings);
+      case AppRoutes.evidenceList:
+        return _page(_evidenceList(settings.arguments), settings);
+      case AppRoutes.reportOutcome:
+        return _page(_reportOutcome(settings.arguments), settings);
+      // These destinations are referenced by Slot 3, but their actual
+      // Slot 2 report form and reporter profile screens are not in this project.
+      case AppRoutes.reportForm:
+        return _page(
+          const RoutePlaceholder(title: 'Report Form is not available yet'),
+          settings,
+        );
+      case AppRoutes.profileSettings:
+        return _page(
+          const RoutePlaceholder(title: 'Profile Settings is not available yet'),
+          settings,
+        );
+
       case AppRoutes.reportingGuide:
         return _page(_placeholder(PlaceholderPages.reportingGuide), settings);
 
@@ -201,6 +236,51 @@ abstract final class AppRouter {
           settings,
         );
     }
+  }
+
+  static Widget _reportTimeline(Object? argument) {
+    if (argument is! String || argument.isEmpty) {
+      return const Scaffold(
+        body: ErrorView(message: 'A report ID is required to open its timeline.'),
+      );
+    }
+    return StatusTimelineView(reportId: argument);
+  }
+
+  static Widget _notificationDetail(Object? argument) {
+    if (argument is! String || argument.isEmpty) {
+      return const Scaffold(
+        body: ErrorView(message: 'A notification ID is required.'),
+      );
+    }
+    return NotificationDetailView(notificationId: argument);
+  }
+
+  static Widget _addMoreEvidence(Object? argument) {
+    if (argument is! String || argument.isEmpty) {
+      return const Scaffold(
+        body: ErrorView(message: 'A report ID is required to add evidence.'),
+      );
+    }
+    return AddMoreEvidenceView(reportId: argument);
+  }
+
+  static Widget _evidenceList(Object? argument) {
+    if (argument is! String || argument.isEmpty) {
+      return const Scaffold(
+        body: ErrorView(message: 'A report ID is required to view evidence.'),
+      );
+    }
+    return EvidenceListView(reportId: argument);
+  }
+
+  static Widget _reportOutcome(Object? argument) {
+    if (argument is! String || argument.isEmpty) {
+      return const Scaffold(
+        body: ErrorView(message: 'A report ID is required to view its outcome.'),
+      );
+    }
+    return ReportOutcomeView(reportId: argument);
   }
 
   /// Reports without sample details keep a placeholder.
