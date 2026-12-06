@@ -87,6 +87,11 @@ Add Officer page (Slot 4) is built, it replaces this for officers.
 | The signed-in person's own name, initials and email on their screens | `account_record_sign_in` also returns the name (first name + surname, or the full name the Admin entered), email and city; the app makes the initials (Abby Chu → AC) |
 | Guests read cities, categories, safety tips, published scam alerts | access rules (RLS) and `public_scam_alerts()` |
 | A signed-in person reads only their own account, never the password hash | RLS + column privileges |
+| A Reporting User sees only their own reports, evidence, timeline and notifications | RLS (section 6) |
+| Drafts are edited and deleted; a submitted report cannot be edited | `report_save`, `report_delete_draft`, and the report rules in `Database/03` |
+| Withdraw or Delete only while Submitted | `report_withdraw` |
+| Add More Evidence only while Needs More Information and before the 3-day deadline | `report_add_more_evidence` |
+| The reporter never sees which officer acted | column privileges (officer id columns are not readable) |
 
 Every table has Row Level Security on. Tables without a rule are closed to
 the app until the slot that uses them adds its rules. Every view uses the
@@ -109,7 +114,122 @@ Session pooler** in its git-ignored `backend/.env` (`PGHOST`, `PGPORT`,
 `PGDATABASE`, `PGUSER`, `PGPASSWORD`). Share them privately; never commit
 them.
 
-## 6. Known limits (say these in the paper's Project Limitations)
+## 6. Reports for Reporting Users (Slots 2 and 3)
+
+The app calls Supabase directly (`Supabase.instance.client`), signed in as
+the Reporting User. Reading uses the tables and views below; every change
+goes through one function that checks the Final Paper's rules and saves
+everything in one step, so nothing is partly saved. Officers (Slot 5) keep
+using the backend.
+
+**Read.** Each returns only the signed-in user's own rows, and nothing for a
+suspended or locked account. A report that is not theirs (or was withdrawn)
+returns no row: show Access Blocked.
+
+| Screen | Read from |
+|---|---|
+| My Reports cards and the Drafts section | `v_my_reports`. Order by `list_group`, then `last_saved_at` descending (`list_group` 0 = draft, 1 = Needs More Information, 2 = the rest). Filters: `status`. First 20: `.range(0, 19)` |
+| Report summary, or a draft opened in the form | `reports` (names from `incident_categories` and `cities`) |
+| View Evidence | `evidence_files`: `file_name`, `file_type`, `uploaded_at`; `request_id` set = "Added after request" |
+| Status Timeline | `v_status_timeline`, ordered by `created_at` |
+| Needs More Information, and the user's response | `information_requests`: `reason`, `info_needed`, `guidance_message`, `due_at`, `responded_at`, `response_text` |
+| Rejected | `report_rejections` (`explanation`) with `rejection_reasons` (`name`) |
+| Outcome | `report_resolutions`: `outcome_message`, `resolved_at` |
+| Notifications list and bell | `notifications`, newest first; unread = `read_at` is null |
+| Dashboard counts | `v_reporting_user_counts` |
+
+**Change** (`supabase.rpc`):
+
+| Action | Function | Returns |
+|---|---|---|
+| Save as Draft, or save an edited draft | `report_save` with `p_report_id` (null for a new report), `p_details`, `p_evidence` | `report_id`, `status`, `reference_no`, `title`, `last_saved_at`, `submitted_at`, `evidence_count` |
+| Submit | `report_save` with `p_submit: true` | the same, with status `submitted` and the reference number |
+| Delete a draft | `report_delete_draft(p_report_id)` | nothing |
+| Withdraw or Delete Report (Submitted only) | `report_withdraw(p_report_id)` | nothing |
+| Add More Evidence | `report_add_more_evidence` with `p_report_id`, `p_response`, `p_evidence` | `reference_no`, `files_added`, `status` |
+| Open a notification | `notification_mark_read(p_notification_id)` | nothing |
+| Mark all read | `notifications_mark_all_read()` | how many were marked |
+
+* `p_details` uses the `reports` column names: `category_id`,
+  `category_other_text`, `incident_at` (send `toUtc().toIso8601String()`),
+  `city_id`, `description`, `incident_platform` (Facebook, Facebook
+  Marketplace, GCash, Telegram, SMS or Other), `platform_other_text`,
+  `suspect_contact_number` (digits only), `ewallet_provider` (GCash, Maya,
+  Bank transfer, or the typed name; leave it out for No e-wallet used),
+  `suspect_name`, `suspect_link`, `amount_lost`, `evidence_note`. Leave a
+  field out for empty. The title is made from the description.
+* `p_evidence` is a list of `{"file_name", "file_type" (PNG, JPG, JPEG or PDF),
+  "file_size_bytes"}`. When saving a draft, send the whole list: add
+  `{"evidence_id": ...}` for each file already on the draft that stays;
+  files left out are removed. Send null to leave the files as they are.
+* Errors come back as `PostgrestException` (`code`, `message`):
+  `42501` not signed in or the account is suspended or locked (back to Log
+  In); `P0002` not the user's report (Access Blocked); `23505` "This file is
+  already attached: <name>"; `23514` a rule, named in the message (missing
+  required fields, description length, already submitted, only a Submitted
+  report can be withdrawn, "This report no longer needs additional
+  information.", the deadline has passed, file type or size).
+
+```dart
+final db = Supabase.instance.client;
+
+final saved = await db.rpc('report_save', params: {
+  'p_report_id': null,
+  'p_details': {
+    'category_id': categoryId,
+    'incident_at': incidentAt.toUtc().toIso8601String(),
+    'city_id': cityId,
+    'description': description,
+  },
+  'p_evidence': [
+    {'file_name': 'receipt.jpg', 'file_type': 'JPG', 'file_size_bytes': 482133},
+  ],
+  'p_submit': true,
+});
+// saved['reference_no'] is the new reference number, e.g. ITP-2026-0010.
+
+final cards = await db
+    .from('v_my_reports')
+    .select()
+    .order('list_group')
+    .order('last_saved_at', ascending: false)
+    .range(0, 19);
+```
+
+**A Reporting User for testing.** Until custom SMTP is set (section 2),
+sign-up codes reach only the project's team members. To test Slots 2 and 3,
+create a sample Reporting User in **SQL Editor** (type the password there):
+
+```sql
+DO $$
+DECLARE
+    v_id       UUID := gen_random_uuid();
+    v_email    TEXT := lower(btrim('<test email>'));
+    v_password TEXT := '<password>';
+BEGIN
+    IF char_length(v_password) < 8 OR v_password !~ '[0-9]' OR v_password !~ '[^A-Za-z0-9[:space:]]' THEN
+        RAISE EXCEPTION 'The password needs 8 or more characters, a number and a special character';
+    END IF;
+    INSERT INTO auth.users (
+        instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+        raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+        confirmation_token, recovery_token, email_change_token_new, email_change)
+    VALUES (
+        '00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated',
+        v_email, extensions.crypt(v_password, extensions.gen_salt('bf')), now(),
+        '{"provider":"email","providers":["email"]}',
+        jsonb_build_object('first_name', 'Test', 'surname', 'Reporter', 'birthdate', '2000-01-15',
+                           'sex', 'Female', 'contact_number', '<11-digit mobile>',
+                           'city', 'Quezon City', 'privacy_accepted', true),
+        now(), now(), '', '', '', '');
+    INSERT INTO auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
+    VALUES (v_id::text, v_id,
+            jsonb_build_object('sub', v_id::text, 'email', v_email, 'email_verified', TRUE),
+            'email', now(), now());
+END $$;
+```
+
+## 7. Known limits (say these in the paper's Project Limitations)
 
 * **SMS codes** are not available: the project has no SMS provider. The app
   hides the "send by SMS" option when the backend cannot send SMS.
@@ -126,8 +246,15 @@ them.
 * Supabase's security advisor flags the account functions above as callable
   without signing in. That is intended: the log-in and sign-up pages need
   them before anyone is signed in. Each one does one narrow thing.
+* It also flags the report and notification functions (section 6) as
+  callable by signed-in people. That is intended: each one checks that the
+  caller is an active Reporting User and that the report is theirs.
+* **Evidence files are not uploaded.** As the Final Paper's Project
+  Limitations say, evidence is kept as a description (file name, type, size
+  and upload date); the files themselves are not stored or downloadable.
+  `evidence_files.storage_key` holds a unique label, not a stored file.
 
-## 7. Changing the database
+## 8. Changing the database
 
 * Add a new file to `migrations/` (`YYYYMMDDHHMMSS_name.sql`), test it
   locally, then apply it to the project.
@@ -136,7 +263,7 @@ them.
   only to the roles that need it (nothing is granted by default).
 
 The live project was set up from these files through the Supabase
-connector, in parts named `itraceph_01_tables` … `itraceph_10_authority_contacts`.
+connector, in parts named `itraceph_01_tables` … `itraceph_11_reporting_user_reports`.
 The `COMMENT ON` descriptions in `Database/02`–`06` were left out of the
 live project to keep the uploads small; they change no behaviour. Do not
 run `supabase db push` against the live project without first marking
@@ -146,7 +273,7 @@ these files as applied (`supabase migration repair`).
 `Database/02`–`06` by `build_schema_migration.sh`; edit those files, not
 the generated one.
 
-## 8. Tests
+## 9. Tests
 
 ```sh
 sudo -u postgres bash supabase/tests/run_local.sh
@@ -156,4 +283,5 @@ Needs a local PostgreSQL 16+. It builds a throw-away database with a small
 stand-in for Supabase's `auth` schema and roles (`tests/00_local_supabase_stub.sql`,
 never run on Supabase), applies every migration and runs the checks:
 `10_slot1_accounts_test.sql` (49 checks), `20_personnel_setup_test.sql`
-(11 checks) and `30_backend_sessions_test.sql` (10 checks).
+(11 checks), `30_backend_sessions_test.sql` (10 checks) and
+`40_reporting_user_reports_test.sql` (34 checks).
