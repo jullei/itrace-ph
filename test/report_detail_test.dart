@@ -255,7 +255,7 @@ void main() {
     expect(textsIn(ReportSummaryCard), [
       'Online shopping scam',
       'Submitted',
-      'Online selling scam',
+      'Paid ₱4,800 via e-wallet for a pre-loved camera.…',
       'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
           'right after payment and stopped replying.',
       'Date submitted',

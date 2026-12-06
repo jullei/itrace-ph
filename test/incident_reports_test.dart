@@ -229,7 +229,7 @@ void main() {
       expect(node, isSemantics(isButton: true, hasTapAction: true));
       expect(node.childrenCount, 0);
       for (final text in [
-        'Phishing link',
+        'Received an SMS saying my bank account was locked…',
         'Needs More Information',
         'ITP-2026-0123',
         'Review Report',
@@ -314,7 +314,7 @@ void main() {
       [
         'Online shopping scam',
         'Submitted',
-        'Online selling scam',
+        'Paid ₱4,800 via e-wallet for a pre-loved camera.…',
         'Paid ₱4,800 via e-wallet for a pre-loved camera. Seller blocked me '
             'right after payment and stopped replying.',
         'ITP-2026-0124 · Nov 21, 2026 · Gabrielle Lim',
@@ -324,7 +324,7 @@ void main() {
       [
         'Phishing / smishing',
         'Needs More Information',
-        'Phishing link',
+        'Received an SMS saying my bank account was locked…',
         'Received an SMS saying my bank account was locked and clicked the '
             'link. Entered my login details.',
         'ITP-2026-0123 · Nov 20, 2026 · Marco Dela Cruz',
@@ -334,7 +334,7 @@ void main() {
       [
         'Identity theft',
         'Verified',
-        'Identity theft',
+        'Someone opened a loan app account using my name…',
         'Someone opened a loan app account using my name and government ID.',
         'ITP-2026-0122 · Nov 19, 2026 · Ana Reyes',
         '3 files · Priority: High',
@@ -343,7 +343,7 @@ void main() {
       [
         'Investment scam',
         'Verified',
-        'Investment scam',
+        'Invited into a crypto group promising 30% weekly…',
         'Invited into a crypto group promising 30% weekly returns. Lost '
             '₱25,000.',
         'ITP-2026-0121 · Nov 18, 2026 · Paolo Santos',
@@ -353,7 +353,7 @@ void main() {
       [
         'Online shopping scam',
         'Rejected',
-        'Duplicate scam report',
+        'Same incident as an earlier report. No new…',
         'Same incident as an earlier report. No new details.',
         'ITP-2026-0119 · Nov 15, 2026 · Liza Tan',
         '0 files',
@@ -362,7 +362,7 @@ void main() {
       [
         'Identity theft',
         'Resolved',
-        'Hacked social account',
+        'Account taken over after a fake login page.',
         'Account taken over after a fake login page.',
         'ITP-2026-0115 · Nov 10, 2026 · Jon Bautista',
         '2 files',
@@ -514,15 +514,16 @@ void main() {
     const Map<String, List<String>> searches = {
       'ITP-2026-0119': ['0119'],
       '0115': ['0115'],
-      'hacked social': ['0115'],
+      'fake login': ['0115'],
       'gabrielle': ['0124'],
       'LIZA TAN': ['0119'],
       'smishing': ['0123'],
       'identity theft': ['0122', '0115'],
       'online shopping': ['0124', '0119'],
       '  investment  ': ['0121'],
-      // Only the four fields are searched, not the description.
-      'camera': [],
+      // The title is searched, but not the rest of the description.
+      'camera': ['0124'],
+      'blocked me': [],
       'no such report': [],
       // Symbols are plain text, not patterns.
       '.*': [],
