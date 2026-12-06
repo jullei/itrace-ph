@@ -16,6 +16,7 @@ import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/verification_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
 import '../slot2_incident_reporting/views/report_flow_view.dart';
+import '../slot2_incident_reporting/views/temporary_reporting_home.dart';
 import '../slot5_incident_management/models/incident_details.dart';
 import '../slot5_incident_management/models/progress_event.dart';
 import '../slot5_incident_management/models/report_details.dart';
@@ -123,13 +124,20 @@ abstract final class AppRouter {
       // Slot 2: Report an Incident. Needs a Reporting User session token.
       case AppRoutes.reportIncident:
         return _page(const ReportFlowView(), settings);
-        
+
       // Slot 4 is not built yet: each role's dashboard is a placeholder.
-      case AppRoutes.reportingUserDashboard:
+
+      // TEMPORARY: only adds a "Report an incident" button for Slot 2.
+        case AppRoutes.reportingUserDashboard:
+          return _page(const TemporaryReportingHome(), settings);
+
+      //RESTORE THIS:
+      /*case AppRoutes.reportingUserDashboard:
         return _page(
           _placeholder(PlaceholderPages.reportingUserDashboard),
           settings,
-        );
+        );*/
+
       case AppRoutes.adminDashboard:
         return _page(_placeholder(PlaceholderPages.adminDashboard), settings);
 

@@ -296,6 +296,92 @@ class NoticeBanner extends StatelessWidget {
 }
 
 /// Pill used for statuses ("Submitted", "Not sent").
+/// Square "JPG" / "PNG" / "PDF" badge on evidence rows.
+class FileBadge extends StatelessWidget {
+  const FileBadge(this.type, {super.key});
+
+  final String type;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppColors.blushPink,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(type, style: AppTextStyles.tag.copyWith(color: AppColors.deepBurgundy)),
+    );
+  }
+}
+
+/// The bottom tab bar shown on every screen of the wireframe (Home is active).
+/// Only Home is wired up; My Reports, Guide and Profile belong to other slots.
+class ReportBottomNav extends StatelessWidget {
+  const ReportBottomNav({super.key, required this.onHome});
+
+  final VoidCallback onHome;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(IconData icon, String label, {bool active = false, VoidCallback? onTap}) {
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: active,
+          label: label,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 6),
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(
+                color: active ? AppColors.paleBlush : Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 22, color: active ? AppColors.burgundy : AppColors.textMuted),
+                  const SizedBox(height: 2),
+                  Text(
+                    label,
+                    style: AppTextStyles.small.copyWith(
+                      fontSize: 11,
+                      color: active ? AppColors.burgundy : AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      color: AppColors.background,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+          child: Row(
+            children: [
+              item(Icons.home_outlined, 'Home', active: true, onTap: onHome),
+              item(Icons.format_list_bulleted, 'My Reports'),
+              item(Icons.menu_book_outlined, 'Guide'),
+              item(Icons.person_outline, 'Profile'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class StatusChip extends StatelessWidget {
   const StatusChip(this.text, {super.key, this.background, this.color});
 

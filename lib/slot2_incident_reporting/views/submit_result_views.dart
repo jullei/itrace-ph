@@ -9,7 +9,7 @@ import '../controllers/report_flow_controller.dart';
 import '../models/report_form_models.dart';
 import 'widgets/flow_widgets.dart';
 
-/// "We couldn't submit your report": the report stays a draft.
+/// "We couldn’t submit your report": the report stays a draft.
 class SubmitFailedStep extends StatelessWidget {
   const SubmitFailedStep({super.key, required this.controller, required this.onSaveDraft});
 
@@ -29,12 +29,12 @@ class SubmitFailedStep extends StatelessWidget {
           child: Icon(Icons.wifi_off, size: 36, color: AppColors.burgundy),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text("We couldn't submit your report",
+        Text("We couldn’t submit your report",
             textAlign: TextAlign.center,
             style: AppTextStyles.heading.copyWith(color: AppColors.textDark)),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          '${c.submitError ?? 'Something went wrong while sending it.'} Your answers and files are safe. Check your connection and try again.',
+          'Something went wrong while sending it. Your answers and files are safe. Check your connection and try again.',
           textAlign: TextAlign.center,
           style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
         ),
@@ -93,6 +93,7 @@ class ReportSubmittedView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      bottomNavigationBar: ReportBottomNav(onHome: () => _home(context)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -159,7 +160,7 @@ class ReportSubmittedView extends StatelessWidget {
                             children: [
                               Text('Submitted', style: AppTextStyles.small.copyWith(color: AppColors.textMuted)),
                               const SizedBox(height: 4),
-                              Text(ReportDates.dateTime(result.submittedAt).replaceAll(' · ', ', '),
+                              Text(ReportDates.dateTime(result.submittedAt),
                                   style: AppTextStyles.bodyStrong.copyWith(color: AppColors.textDark)),
                             ],
                           ),
@@ -170,7 +171,7 @@ class ReportSubmittedView extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  "Save this number. You'll need it if you contact the authorities about this report.",
+                  "Save this number. You’ll need it if you contact the authorities about this report.",
                   textAlign: TextAlign.center,
                   style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
                 ),

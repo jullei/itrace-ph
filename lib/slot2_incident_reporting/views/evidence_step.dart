@@ -132,37 +132,64 @@ class EvidenceStep extends StatelessWidget {
     );
   }
 
+  Widget _attachedCard(ReportFlowController c) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(AppSpacing.sm),
+    decoration: BoxDecoration(
+      color: AppColors.pureWhite,
+      borderRadius: BorderRadius.circular(AppRadii.md),
+      border: Border.all(color: AppColors.softGrey),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Attached (${c.evidence.length})',
+            style: AppTextStyles.bodyStrong.copyWith(color: AppColors.textDark)),
+        const SizedBox(height: AppSpacing.xs),
+        if (c.evidence.isEmpty)
+          Text('No files yet.', style: AppTextStyles.small.copyWith(color: AppColors.textMuted)),
+        for (final EvidenceItem item in c.evidence) _FileRow(item: item, controller: c),
+      ],
+    ),
+  );
+
   Widget _list(BuildContext context) {
     final ReportFlowController c = controller;
     final EvidenceNotice? n = c.notice;
+    if (n != null) {
+      // Problem state: banner, the list, and the accepted-files hint.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          NoticeBanner(title: n.title, lines: n.lines),
+          const SizedBox(height: AppSpacing.md),
+          _attachedCard(c),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 1),
+                child: Icon(Icons.info_outline, size: 16, color: AppColors.textMuted),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Accepted: PNG, JPG/JPEG and PDF. Max 10 MB per file.',
+                  style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (n != null) ...[
-          NoticeBanner(title: n.title, lines: n.lines),
-          const SizedBox(height: AppSpacing.md),
-        ],
         _tiles(context),
         const SizedBox(height: AppSpacing.md),
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: AppColors.pureWhite,
-            borderRadius: BorderRadius.circular(AppRadii.md),
-            border: Border.all(color: AppColors.softGrey),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Attached (${c.evidence.length})',
-                  style: AppTextStyles.bodyStrong.copyWith(color: AppColors.textDark)),
-              const SizedBox(height: AppSpacing.xs),
-              if (c.evidence.isEmpty)
-                Text('No files yet.', style: AppTextStyles.small.copyWith(color: AppColors.textMuted)),
-              for (final EvidenceItem item in c.evidence) _FileRow(item: item, controller: c),
-            ],
-          ),
-        ),
+        _attachedCard(c),
         const SizedBox(height: AppSpacing.md),
         FormInput(
           label: 'Add a note',
@@ -174,11 +201,6 @@ class EvidenceStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         _lock(),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          'Accepted: PNG, JPG/JPEG and PDF. Max 10 MB per file.',
-          style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
-        ),
       ],
     );
   }
@@ -209,7 +231,7 @@ class _FileRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          StatusChip(item.type, background: AppColors.blushPink, color: AppColors.deepBurgundy),
+          FileBadge(item.type),
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Column(
@@ -240,17 +262,17 @@ class _FileRow extends StatelessWidget {
             const Icon(Icons.check, size: 16, color: AppColors.successGreen),
             TextButton(
               onPressed: () => controller.removeFile(item),
-              child: Text('Remove', style: AppTextStyles.small.copyWith(color: AppColors.burgundy)),
+              child: Text('Remove', style: AppTextStyles.small.copyWith(color: AppColors.burgundy, decoration: TextDecoration.underline)),
             ),
           ] else if (uploading)
             TextButton(
               onPressed: () => controller.cancelUpload(item),
-              child: Text('Cancel', style: AppTextStyles.small.copyWith(color: AppColors.burgundy)),
+              child: Text('Cancel', style: AppTextStyles.small.copyWith(color: AppColors.burgundy, decoration: TextDecoration.underline)),
             )
           else
             TextButton(
               onPressed: () => controller.retry(item),
-              child: Text('Retry', style: AppTextStyles.small.copyWith(color: AppColors.burgundy)),
+              child: Text('Retry', style: AppTextStyles.small.copyWith(color: AppColors.burgundy, decoration: TextDecoration.underline)),
             ),
         ],
       ),

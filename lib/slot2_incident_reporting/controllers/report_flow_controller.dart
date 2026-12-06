@@ -283,7 +283,7 @@ class ReportFlowController extends ChangeNotifier {
       final String ext = f.name.contains('.') ? f.name.split('.').last.toLowerCase() : '';
       final bool known = _imageExt.contains(ext) || ext == 'pdf';
       if (!known) {
-        rejected.add("${f.name}: ${ext.isEmpty ? 'This file type' : '${ext.toUpperCase()} files'} aren't supported.");
+        rejected.add("${f.name}: ${ext.isEmpty ? 'This file type' : '${ext.toUpperCase()} files'} aren’t supported.");
       } else if (f.bytes.length > maxFileBytes) {
         rejected.add('${f.name}: ${(f.bytes.length / (1024 * 1024)).toStringAsFixed(1)} MB is over the 10 MB limit.');
       } else if (evidence.any((e) => e.name == f.name && e.sizeBytes == f.bytes.length) ||
@@ -297,13 +297,13 @@ class ReportFlowController extends ChangeNotifier {
     if (rejected.isNotEmpty) {
       notice = EvidenceNotice(
         rejected.length == 1
-            ? "1 file couldn't be added"
-            : "${rejected.length} files couldn't be added",
+            ? "1 file couldn’t be added"
+            : "${rejected.length} files couldn’t be added",
         [...rejected, if (good.isNotEmpty || evidence.isNotEmpty) 'Your other files were kept.'],
       );
     } else if (duplicates.isNotEmpty) {
       notice = EvidenceNotice('File already attached', [
-        "${duplicates.first} is already in your list, so it wasn't added again.",
+        "${duplicates.first} is already in your list, so it wasn’t added again.",
       ]);
     } else {
       notice = null;
@@ -313,7 +313,7 @@ class ReportFlowController extends ChangeNotifier {
 
     // Uploads need the draft to exist on the server.
     if (draftId == null && !await _saveDraft(showError: false)) {
-      notice = const EvidenceNotice("Files couldn't be uploaded", [
+      notice = const EvidenceNotice("Files couldn’t be uploaded", [
         'Check your connection and try again.',
       ]);
       _notify();
@@ -361,7 +361,7 @@ class ReportFlowController extends ChangeNotifier {
       if (item.cancelled) return;
       item.state = EvidenceState.failed;
       notice = EvidenceNotice(
-        "1 file couldn't be uploaded",
+        "1 file couldn’t be uploaded",
         [
           e.isNetwork
               ? '${item.name} failed because your connection dropped. Check your signal and try again.'
@@ -462,7 +462,7 @@ class ReportFlowController extends ChangeNotifier {
   // ---- step 3: submit ----------------------------------------------------
 
   /// Saves the latest edits, then submits. On a connection failure the
-  /// "couldn't submit" screen opens and the report stays a draft.
+  /// "couldn’t submit" screen opens and the report stays a draft.
   Future<void> submit() async {
     if (isBusy) return;
     final Map<String, String> early = validateDetails();
