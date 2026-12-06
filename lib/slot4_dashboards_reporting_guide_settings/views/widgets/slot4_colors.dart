@@ -23,4 +23,20 @@ abstract final class Slot4Colors {
 
   /// Placeholders for counts that have not loaded.
   static const Color hiddenCount = Color(0xFFE6E2E1);
+
+  /// The grey note at the bottom of the guide's start screen.
+  static const Color greyTint = Color(0xFFF1F0EF);
+
+  /// Steps not reached yet on the guide's progress bar.
+  static const Color progressTrack = Color(0xFFE9E4E3);
+
+  /// An empty checkbox.
+  static const Color checkboxBorder = Color(0xFFCFCAC9);
+
+  /// A recommended office and the light tiles of the guide.
+  static const Color recommendedTint = Color(0xFFFDEEED);
+  static const Color recommendedBorder = Color(0xFFEFA9A5);
+
+  /// The line between the four steps on the guide's start screen.
+  static const Color stepConnector = Color(0xFFF0C8C5);
 }

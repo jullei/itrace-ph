@@ -64,6 +64,8 @@ class Slot4Card extends StatelessWidget {
       button: onTap != null,
       label: semanticsLabel,
       excludeSemantics: semanticsLabel != null,
+      // The card's own tap, since its parts are hidden from screen readers.
+      onTap: semanticsLabel != null ? onTap : null,
       child: Material(
         color: color,
         shape: RoundedRectangleBorder(
@@ -201,6 +203,7 @@ class _Bell extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
+      onTap: onTap,
       child: SizedBox(
         width: 52,
         height: 52,

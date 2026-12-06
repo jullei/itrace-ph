@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_routes.dart';
+import '../../shared/models/report_form_request.dart';
 import '../../shared/utils/page_opener.dart';
 import '../../shared/utils/reporting_tabs.dart';
 import '../../shared/widgets/reporting_bottom_nav.dart';
@@ -151,7 +152,10 @@ class ReportingDashboardController extends ChangeNotifier {
   Future<void> openDraft() async {
     final DraftSummary? draft = data?.draft;
     if (draft == null) return;
-    await _openThenRefresh(AppRoutes.reportForm, arguments: draft.reportId);
+    await _openThenRefresh(
+      AppRoutes.reportForm,
+      arguments: ReportFormRequest(draftId: draft.reportId),
+    );
   }
 
   /// Opens the Status Timeline of the most recent report (Slot 3).

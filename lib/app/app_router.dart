@@ -15,6 +15,7 @@ import '../slot1_public_access/views/register_view.dart';
 import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/verification_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/reporting_guide_view.dart';
 import '../slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 import '../slot5_incident_management/models/incident_details.dart';
 import '../slot5_incident_management/models/progress_event.dart';
@@ -218,7 +219,7 @@ abstract final class AppRouter {
       case AppRoutes.accessDenied:
         return _page(const AccessDeniedView(), settings);
       case AppRoutes.reportingGuide:
-        return _page(_placeholder(PlaceholderPages.reportingGuide), settings);
+        return _tabPage(const ReportingGuideView(), settings);
 
       default:
         return _page(

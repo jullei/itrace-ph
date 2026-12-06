@@ -40,10 +40,6 @@ abstract final class PlaceholderPages {
     'Add Report',
     reason: 'Reporting-user screens are not built yet.',
   );
-  static const reportingGuide = PlaceholderPage(
-    'Reporting Guide',
-    reason: 'The Reporting User guide (Slot 4) is not built yet.',
-  );
   static const profileSettings = PlaceholderPage(
     'Profile & Settings',
     reason: 'Profile and Settings (Slot 4) is not built yet.',

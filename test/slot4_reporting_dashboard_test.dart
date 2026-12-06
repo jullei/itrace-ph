@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_routes.dart';
+import 'package:itraceph/shared/models/report_form_request.dart';
 import 'package:itraceph/shared/models/report_status.dart';
 import 'package:itraceph/shared/widgets/reporting_bottom_nav.dart';
 import 'package:itraceph/shared/widgets/route_placeholder.dart';
@@ -9,6 +10,7 @@ import 'package:itraceph/slot1_public_access/views/explore_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/models/reporting_dashboard.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/services/reporting_dashboard_source.dart';
+import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_guide_view.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 
 import 'slot1_test_helpers.dart';
@@ -227,7 +229,10 @@ void main() {
       await back(tester);
 
       await tapText(tester, 'Continue your draft');
-      expect(topRoute(tester), (AppRoutes.reportForm, 'sample-draft-1'));
+      expect(topRoute(tester), (
+        AppRoutes.reportForm,
+        const ReportFormRequest(draftId: 'sample-draft-1'),
+      ));
     });
 
     testWidgets('Action needed and Recent activity open the Status Timeline', (
@@ -281,7 +286,6 @@ void main() {
       final Map<String, String> shortcuts = {
         'View & Track\nReports': AppRoutes.myReports,
         'See all': AppRoutes.myReports,
-        'Reporting\nGuide': AppRoutes.reportingGuide,
         'Profile &\nSettings': AppRoutes.profileSettings,
       };
       for (final entry in shortcuts.entries) {
@@ -290,6 +294,11 @@ void main() {
         await back(tester);
         expect(find.byType(ReportingUserDashboardView), findsOneWidget);
       }
+
+      await tapText(tester, 'Reporting\nGuide');
+      expect(find.byType(ReportingGuideView), findsOneWidget);
+      await back(tester);
+      expect(find.byType(ReportingUserDashboardView), findsOneWidget);
     });
 
     testWidgets('Explore opens the public content with Back, no guest tabs', (
@@ -312,8 +321,8 @@ void main() {
     ) async {
       await openDashboard(tester);
       await tapText(tester, 'Guide');
-      expect(topRoute(tester).$1, AppRoutes.reportingGuide);
-      await tester.tap(find.byType(BackButtonIcon).last);
+      expect(find.byType(ReportingGuideView), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(find.byType(ReportingUserDashboardView), findsOneWidget);
 
