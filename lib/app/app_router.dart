@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../shared/constants/app_motion.dart';
 import '../shared/widgets/error_view.dart';
 import '../shared/widgets/route_placeholder.dart';
-import '../slot1_public_access/views/about_view.dart';
-import '../slot1_public_access/views/account_type_view.dart';
-import '../slot1_public_access/views/personnel_login_view.dart';
+import '../slot1_public_access/models/account.dart';
+import '../slot1_public_access/models/explore_tab.dart';
+import '../slot1_public_access/views/account_status_views.dart';
+import '../slot1_public_access/views/explore_view.dart';
+import '../slot1_public_access/views/forgot_password_views.dart';
+import '../slot1_public_access/views/guide_view.dart';
+import '../slot1_public_access/views/login_view.dart';
 import '../slot1_public_access/views/public_dashboard_view.dart';
-import '../slot1_public_access/views/safety_tips_view.dart';
-import '../slot1_public_access/views/scam_alerts_view.dart';
+import '../slot1_public_access/views/register_view.dart';
 import '../slot1_public_access/views/splash_view.dart';
+import '../slot1_public_access/views/verification_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
+import '../slot2_incident_reporting/views/report_flow_view.dart';
 import '../slot5_incident_management/models/incident_details.dart';
 import '../slot5_incident_management/models/progress_event.dart';
 import '../slot5_incident_management/models/report_details.dart';
@@ -50,28 +56,93 @@ abstract final class AppRouter {
       case AppRoutes.splash:
         return _page(const SplashView(), settings);
       case AppRoutes.welcome:
-        return _page(const WelcomeView(), settings);
+        // Splash fades into Welcome.
+        return _fadePage(const WelcomeView(), settings);
+      // Guest tabs (Home, Explore, Guide): switched in place, see _tabPage.
       case AppRoutes.publicDashboard:
-        return _page(const PublicDashboardView(), settings);
+        return _tabPage(const PublicDashboardView(), settings);
       case AppRoutes.scamAlerts:
-        return _page(const ScamAlertsView(), settings);
+        return _tabPage(const ExploreView(), settings);
       case AppRoutes.safetyTips:
-        return _page(const SafetyTipsView(), settings);
+        return _tabPage(
+          const ExploreView(initialTab: ExploreTab.safetyTips),
+          settings,
+        );
       case AppRoutes.about:
-        return _page(const AboutView(), settings);
-      case AppRoutes.accountType:
-        return _page(const AccountTypeView(), settings);
-      case AppRoutes.authorizedPersonnelLogin:
-        return _page(const PersonnelLoginView(), settings);
+        return _tabPage(
+          const ExploreView(initialTab: ExploreTab.about),
+          settings,
+        );
+      case AppRoutes.publicGuide:
+        return _tabPage(const GuideView(), settings);
+
+      // Slot 1 log in and registration. PROTOTYPE: checked against sample
+      // accounts in memory (see the README).
+      case AppRoutes.login:
+        return _page(
+          LoginView(sessionExpired: settings.arguments == true),
+          settings,
+        );
+      case AppRoutes.loginLocked:
+        return _page(
+          LoginLockedView(
+            until: settings.arguments is DateTime
+                ? settings.arguments as DateTime
+                : null,
+          ),
+          settings,
+        );
+      case AppRoutes.accountSuspended:
+        return _page(const AccountSuspendedView(), settings);
+      case AppRoutes.forgotPassword:
+        return _page(const ForgotPasswordView(), settings);
+      case AppRoutes.forgotPasswordCode:
+        return _page(
+          VerificationView.passwordReset(email: _text(settings.arguments)),
+          settings,
+        );
+      case AppRoutes.resetPassword:
+        return _page(
+          ResetPasswordView(email: _text(settings.arguments)),
+          settings,
+        );
+      case AppRoutes.passwordUpdated:
+        return _page(const PasswordUpdatedView(), settings);
+      case AppRoutes.register:
+        return _page(const RegisterView(), settings);
+      case AppRoutes.registerVerify:
+        return _page(_registerVerify(settings.arguments), settings);
+      case AppRoutes.accountCreated:
+        return _page(const AccountCreatedView(), settings);
+      case AppRoutes.registrationRestricted:
+        return _page(
+          RegistrationRestrictedView(reason: _text(settings.arguments)),
+          settings,
+        );
+
+      // Slot 2: Report an Incident. Needs a Reporting User session token.
+      case AppRoutes.reportIncident:
+        return _page(const ReportFlowView(), settings);
+
+      // Slot 4 is not built yet: each role's dashboard is a placeholder.
+      case AppRoutes.reportingUserDashboard:
+        return _page(
+          _placeholder(PlaceholderPages.reportingUserDashboard),
+          settings,
+        );
+      case AppRoutes.adminDashboard:
+        return _page(_placeholder(PlaceholderPages.adminDashboard), settings);
 
       // TEMPORARY: these open without any login check. They must be protected
       // by real authentication before release.
+      // Personnel tabs (Home, Reports, Records, Related, Access): switched
+      // in place, see _tabPage. Screens opened from them slide in.
       case AppRoutes.personnelDashboard:
-        return _page(const PersonnelDashboardView(), settings);
+        return _tabPage(const PersonnelDashboardView(), settings);
       case AppRoutes.incidentReports:
-        return _page(const IncidentReportsView(), settings);
+        return _tabPage(const IncidentReportsView(), settings);
       case AppRoutes.incidentRecords:
-        return _page(const IncidentRecordsView(), settings);
+        return _tabPage(const IncidentRecordsView(), settings);
       case AppRoutes.reportDetail:
         return _page(_reportDetail(settings.arguments), settings);
       case AppRoutes.evidenceReview:
@@ -85,14 +156,9 @@ abstract final class AppRouter {
       case AppRoutes.progressMonitoring:
         return _page(_progressMonitoring(settings.arguments), settings);
       case AppRoutes.relatedIncidents:
-        return _page(const RelatedIncidentsView(), settings);
+        return _tabPage(const RelatedIncidentsView(), settings);
 
       // TODO: Replace these placeholders with the real screens.
-      case AppRoutes.reportingUserLogin:
-        return _page(
-          _placeholder(PlaceholderPages.reportingUserLogin),
-          settings,
-        );
       // Figma 5.11 — Personnel Notifications.
       case AppRoutes.personnelNotifications:
         return _page(const PersonnelNotificationsView(), settings);
@@ -127,12 +193,10 @@ abstract final class AppRouter {
         return _page(_evidenceAccess(settings.arguments), settings);
       // Figma 5.12 — Personnel Access (account, role, permissions, logout).
       case AppRoutes.personnelAccess:
-        return _page(const PersonnelAccessView(), settings);
+        return _tabPage(const PersonnelAccessView(), settings);
       // Route only: no screen links here. A server refusing access would.
       case AppRoutes.accessDenied:
         return _page(const AccessDeniedView(), settings);
-      case AppRoutes.register:
-        return _page(_placeholder(PlaceholderPages.register), settings);
       case AppRoutes.reportingGuide:
         return _page(_placeholder(PlaceholderPages.reportingGuide), settings);
 
@@ -247,6 +311,16 @@ abstract final class AppRouter {
         : EvidenceAccessView(access: access);
   }
 
+  /// The code screen needs the form's details; without them, the form.
+  static Widget _registerVerify(Object? details) {
+    return details is RegistrationDetails
+        ? VerificationView.registration(details: details)
+        : const RegisterView();
+  }
+
+  /// A text argument, or empty text when there is none.
+  static String _text(Object? argument) => argument is String ? argument : '';
+
   static Widget _placeholder(PlaceholderPage page) =>
       RoutePlaceholder(title: page.title);
 
@@ -257,6 +331,47 @@ abstract final class AppRouter {
     return MaterialPageRoute<dynamic>(
       builder: (_) => screen,
       settings: settings,
+    );
+  }
+
+  static PageRouteBuilder<dynamic> _fadePage(
+    Widget screen,
+    RouteSettings settings,
+  ) {
+    return PageRouteBuilder<dynamic>(
+      settings: settings,
+      transitionDuration: AppMotion.slow,
+      reverseTransitionDuration: AppMotion.medium,
+      pageBuilder: (context, animation, secondaryAnimation) => screen,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(
+            opacity: CurvedAnimation(parent: animation, curve: AppMotion.curve),
+            child: child,
+          ),
+    );
+  }
+
+  /// A bottom-bar tab or a home screen. Apps switch tabs in place: only the
+  /// content changes, with a quick fade, and the bottom bar stays exactly
+  /// where it is. A slide here made every tab look like the next slide of a
+  /// presentation. No swipe-back either, as tabs are not a stack of pages.
+  ///
+  /// Every other screen (details, forms, Log in) uses [_page]: the phone's
+  /// own slide, with swipe-back on iPhone.
+  static PageRouteBuilder<dynamic> _tabPage(
+    Widget screen,
+    RouteSettings settings,
+  ) {
+    return PageRouteBuilder<dynamic>(
+      settings: settings,
+      transitionDuration: AppMotion.fast,
+      reverseTransitionDuration: AppMotion.fast,
+      pageBuilder: (context, animation, secondaryAnimation) => screen,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          FadeTransition(
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+            child: child,
+          ),
     );
   }
 }
