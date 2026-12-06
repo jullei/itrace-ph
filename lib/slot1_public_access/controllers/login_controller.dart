@@ -10,9 +10,8 @@ import '../services/account_service.dart';
 import '../utils/form_rules.dart';
 
 /// Handles the one Log In page for every role (Figma 1.2).
-///
-/// PROTOTYPE: the email and password are checked against sample accounts in
-/// memory. Nothing is sent or saved.
+/// Accounts come from [AccountService]: the real Supabase service, or the
+/// demo service when the app runs without a backend.
 class LoginController extends ChangeNotifier {
   LoginController(
     this._navigator, {
@@ -166,7 +165,15 @@ class LoginController extends ChangeNotifier {
         await _pages.open(AppRoutes.adminDashboard);
       case AccountRole.authorizedOfficer:
         final String? personnelId = await _personnelAuth.signIn();
-        if (personnelId == null) return;
+                if (personnelId == null) {
+          // Do not leave a half-open session behind with no message.
+          await _accounts.logOut();
+          _showProblem(
+            'We could not start your officer session. Please try again.',
+          );
+          _notify();
+          return;
+        }
         _session()?.start(personnelId, profile: profile);
         await _pages.open(AppRoutes.personnelDashboard);
     }

@@ -6,7 +6,7 @@ import '../models/account.dart';
 import '../models/banner_message.dart';
 import '../services/account_service.dart';
 import '../utils/form_rules.dart';
-
+import 'verification_controller.dart';
 /// The fields of the Create Account form.
 enum RegisterField {
   firstName,
@@ -65,6 +65,7 @@ class RegisterController extends ChangeNotifier {
   bool _isLeaving = false;
   bool _isBusy = false;
   bool _isDisposed = false;
+    int _codeAgeSeconds = 0;
 
   BannerMessage? get banner => _banner;
   String? errorOf(RegisterField field) => _errors[field];
@@ -181,7 +182,10 @@ class RegisterController extends ChangeNotifier {
     if (!canContinue) return _finish(_banner != null);
     _notify();
 
-    await _pages.open(AppRoutes.registerVerify, arguments: details);
+    await _pages.open(
+      AppRoutes.registerVerify,
+      arguments: details.withCodeAge(_codeAgeSeconds),
+    );
     return false;
   }
 
@@ -192,8 +196,18 @@ class RegisterController extends ChangeNotifier {
 
   /// Sends the code before the code page opens. A code sent less than a
   /// minute ago is still valid, so the page opens with it.
+  /// Sends the code before the code page opens. A code sent less than a
+  /// minute ago is still valid, so the page opens with it, and its
+  /// countdowns start from that code's real age.
   Future<bool> _sendCode(RegistrationDetails details) async {
-    await _accounts.sendRegistrationCode(details);
+    final CodeRequest answer = await _accounts.sendRegistrationCode(details);
+    _codeAgeSeconds = switch (answer) {
+      CodeTooSoon(:final seconds) =>
+        (VerificationController.resendWaitSeconds - seconds)
+            .clamp(0, VerificationController.resendWaitSeconds)
+            .toInt(),
+      CodeSent() => 0,
+    };
     return true;
   }
 

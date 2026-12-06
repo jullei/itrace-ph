@@ -35,7 +35,11 @@ class SupabaseAccountService implements AccountService {
 
   static String _key(String email) => email.trim().toLowerCase();
 
-  /// SMS codes need an SMS provider, which is not set up yet.
+  /// SMS NOTE: kept off on purpose. Real SMS needs an SMS provider (cost per
+  /// message, possible PH sender registration), server-side sending and
+  /// checking of the code, and a schema change so a phone-verified Reporting
+  /// User is allowed (see ck_users_reporter_verified). Until that exists and
+  /// is tested end to end, the "use SMS instead" option stays hidden.
   @override
   bool get canSendSms => false;
 
@@ -88,9 +92,17 @@ class SupabaseAccountService implements AccountService {
       rethrow;
     }
     switch (signedIn['status']) {
-      case 'ok':
+            case 'ok':
+        final AccountRole? role = _role(signedIn['role']);
+        if (role == null) {
+          // The UFD sends an unknown role to Access Denied.
+          await _signOutQuietly();
+          throw const AccountServiceFailure(
+            'This account cannot be used to log in. Contact the iTracePH '
+            'Admin at itraceph.support@gmail.com.',
+          );
+        }
         await _openBackendSession();
-        final AccountRole role = _role(signedIn['role']);
         return LogInSucceeded(
           role,
           profile: AccountProfile(
@@ -391,9 +403,10 @@ class SupabaseAccountService implements AccountService {
       DateTime.tryParse(value as String? ?? '')?.toLocal() ??
       DateTime.now().add(const Duration(minutes: 15));
 
-  static AccountRole _role(Object? value) => switch (value) {
+    static AccountRole? _role(Object? value) => switch (value) {
+    'reporting_user' => AccountRole.reportingUser,
     'authorized_officer' => AccountRole.authorizedOfficer,
     'admin' => AccountRole.admin,
-    _ => AccountRole.reportingUser,
+    _ => null,
   };
 }
