@@ -5,6 +5,8 @@ import 'app/itrace_app.dart';
 import 'shared/config/backend_config.dart';
 import 'slot1_public_access/services/account_service.dart';
 import 'slot1_public_access/services/supabase_account_service.dart';
+import 'slot4_dashboards_reporting_guide_settings/services/reporting_dashboard_source.dart';
+import 'slot4_dashboards_reporting_guide_settings/services/supabase_reporting_dashboard_source.dart';
 
 /// Entry point of iTrace PH. Keep this file small.
 Future<void> main() async {
@@ -22,6 +24,9 @@ Future<void> main() async {
       ),
     );
     accountService = SupabaseAccountService(Supabase.instance.client);
+    reportingDashboardSource = SupabaseReportingDashboardSource(
+      Supabase.instance.client,
+    );
   }
   runApp(const ITraceApp());
 }

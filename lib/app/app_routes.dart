@@ -26,10 +26,24 @@ abstract final class AppRoutes {
   static const String accountCreated = '/register/done';
   static const String registrationRestricted = '/register/restricted';
 
-  // Slot 4: where each role lands after logging in.
+  // Slot 2: the report form. Arguments: a draft's report id to continue
+  // it, or nothing for a new report.
+  static const String reportForm = '/report-form';
+
+  // Slot 3. Status Timeline arguments: the report id.
+  static const String myReports = '/my-reports';
+  static const String statusTimeline = '/status-timeline';
+  static const String reportingNotifications = '/notifications';
+
+  // Slot 4: where each role lands after logging in. The Reporting User
+  // Dashboard takes the AccountProfile from the log in as its arguments.
   static const String reportingUserDashboard = '/reporting-user-dashboard';
   static const String adminDashboard = '/admin-dashboard';
   static const String reportingGuide = '/reporting-guide';
+  static const String profileSettings = '/profile-settings';
+
+  /// The public Explore content, opened from a dashboard while logged in.
+  static const String signedInExplore = '/explore';
 
   // Slot 5.
   static const String personnelDashboard = '/personnel-dashboard';
