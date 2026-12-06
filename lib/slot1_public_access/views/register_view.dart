@@ -298,7 +298,6 @@ class _RegisterViewState extends State<RegisterView> {
           label: 'City / Municipality',
           controller: _controller.city,
           hint: 'Select city or municipality',
-          helper: 'Metro Manila (NCR) cities only',
           isRequired: true,
           readOnly: true,
           onTap: () => _pickFrom(
