@@ -10,7 +10,9 @@ import 'package:itraceph/app/app_theme.dart';
 import 'package:itraceph/shared/models/report_status.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
 import 'package:itraceph/shared/widgets/status_pill.dart';
-import 'package:itraceph/slot1_public_access/views/personnel_login_view.dart';
+import 'package:itraceph/slot1_public_access/services/account_service.dart';
+import 'package:itraceph/slot1_public_access/views/login_view.dart';
+import 'package:itraceph/slot1_public_access/views/widgets/auth_text_field.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_notifications_view.dart';
@@ -48,13 +50,32 @@ Future<void> openDashboard(
       onGenerateRoute: AppRouter.onGenerateRoute,
       onGenerateInitialRoutes: (_) => [
         AppRouter.onGenerateRoute(
-          const RouteSettings(name: AppRoutes.authorizedPersonnelLogin),
+          const RouteSettings(name: AppRoutes.login),
         ),
       ],
     ),
   );
   await tester.pumpAndSettle();
 
+  // The sample Authorized Officer account (README, Slot 1).
+  await tester.enterText(
+    find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) => widget is AuthTextField && widget.label == 'Email address',
+      ),
+      matching: find.byType(TextField),
+    ),
+    'j.reyes@email.com',
+  );
+  await tester.enterText(
+    find.descendant(
+      of: find.byWidgetPredicate(
+        (widget) => widget is AuthTextField && widget.label == 'Password',
+      ),
+      matching: find.byType(TextField),
+    ),
+    'Demo@1234',
+  );
   final Finder logIn = find.widgetWithText(FilledButton, 'Log in');
   await tester.ensureVisible(logIn);
   await tester.pumpAndSettle();
@@ -86,13 +107,16 @@ Future<void> show(WidgetTester tester, Finder target) async {
 }
 
 void main() {
+  // Failed log-ins in one test must not lock the account in the next.
+  setUp(() => accountService = DemoAccountService());
+
   testWidgets('Opens once from the login, and back returns there', (
     tester,
   ) async {
     await openDashboard(tester);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.byType(PersonnelLoginView), findsOneWidget);
+    expect(find.byType(LoginView), findsOneWidget);
     expect(
       find.byType(PersonnelDashboardView, skipOffstage: false),
       findsNothing,

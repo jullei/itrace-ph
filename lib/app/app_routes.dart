@@ -1,10 +1,37 @@
 /// All route names live here so they are never typed by hand in views.
 abstract final class AppRoutes {
+  // Slot 1: landing, public dashboard, log in and registration.
   static const String splash = '/';
   static const String welcome = '/welcome';
-  static const String accountType = '/account-type';
-  static const String reportingUserLogin = '/login/reporting-user';
-  static const String authorizedPersonnelLogin = '/login/authorized-personnel';
+  static const String publicDashboard = '/public-dashboard';
+
+  /// The Explore page opens on one of its three tabs.
+  static const String scamAlerts = '/scam-alerts';
+  static const String safetyTips = '/safety-tips';
+  static const String about = '/about';
+
+  /// The public Guide page (Get started · File a report).
+  static const String publicGuide = '/guide';
+
+  /// One log-in page for every role.
+  static const String login = '/login';
+  static const String loginLocked = '/login/locked';
+  static const String accountSuspended = '/login/suspended';
+  static const String forgotPassword = '/forgot-password';
+  static const String forgotPasswordCode = '/forgot-password/code';
+  static const String resetPassword = '/forgot-password/new-password';
+  static const String passwordUpdated = '/forgot-password/done';
+  static const String register = '/register';
+  static const String registerVerify = '/register/verify';
+  static const String accountCreated = '/register/done';
+  static const String registrationRestricted = '/register/restricted';
+
+  // Slot 4: where each role lands after logging in.
+  static const String reportingUserDashboard = '/reporting-user-dashboard';
+  static const String adminDashboard = '/admin-dashboard';
+  static const String reportingGuide = '/reporting-guide';
+
+  // Slot 5.
   static const String personnelDashboard = '/personnel-dashboard';
   static const String personnelNotifications = '/personnel-notifications';
   static const String incidentReports = '/incident-reports';
@@ -20,6 +47,9 @@ abstract final class AppRoutes {
   static const String progressMonitoring = '/progress-monitoring';
   static const String incidentHistory = '/incident-history';
   static const String incidentRecords = '/incident-records';
+  static const String personnelAccess = '/personnel-access';
+
+  // Slot 6.
   static const String relatedIncidents = '/related-incidents';
   static const String compareReports = '/compare-reports';
   static const String caseDetails = '/case-details';
@@ -27,11 +57,4 @@ abstract final class AppRoutes {
   static const String reportAccess = '/report-access';
   static const String accessDenied = '/access-denied';
   static const String evidenceAccess = '/evidence-access';
-  static const String register = '/register';
-  static const String publicDashboard = '/public-dashboard';
-  static const String scamAlerts = '/scam-alerts';
-  static const String safetyTips = '/safety-tips';
-  static const String about = '/about';
-  static const String reportingGuide = '/reporting-guide';
-  static const String personnelAccess = '/personnel-access';
 }
