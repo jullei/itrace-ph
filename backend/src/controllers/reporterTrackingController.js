@@ -1,0 +1,17 @@
+const model = require('../models/reporterTrackingModel');
+const { HttpError } = require('../errors');
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res)).catch(next);
+const id=req=>{if(!UUID.test(req.params.id))throw new HttpError(400,'invalid_id');return req.params.id;};
+exports.list=wrap(async(req,res)=>{const offset=Math.max(0,Number.parseInt(req.query.offset,10)||0);const limit=Math.min(50,Math.max(1,Number.parseInt(req.query.limit,10)||20));const status=typeof req.query.status==='string'?req.query.status:null;res.json(await model.list(req.reporter,{status,offset,limit}));});
+exports.deleteDraft=wrap(async(req,res)=>res.json(await model.deleteDraft(req.reporter,id(req))));
+exports.timeline=wrap(async(req,res)=>res.json(await model.timeline(req.reporter,id(req))));
+exports.evidence=wrap(async(req,res)=>res.json(await model.evidence(req.reporter,id(req))));
+exports.outcome=wrap(async(req,res)=>res.json(await model.outcome(req.reporter,id(req))));
+exports.withdraw=wrap(async(req,res)=>res.json(await model.withdraw(req.reporter,id(req))));
+exports.evidenceRequest=wrap(async(req,res)=>res.json(await model.request(req.reporter,id(req))));
+exports.evidenceResponse=wrap(async(req,res)=>{const b=req.body||{};if(!UUID.test(String(b.request_id||'')))throw new HttpError(400,'invalid_request_id');const note=typeof b.note==='string'?b.note:'';if(note.length>1000)throw new HttpError(400,'note_too_long');const files=Array.isArray(b.files)?b.files:[];if(files.length>5)throw new HttpError(400,'too_many_files');res.status(201).json(await model.submitResponse(req.reporter,id(req),{requestId:b.request_id,note,files}));});
+exports.notifications=wrap(async(req,res)=>{const notifications=await model.notifications(req.reporter);res.json({notifications,unread_count:notifications.filter(n=>!n.read_at).length});});
+exports.markAllRead=wrap(async(req,res)=>res.json({marked_read:await model.markAllRead(req.reporter)}));
+exports.markRead=wrap(async(req,res)=>{if(!UUID.test(req.params.id))throw new HttpError(400,'invalid_id');res.json(await model.markRead(req.reporter,req.params.id));});
+exports.notificationDetail=wrap(async(req,res)=>{if(!UUID.test(req.params.id))throw new HttpError(400,'invalid_id');res.json(await model.notificationDetail(req.reporter,req.params.id));});

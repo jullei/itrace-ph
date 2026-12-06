@@ -31,6 +31,17 @@ abstract final class AppRoutes {
   static const String adminDashboard = '/admin-dashboard';
   static const String reportingGuide = '/reporting-guide';
 
+  // Slot 3: Reporting User report tracking.
+  static const String myReports = '/my-reports';
+  static const String profileSettings = '/profile-settings';
+  static const String reportTimeline = '/report-timeline';
+  static const String reportForm = '/report-form';
+  static const String notificationDetail = '/notification-detail';
+  static const String addMoreEvidence = '/add-more-evidence';
+  static const String evidenceList = '/evidence-list';
+  static const String reportOutcome = '/report-outcome';
+  static const String reporterNotifications = '/reporter-notifications';
+
   // Slot 5.
   static const String personnelDashboard = '/personnel-dashboard';
   static const String personnelNotifications = '/personnel-notifications';
