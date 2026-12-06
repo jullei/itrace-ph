@@ -18,11 +18,12 @@ void _backToWelcome(BuildContext context) {
   );
 }
 
-//Login Locked: 3 failed attempts, a 15-minute lockout.
+/// Figma 1.2.5 Login Locked: 3 failed attempts, a 15-minute lockout.
 class LoginLockedView extends StatefulWidget {
-  const LoginLockedView({super.key, required this.email});
+  const LoginLockedView({super.key, required this.until});
 
-  final String email;
+  /// When the lock ends, as the server reported it.
+  final DateTime? until;
 
   @override
   State<LoginLockedView> createState() => _LoginLockedViewState();
@@ -36,7 +37,7 @@ class _LoginLockedViewState extends State<LoginLockedView> {
     super.initState();
     _controller = LoginLockedController(
       Navigator.of(context),
-      email: widget.email,
+      until: widget.until,
     );
   }
 
@@ -105,6 +106,7 @@ class _LoginLockedViewState extends State<LoginLockedView> {
   }
 }
 
+/// The prototype cannot send email, so it shows where to write.
 void _showSupport(BuildContext context) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -113,7 +115,7 @@ void _showSupport(BuildContext context) {
     );
 }
 
-/// Account Suspended.
+/// Figma 1.2.6 Account Suspended.
 class AccountSuspendedView extends StatelessWidget {
   const AccountSuspendedView({super.key});
 
@@ -136,7 +138,7 @@ class AccountSuspendedView extends StatelessWidget {
   }
 }
 
-/// Registration Restricted.
+/// Figma 1.3.9 Registration Restricted.
 class RegistrationRestrictedView extends StatelessWidget {
   const RegistrationRestrictedView({super.key, required this.reason});
 
@@ -193,7 +195,7 @@ class RegistrationRestrictedView extends StatelessWidget {
   }
 }
 
-/// Account Created.
+/// Figma 1.4.7 Account Created.
 class AccountCreatedView extends StatelessWidget {
   const AccountCreatedView({super.key});
 
@@ -217,7 +219,7 @@ class AccountCreatedView extends StatelessWidget {
   }
 }
 
-/// Password Updated.
+/// Figma 1.5.12 Password Updated.
 class PasswordUpdatedView extends StatelessWidget {
   const PasswordUpdatedView({super.key});
 

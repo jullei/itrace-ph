@@ -32,6 +32,13 @@ abstract final class AppColors {
   static const Color statusInfoBackground = Color(0xFFE3EEFB);
   static const Color statusInfoText = Color(0xFF1F4E8C);
 
+  // Slot 1 (Main Figma). No color style names in Figma.
+  /// Disabled text on the Resend button and the SMS / email switch.
+  static const Color stoneGrey = Color(0xFF8F8684);
+
+  /// Splash gradient, end color.
+  static const Color splashDark = Color(0xFF5E1514);
+
   // Roles used by the theme.
   static const Color primary = burgundy;
   static const Color background = mistWhite;

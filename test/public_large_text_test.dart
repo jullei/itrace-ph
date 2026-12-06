@@ -14,7 +14,10 @@ const Map<String, String> screens = {
   'Splash': AppRoutes.splash,
   'Welcome': AppRoutes.welcome,
   'Public Dashboard': AppRoutes.publicDashboard,
-  'Personnel Login': AppRoutes.authorizedPersonnelLogin,
+  'Log In': AppRoutes.login,
+  'Create account': AppRoutes.register,
+  'Explore': AppRoutes.scamAlerts,
+  'Guide': AppRoutes.publicGuide,
 };
 
 const Map<String, Size> sizes = {

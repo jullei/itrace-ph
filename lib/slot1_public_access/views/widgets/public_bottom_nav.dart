@@ -1,126 +1,91 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
-import '../../../shared/constants/app_text_styles.dart';
+import '../../../shared/constants/app_type.dart';
 
 /// The tabs that can be the current page.
-enum PublicNavTab { home, explore }
+enum PublicNavTab { home, explore, guide }
 
-/// Bottom navigation for guests.
+/// Bottom navigation for guests: Home, Explore, Guide and Log in.
 ///
 /// The selected tab needs no callback, because its page is already open.
+/// Log in is never selected: it opens the Log In page.
 class PublicBottomNav extends StatelessWidget {
   const PublicBottomNav({
     super.key,
     required this.selectedTab,
     this.onHome,
     this.onExplore,
-    required this.onGuide,
+    this.onGuide,
     required this.onLogIn,
   });
 
   final PublicNavTab selectedTab;
   final VoidCallback? onHome;
   final VoidCallback? onExplore;
-  final VoidCallback onGuide;
+  final VoidCallback? onGuide;
   final VoidCallback onLogIn;
 
   @override
   Widget build(BuildContext context) {
-    // Figma leaves 16 below the items. Use more if the phone needs it.
-    final double bottomSpace = max(16, MediaQuery.paddingOf(context).bottom);
+    final List<VoidCallback?> actions = [onHome, onExplore, onGuide, onLogIn];
 
-    return Material(
-      color: AppColors.pureWhite,
-      child: Container(
-        height: 60 + bottomSpace,
-        padding: EdgeInsets.only(top: 8, bottom: bottomSpace),
-        // Drawn on top, so the line does not push the items down.
-        foregroundDecoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.softGrey)),
-        ),
-        // Keeps the labels inside the bar when the phone uses large text.
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.2,
-          child: Row(
-            children: [
-              _NavItem(
-                label: 'Home',
-                icon: 'nav_home',
-                isSelected: selectedTab == PublicNavTab.home,
-                onTap: onHome,
-              ),
-              _NavItem(
-                label: 'Explore',
-                icon: 'nav_explore',
-                isSelected: selectedTab == PublicNavTab.explore,
-                onTap: onExplore,
-              ),
-              _NavItem(label: 'Guide', icon: 'nav_guide', onTap: onGuide),
-              _NavItem(label: 'Log in', icon: 'nav_login', onTap: onLogIn),
-            ],
-          ),
-        ),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.softGrey)),
       ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.label,
-    required this.icon,
-    this.isSelected = false,
-    this.onTap,
-  });
-
-  final String label;
-  final String icon;
-  final bool isSelected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color = isSelected ? AppColors.burgundy : AppColors.textMuted;
-
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: isSelected,
-        child: InkWell(
-          onTap: onTap,
-          child: Center(
-            child: Container(
-              width: 68,
-              height: 52,
-              padding: const EdgeInsets.only(top: 6),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.paleBlush : null,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Column(
-                children: [
-                  Image.asset(
-                    'assets/icons/$icon.png',
-                    width: 22,
-                    height: 22,
-                    color: color,
-                    excludeFromSemantics: true,
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: AppTextStyles.navLabel.copyWith(
-                      color: color,
-                      fontWeight: isSelected ? FontWeight.w600 : null,
-                    ),
-                  ),
-                ],
+      // Keeps the labels inside the bar when the phone uses large text.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: NavigationBarTheme(
+          data: NavigationBarThemeData(
+            backgroundColor: AppColors.pureWhite,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            height: 68,
+            indicatorColor: AppColors.paleBlush,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            iconTheme: WidgetStateProperty.resolveWith(
+              (states) => IconThemeData(
+                size: 22,
+                color: states.contains(WidgetState.selected)
+                    ? AppColors.burgundy
+                    : AppColors.textMuted,
               ),
             ),
+            labelTextStyle: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? AppType.nav.copyWith(
+                      color: AppColors.burgundy,
+                      fontWeight: FontWeight.w600,
+                    )
+                  : AppType.nav.copyWith(color: AppColors.textMuted),
+            ),
+          ),
+          child: NavigationBar(
+            selectedIndex: selectedTab.index,
+            onDestinationSelected: (index) => actions[index]?.call(),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.search_rounded),
+                selectedIcon: Icon(Icons.search_rounded),
+                label: 'Explore',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.menu_book_outlined),
+                selectedIcon: Icon(Icons.menu_book_rounded),
+                label: 'Guide',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.login_rounded),
+                label: 'Log in',
+              ),
+            ],
           ),
         ),
       ),

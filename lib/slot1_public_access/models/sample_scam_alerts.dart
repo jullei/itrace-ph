@@ -1,6 +1,8 @@
 import 'scam_alert.dart';
 
-/// SAMPLE DATA copied from Figma. These are not real or live reports.
+/// SAMPLE DATA copied from Figma 1.6.1. These are not real or live reports.
+///
+/// Listed in the order of the Explore page.
 const List<ScamAlert> sampleScamAlerts = [
   ScamAlert(
     reference: 'ITP-2026-0120',
@@ -10,19 +12,21 @@ const List<ScamAlert> sampleScamAlerts = [
     summary:
         'Fake bank texts claim your account is locked and link to lookalike '
         'portals.',
-    postedLabel: 'Nov 18, 2026',
+    updatedLabel: 'Nov 18, 2026',
     reportCount: 128,
+    recency: 1,
   ),
   ScamAlert(
     reference: 'ITP-2026-0132',
     category: ScamAlertCategory.onlineShopping,
     status: ScamAlertStatus.verified,
-    title: 'Online selling scam',
+    title: 'Fake seller after payment',
     summary:
         'Sellers cut contact right after buyers send e-wallet or bank '
         'transfers.',
-    postedLabel: '12 min ago',
+    updatedLabel: '12 min ago',
     reportCount: 94,
+    recency: 0,
   ),
   ScamAlert(
     reference: 'ITP-2026-0116',
@@ -32,8 +36,9 @@ const List<ScamAlert> sampleScamAlerts = [
     summary:
         'Account takeover attempts targeting instant transfer reference '
         'details.',
-    postedLabel: 'Nov 16, 2026',
+    updatedLabel: 'Nov 16, 2026',
     reportCount: 61,
+    recency: 2,
   ),
   ScamAlert(
     reference: 'ITP-2026-0108',
@@ -42,7 +47,8 @@ const List<ScamAlert> sampleScamAlerts = [
     title: 'Impersonation call & OTP prompt',
     summary:
         'Callers pose as bank or agency support asking for one-time codes.',
-    postedLabel: 'Nov 14, 2026',
+    updatedLabel: 'Nov 14, 2026',
     reportCount: 37,
+    recency: 3,
   ),
 ];

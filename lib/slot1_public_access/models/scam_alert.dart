@@ -37,8 +37,9 @@ class ScamAlert {
     required this.status,
     required this.title,
     required this.summary,
-    required this.postedLabel,
+    required this.updatedLabel,
     required this.reportCount,
+    required this.recency,
   });
 
   final String reference;
@@ -47,7 +48,10 @@ class ScamAlert {
   final String title;
   final String summary;
 
-  /// When it was posted, as text, for example "12 min ago".
-  final String postedLabel;
+  /// When it was last updated, as text, for example "12 min ago".
+  final String updatedLabel;
   final int reportCount;
+
+  /// 0 for the most recently updated alert, 1 for the next, and so on.
+  final int recency;
 }
