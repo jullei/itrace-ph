@@ -96,6 +96,7 @@ class RegistrationDetails {
     required this.password,
     this.pushNotifications = false,
     this.emailNotifications = false,
+    this.codeAgeSeconds = 0,
   });
 
   final String firstName;
@@ -109,6 +110,26 @@ class RegistrationDetails {
   final String password;
   final bool pushNotifications;
   final bool emailNotifications;
+
+  /// How many seconds ago the registration code was sent when the code page
+  /// opens. It is 0 for a fresh code, and larger when the server says a code
+  /// was sent less than a minute ago, so the countdowns match that code.
+  final int codeAgeSeconds;
+
+  RegistrationDetails withCodeAge(int seconds) => RegistrationDetails(
+    firstName: firstName,
+    middleName: middleName,
+    surname: surname,
+    birthdate: birthdate,
+    sex: sex,
+    email: email,
+    contactNumber: contactNumber,
+    city: city,
+    password: password,
+    pushNotifications: pushNotifications,
+    emailNotifications: emailNotifications,
+    codeAgeSeconds: seconds,
+  );
 }
 
 /// Where a registration code is sent.
