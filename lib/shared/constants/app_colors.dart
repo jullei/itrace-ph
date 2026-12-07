@@ -33,7 +33,7 @@ abstract final class AppColors {
   static const Color statusInfoText = Color(0xFF1F4E8C);
 
   // Slot 1 (Main Figma). No color style names in Figma.
-  /// Disabled text on the Resend button and the SMS / email switch.
+  /// Disabled text on the Resend button.
   static const Color stoneGrey = Color(0xFF8F8684);
 
   /// Splash gradient, end color.

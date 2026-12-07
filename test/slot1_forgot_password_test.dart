@@ -88,7 +88,7 @@ void main() {
       await sendCode(tester, 'gabrielle.lim');
       expect(
         errorOf(tester, 'Email address'),
-        'Enter a valid email address, like name@gmail.com.',
+        'Enter a valid email address.',
       );
       expect(find.byType(VerificationView), findsNothing);
     });

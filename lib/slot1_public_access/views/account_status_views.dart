@@ -209,7 +209,7 @@ class RegistrationRestrictedView extends StatelessWidget {
   }
 }
 
-/// Figma 1.4.7 Account Created.
+/// Figma 1.4.5 Account Created.
 class AccountCreatedView extends StatelessWidget {
   const AccountCreatedView({super.key});
 

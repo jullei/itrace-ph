@@ -17,8 +17,8 @@ import 'widgets/scam_alert_card.dart';
 import 'widgets/segmented_tabs.dart';
 
 /// Figma 1.6 Explore: Scam Alerts and Updates, Safety Tips and About
-/// iTracePH, as three tabs of one page. Content fades between tabs and
-/// filters.
+/// iTracePH, as three tabs of one page. Tab pages slide horizontally; filters
+/// fade between their results.
 class ExploreView extends StatefulWidget {
   const ExploreView({
     super.key,
@@ -38,6 +38,7 @@ class ExploreView extends StatefulWidget {
 
 class _ExploreViewState extends State<ExploreView> {
   late final ExploreController _controller;
+  int _slideDirection = 1;
 
   @override
   void initState() {
@@ -52,6 +53,11 @@ class _ExploreViewState extends State<ExploreView> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _selectTab(ExploreTab tab) {
+    _slideDirection = tab.index > _controller.tab.index ? 1 : -1;
+    _controller.selectTab(tab);
   }
 
   @override
@@ -75,9 +81,10 @@ class _ExploreViewState extends State<ExploreView> {
             values: ExploreTab.values,
             labelOf: (tab) => tab.label,
             selected: _controller.tab,
-            onSelected: _controller.selectTab,
+            onSelected: _selectTab,
           ),
-          FadeSwitcher(
+          TabPageSwitcher(
+            direction: _slideDirection,
             child: KeyedSubtree(
               key: ValueKey<ExploreTab>(_controller.tab),
               child: switch (_controller.tab) {

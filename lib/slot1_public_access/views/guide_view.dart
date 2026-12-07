@@ -11,7 +11,7 @@ import 'widgets/public_bottom_nav.dart';
 import 'widgets/segmented_tabs.dart';
 
 /// Figma 1.7 Guide: Get started and File a report, as two tabs. The steps
-/// fade between tabs and the buttons stay at the bottom of the screen.
+/// slide between tabs and the buttons stay at the bottom of the screen.
 class GuideView extends StatefulWidget {
   const GuideView({super.key});
 
@@ -21,6 +21,7 @@ class GuideView extends StatefulWidget {
 
 class _GuideViewState extends State<GuideView> {
   late final GuideController _controller;
+  int _slideDirection = 1;
 
   @override
   void initState() {
@@ -32,6 +33,11 @@ class _GuideViewState extends State<GuideView> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _selectTab(GuideTab tab) {
+    _slideDirection = tab.index > _controller.tab.index ? 1 : -1;
+    _controller.selectTab(tab);
   }
 
   @override
@@ -49,7 +55,8 @@ class _GuideViewState extends State<GuideView> {
             onLogIn: _controller.logIn,
           ),
           footer: [
-            FadeSwitcher(
+            TabPageSwitcher(
+              direction: _slideDirection,
               child: Column(
                 key: ValueKey<GuideTab>(tab),
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,9 +90,10 @@ class _GuideViewState extends State<GuideView> {
               values: GuideTab.values,
               labelOf: (tab) => tab.label,
               selected: tab,
-              onSelected: _controller.selectTab,
+              onSelected: _selectTab,
             ),
-            FadeSwitcher(
+            TabPageSwitcher(
+              direction: _slideDirection,
               child: Column(
                 key: ValueKey<GuideTab>(tab),
                 crossAxisAlignment: CrossAxisAlignment.stretch,
