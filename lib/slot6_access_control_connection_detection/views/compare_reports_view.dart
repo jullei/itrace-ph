@@ -8,6 +8,7 @@ import '../../shared/widgets/personnel_top_bar.dart';
 import '../../slot5_incident_management/views/widgets/action_button.dart';
 import '../controllers/compare_reports_controller.dart';
 import '../models/report_comparison.dart';
+import '../services/slot6_live.dart';
 import 'related_links_session_holder.dart';
 import 'widgets/compare_header_card.dart';
 import 'widgets/comparison_table.dart';
@@ -52,15 +53,25 @@ class _CompareReportsViewState extends State<CompareReportsView>
     super.dispose();
   }
 
-  void _dismiss() =>
-      controller.dismiss(askReason: () => DismissReasonSheet.show(context));
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _dismiss() => controller.dismiss(
+    askReason: () => DismissReasonSheet.show(context),
+    onError: _showError,
+  );
 
   void _confirmLink() => controller.confirmLink(
+    onError: _showError,
     confirm: () => ConfirmLinkSheet.show(
       context,
       thisReference: controller.comparison.thisReference,
       matchReference: controller.comparison.matchReference,
-      incidentCase: controller.existingCase!,
+      incidentCase: controller.existingCase,
     ),
   );
 
@@ -95,8 +106,12 @@ class _CompareReportsViewState extends State<CompareReportsView>
                 const SizedBox(height: PersonnelSizes.space12),
                 ComparisonTable(fields: comparison.fields),
                 const SizedBox(height: PersonnelSizes.space16),
-                const DemoNote(message: 'Demo only. Decisions are not saved.'),
-                const SizedBox(height: PersonnelSizes.space16),
+                if (!slot6IsLive) ...[
+                  const DemoNote(
+                    message: 'Demo only. Decisions are not saved.',
+                  ),
+                  const SizedBox(height: PersonnelSizes.space16),
+                ],
                 DecisionButtons(
                   first: ActionButton(label: 'Dismiss', onTap: _dismiss),
                   // Figma 6.3. Needs the match's existing case.
