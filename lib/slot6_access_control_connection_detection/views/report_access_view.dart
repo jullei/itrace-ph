@@ -10,6 +10,7 @@ import '../../slot5_incident_management/models/evidence_file.dart';
 import '../../slot5_incident_management/views/widgets/evidence_preview_sheet.dart';
 import '../controllers/report_access_controller.dart';
 import '../models/evidence_item.dart';
+import '../services/slot6_live.dart';
 import '../models/report_access.dart';
 import 'widgets/access_note_card.dart';
 import 'widgets/anonymous_notice.dart';
@@ -65,6 +66,7 @@ class _ReportAccessViewState extends State<ReportAccessView> {
         type: item.kind.typeLabel,
         // Figma gives no upload date; the sheet does not show it.
         uploadedLabel: widget.report.longDate,
+        storageKey: item.storageKey,
       ),
     ),
   );
@@ -104,7 +106,8 @@ class _ReportAccessViewState extends State<ReportAccessView> {
                   ...report.isAnonymous
                       ? _anonymousSections(report)
                       : _visibleSections(report),
-                  const DemoNote(message: ReportAccessView.demoNote),
+                  if (!slot6IsLive)
+                    const DemoNote(message: ReportAccessView.demoNote),
                 ],
               ),
             ),

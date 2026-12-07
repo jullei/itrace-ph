@@ -19,8 +19,8 @@ class ReportAccessController extends ChangeNotifier {
     NavigatorState navigator,
     this.report, {
     DateTime Function()? clock,
-    ReportAccessSource source = reportAccessSource,
-  }) : _viewingOfficer = source.viewingOfficer,
+    ReportAccessSource? source,
+  }) : _viewingOfficer = (source ?? reportAccessSource).viewingOfficer,
        _navigator = navigator,
        _pages = PageOpener(navigator),
        _tabs = PersonnelTabs(navigator),

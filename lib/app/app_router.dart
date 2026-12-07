@@ -491,12 +491,19 @@ abstract final class AppRouter {
 
   /// Figma 6.7 or 6.8 for reports with details; others keep a placeholder.
   static Widget _reportAccess(Object? reference) {
-    final ReportAccess? report = reference is String
-        ? reportAccessSource.find(reference)
-        : null;
-    return report == null
-        ? _placeholder(PlaceholderPages.reportAccess)
-        : ReportAccessView(report: report);
+    Widget build() {
+      final ReportAccess? report = reference is String
+          ? reportAccessSource.find(reference)
+          : null;
+      return report == null
+          ? _placeholder(PlaceholderPages.reportAccess)
+          : ReportAccessView(report: report);
+    }
+
+    final ReportAccessSource source = reportAccessSource;
+    if (source is! HttpReportAccessSource) return build();
+    source.reference = reference is String ? reference : '';
+    return RefreshGate(sources: [source], builder: (_) => build());
   }
 
   /// Figma 6.10. Without a reference, as from the dashboard row, it shows
