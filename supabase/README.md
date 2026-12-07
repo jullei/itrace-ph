@@ -47,16 +47,31 @@ These cannot be set from SQL; set them in the Dashboard.
    * **Email OTP Expiration**: `300` seconds (5 minutes, as the paper says).
    * **Email OTP Length**: `6`.
 2. **Authentication → Emails → Templates**: the app asks for a 6-digit
-   code, so the emails must show it. In **Confirm signup** and
-   **Reset Password**, put `{{ .Token }}` in the message, for example
-   `<p>Your iTracePH code is <strong>{{ .Token }}</strong>. It expires in 5 minutes.</p>`.
-3. **Authentication → Emails → SMTP Settings**: until a custom SMTP server
+   code, so the emails show `{{ .Token }}`. The designs are the team's
+   email templates, ready for Supabase in `supabase/email-templates/`:
+   * **Confirm sign up**: `confirm-signup.html`, subject
+     `Your iTracePH verification code`.
+   * **Reset password**: `reset-password.html`, subject
+     `{{ if eq .RedirectTo "itraceph://change-password" }}Your iTracePH password change code{{ else }}Reset your iTracePH password{{ end }}`.
+     Supabase Auth has one Reset Password email for Forgot Password,
+     Change Password and new officers. Change Password sends its code with
+     the redirect address `itraceph://change-password`, and the template
+     then shows the "Confirm your password change" design; everything else
+     gets "Reset your password".
+   * The "Open iTracePH" button of the designs is left out until the app
+     has a link to open.
+3. **Authentication → URL Configuration → Redirect URLs**: add
+   `itraceph://change-password`. Without it Supabase Auth replaces the
+   address and Change Password gets the Reset Password design.
+4. **Authentication → Emails → SMTP Settings**: until a custom SMTP server
    is set, Supabase only emails the organization's team members, and only a
-   few emails per hour. For a demo with other people's emails, set up a
-   sending service (for example Resend or Brevo) and enter its SMTP host,
-   port, user and password there. Then raise the email limit in
-   **Authentication → Rate Limits** if needed. Resend is allowed once every
-   60 seconds per address.
+   few emails per hour. The project sends through Gmail:
+   `smtp.gmail.com`, port `465`, user and sender `itraceph.support@gmail.com`
+   (sender name `iTracePH`), with a Google App Password of that account
+   (never put it in the repository or a chat). Gmail sends about 500
+   emails a day, and some may land in Spam at first. Then raise the email
+   limit in **Authentication → Rate Limits** if needed. Resend is allowed
+   once every 60 seconds per address.
 
 ## 3. Personnel accounts (the Admin and Authorized Officers)
 
