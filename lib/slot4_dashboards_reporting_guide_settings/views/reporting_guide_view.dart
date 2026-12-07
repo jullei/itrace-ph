@@ -70,6 +70,7 @@ class _ReportingGuideViewState extends State<ReportingGuideView> {
             railTab: ReportingTab.guide,
             onRailTab: _controller.selectTab,
             wideMaxWidth: 900,
+            wideButtonsAlignment: Alignment.center,
             gap: AppSpacing.md,
             bottomNavigationBar: stage == GuideStage.start
                 ? ReportingBottomNav(
@@ -168,60 +169,125 @@ class _ReportingGuideViewState extends State<ReportingGuideView> {
   // ---------------------------------------------------------------- 4.5
 
   Widget _start() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.cream,
-            borderRadius: BorderRadius.circular(AppRadii.lg),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const CircleIcon(
-                Icons.lightbulb_outline_rounded,
-                size: 32,
-                background: AppColors.pureWhite,
-                color: AppColors.warningText,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Not sure where to start? Follow 4 steps to know what to '
-                'prepare and where to report your incident.',
-                style: AppType.caption.copyWith(color: AppColors.warningText),
-              ),
+    final bool wide = Slot4Breakpoints.isWide(context);
+    const Widget tipIcon = CircleIcon(
+      Icons.lightbulb_outline_rounded,
+      size: 32,
+      background: AppColors.pureWhite,
+      color: AppColors.warningText,
+    );
+    final Widget tipText = Text(
+      'Not sure where to start? Follow 4 steps to know what to '
+      'prepare and where to report your incident.',
+      style: AppType.caption.copyWith(color: AppColors.warningText),
+    );
+    final Widget tip = Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.cream,
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+      ),
+      // Wide windows: the icon beside the text, so the tip stays one line.
+      child: wide
+          ? Row(
+              children: [
+                tipIcon,
+                const SizedBox(width: 12),
+                Expanded(child: tipText),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [tipIcon, const SizedBox(height: 10), tipText],
+            ),
+    );
+    final List<Widget> steps = [
+      const Slot4SectionTitle('The 4 steps'),
+      const SizedBox(height: AppSpacing.sm),
+      for (int i = 0; i < GuideContent.steps.length; i++)
+        _StepRow(
+          number: i + 1,
+          title: GuideContent.steps[i],
+          icon: _stepIcons[i],
+          isLast: i == GuideContent.steps.length - 1,
+        ),
+    ];
+    const Widget note = GuideNote(
+      kind: GuideNoteKind.info,
+      message:
+          'This guide is for information only. Following it does not '
+          'file a report with iTracePH or any agency.',
+    );
+
+    if (!wide) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          tip,
+          const SizedBox(height: 22),
+          ...steps,
+          const SizedBox(height: AppSpacing.md),
+          const Slot4SectionTitle('Appropriate authorities'),
+          const SizedBox(height: AppSpacing.sm),
+          _authorityGrid(),
+          const SizedBox(height: AppSpacing.md),
+          note,
+        ],
+      );
+    }
+
+    // Wide windows: the steps and the authorities side by side, so the
+    // whole start screen fits without a long empty page.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool sideBySide =
+            constraints.maxWidth >= Slot4Breakpoints.twoColumns;
+        final List<Widget> authorities = [
+          const Slot4SectionTitle('Appropriate authorities'),
+          const SizedBox(height: AppSpacing.sm),
+          _authorityGrid(oneColumn: sideBySide),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            tip,
+            const SizedBox(height: AppSpacing.lg),
+            if (sideBySide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: steps,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xl),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: authorities,
+                    ),
+                  ),
+                ],
+              )
+            else ...[
+              ...steps,
+              const SizedBox(height: AppSpacing.md),
+              ...authorities,
             ],
-          ),
-        ),
-        const SizedBox(height: 22),
-        const Slot4SectionTitle('The 4 steps'),
-        const SizedBox(height: AppSpacing.sm),
-        for (int i = 0; i < GuideContent.steps.length; i++)
-          _StepRow(
-            number: i + 1,
-            title: GuideContent.steps[i],
-            icon: _stepIcons[i],
-            isLast: i == GuideContent.steps.length - 1,
-          ),
-        const SizedBox(height: AppSpacing.md),
-        const Slot4SectionTitle('Appropriate authorities'),
-        const SizedBox(height: AppSpacing.sm),
-        _authorityGrid(),
-        const SizedBox(height: AppSpacing.md),
-        const GuideNote(
-          kind: GuideNoteKind.info,
-          message:
-              'This guide is for information only. Following it does not '
-              'file a report with iTracePH or any agency.',
-        ),
-      ],
+            const SizedBox(height: AppSpacing.lg),
+            note,
+          ],
+        );
+      },
     );
   }
 
-  /// PNP-ACG, NBI, CICC and BSP, two per row (Figma 4.5).
-  Widget _authorityGrid() {
+  /// PNP-ACG, NBI, CICC and BSP, two per row (Figma 4.5), or one per row
+  /// with the full name on one line ([oneColumn], beside the steps on wide
+  /// windows).
+  Widget _authorityGrid({bool oneColumn = false}) {
     Widget tile(GuideAuthority authority, IconData icon, String label) {
       return Container(
         constraints: const BoxConstraints(minHeight: 52),
@@ -240,7 +306,7 @@ class _ReportingGuideViewState extends State<ReportingGuideView> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                label,
+                oneColumn ? label.replaceAll('\n', ' ') : label,
                 semanticsLabel: authority.name,
                 style: AppType.caption.copyWith(
                   color: AppColors.textDark,
@@ -264,30 +330,34 @@ class _ReportingGuideViewState extends State<ReportingGuideView> {
       ),
     );
 
+    final List<Widget> tiles = [
+      tile(
+        GuideContent.pnpAcg,
+        Icons.shield_outlined,
+        'PNP Anti-Cybercrime\nGroup',
+      ),
+      tile(
+        GuideContent.nbi,
+        Icons.apartment_outlined,
+        'NBI Cybercrime\nDivision',
+      ),
+      tile(GuideContent.cicc, Icons.call_outlined, 'CICC Hotline 1326'),
+      tile(
+        GuideContent.bsp,
+        Icons.account_balance_outlined,
+        'Bangko Sentral\nng Pilipinas',
+      ),
+    ];
+    if (oneColumn) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xs,
+        children: tiles,
+      );
+    }
     return Column(
       spacing: AppSpacing.xs,
-      children: [
-        pair(
-          tile(
-            GuideContent.pnpAcg,
-            Icons.shield_outlined,
-            'PNP Anti-Cybercrime\nGroup',
-          ),
-          tile(
-            GuideContent.nbi,
-            Icons.apartment_outlined,
-            'NBI Cybercrime\nDivision',
-          ),
-        ),
-        pair(
-          tile(GuideContent.cicc, Icons.call_outlined, 'CICC Hotline 1326'),
-          tile(
-            GuideContent.bsp,
-            Icons.account_balance_outlined,
-            'Bangko Sentral\nng Pilipinas',
-          ),
-        ),
-      ],
+      children: [pair(tiles[0], tiles[1]), pair(tiles[2], tiles[3])],
     );
   }
 

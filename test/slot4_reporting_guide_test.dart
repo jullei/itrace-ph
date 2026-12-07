@@ -7,6 +7,7 @@ import 'package:itraceph/slot4_dashboards_reporting_guide_settings/models/guide_
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/services/link_opener.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_guide_view.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
+import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/widgets/guide_parts.dart';
 
 import 'slot1_test_helpers.dart';
 import 'slot4_fakes.dart';
@@ -92,6 +93,29 @@ void main() {
       find.byType(ReportingBottomNav),
     );
     expect(nav.selectedTab, ReportingTab.guide);
+  });
+
+  testWidgets('Wide windows: steps beside authorities, button centered', (
+    tester,
+  ) async {
+    await openGuide(tester, size: const Size(1280, 800));
+
+    final Rect steps = tester.getRect(find.text('The 4 steps'));
+    final Rect authorities = tester.getRect(
+      find.text('Appropriate authorities'),
+    );
+    expect(authorities.top, steps.top);
+    expect(authorities.left, greaterThan(steps.right));
+    // One authority per row, each name on one line.
+    expect(find.text('PNP Anti-Cybercrime Group'), findsOneWidget);
+    expect(find.text('Bangko Sentral ng Pilipinas'), findsOneWidget);
+
+    final Rect note = tester.getRect(find.byType(GuideNote));
+    final Rect button = tester.getRect(
+      find.widgetWithText(FilledButton, 'Start the guide'),
+    );
+    expect((button.center.dx - note.center.dx).abs(), lessThan(1));
+    expect(button.top, greaterThan(note.bottom));
   });
 
   testWidgets('Figma 4.6, 4.7 Continue waits for one incident type', (
