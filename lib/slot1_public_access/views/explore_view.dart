@@ -75,6 +75,14 @@ class _ExploreViewState extends State<ExploreView> {
                 onGuide: _controller.openGuide,
                 onLogIn: _controller.logIn,
               ),
+        sideNavigation: widget.signedIn
+            ? null
+            : PublicRail(
+                selectedTab: PublicNavTab.explore,
+                onHome: _controller.goHome,
+                onGuide: _controller.openGuide,
+                onLogIn: _controller.logIn,
+              ),
         children: [
           const AuthHeading('Explore'),
           SegmentedTabs<ExploreTab>(

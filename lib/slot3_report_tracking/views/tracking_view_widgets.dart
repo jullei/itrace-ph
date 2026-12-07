@@ -5,6 +5,7 @@ import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_type.dart';
 import '../../shared/models/reporter_tab.dart';
 import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/app_rail.dart';
 import '../../shared/widgets/reporting_bottom_nav.dart';
 import '../../slot4_dashboards_reporting_guide_settings/views/widgets/slot4_page.dart';
 import '../utils/tracking_breakpoints.dart';
@@ -61,7 +62,9 @@ class TrackingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double width = MediaQuery.sizeOf(context).width;
-    final bool rail = _hasNav && TrackingBreakpoints.useRail(width);
+    // Same switch as every other role: a phone turned sideways keeps the
+    // bottom bar.
+    final bool rail = _hasNav && AppBreakpoints.isWide(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       bottomNavigationBar: _hasNav && !rail
