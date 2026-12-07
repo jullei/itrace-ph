@@ -50,7 +50,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        tester.widget<PublicBottomNav>(find.byType(PublicBottomNav)).selectedTab,
+        tester
+            .widget<PublicBottomNav>(find.byType(PublicBottomNav))
+            .selectedTab,
         PublicNavTab.explore,
       );
     });
@@ -77,6 +79,15 @@ void main() {
       await openRoutes(tester, [AppRoutes.scamAlerts]);
 
       await tester.tap(segment('Safety Tips'));
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(
+        tester
+            .widgetList<FractionalTranslation>(
+              find.byType(FractionalTranslation),
+            )
+            .any((transition) => transition.translation.dx != 0),
+        isTrue,
+      );
       await tester.pumpAndSettle();
       for (final text in [
         'Simple habits that keep you and your money safe online.',
@@ -102,6 +113,16 @@ void main() {
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
+    });
+
+    testWidgets('Web Explore pages keep space above their content', (
+      tester,
+    ) async {
+      await openRoutes(tester, [
+        AppRoutes.scamAlerts,
+      ], size: const Size(1280, 900));
+      expect(tester.getTopLeft(find.text('Explore').first).dy, greaterThan(32));
+      expect(tester.takeException(), isNull);
     });
 
     final Map<String, ExploreTab> routes = {
@@ -162,12 +183,16 @@ void main() {
         'New to iTracePH? Follow these steps before you register or log in.',
         'Create an account',
         'Verify with a one-time code',
+        'Enter the 6-digit code sent to your registered email. It expires '
+            'in 5 minutes. You may request a new code after 1 minute.',
         'Data Privacy and Security',
       ]) {
         expect(find.text(text), findsWidgets, reason: text);
       }
       expect(
-        tester.widget<PublicBottomNav>(find.byType(PublicBottomNav)).selectedTab,
+        tester
+            .widget<PublicBottomNav>(find.byType(PublicBottomNav))
+            .selectedTab,
         PublicNavTab.guide,
       );
     });

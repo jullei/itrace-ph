@@ -12,7 +12,7 @@ import 'widgets/form_banner.dart';
 import 'widgets/form_parts.dart';
 import 'widgets/otp_code_input.dart';
 
-/// The 6-digit code screen: Verify your account (Figma 1.4.1–1.4.6) and
+/// The 6-digit code screen: Verify your account (Figma 1.4.1–1.4.4) and
 /// Forgot Password · Verify code (Figma 1.5.5–1.5.7).
 class VerificationView extends StatefulWidget {
   const VerificationView.registration({
@@ -45,7 +45,6 @@ class _VerificationViewState extends State<VerificationView> {
       Navigator.of(context),
       purpose: widget.purpose,
       email: details?.email ?? widget.email ?? '',
-      contactNumber: details?.contactNumber,
       details: details,
     );
   }
@@ -66,20 +65,19 @@ class _VerificationViewState extends State<VerificationView> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _controller,
-      builder: (context, _) => _controller.isRegistration
-          ? _registration()
-          : _passwordReset(),
+      builder: (context, _) =>
+          _controller.isRegistration ? _registration() : _passwordReset(),
     );
   }
 
-  /// Figma 1.4.
+  /// Figma 1.4.1–1.4.4.
   Widget _registration() {
     final VerificationController c = _controller;
-    final bool isSms = c.channel == CodeChannel.sms;
 
     return AuthPage(
       title: 'Verify your account',
       onBack: c.goBack,
+      centerContent: true,
       gap: AppSpacing.lg,
       footer: [
         c.isExpired
@@ -89,23 +87,14 @@ class _VerificationViewState extends State<VerificationView> {
                 isLoading: c.isBusy,
                 onPressed: c.canVerify ? _verify : null,
               ),
-        isSms
-            ? FooterLink(
-                prompt: 'Prefer email?',
-                action: 'Use email instead',
-                isEnabled: !c.isWaitingToResend,
-                onTap: c.switchChannel,
-              )
-            : FooterLink(
-                prompt: 'Wrong email?',
-                action: 'Change it',
-                onTap: c.changeEmail,
-              ),
+        FooterLink(
+          prompt: 'Wrong email?',
+          action: 'Change it',
+          onTap: c.changeEmail,
+        ),
       ],
       children: [
-        _header(
-          isSms ? Icons.smartphone_rounded : Icons.mail_outline_rounded,
-        ),
+        _header(Icons.mail_outline_rounded),
         revealBanner(c.isExpired ? null : c.notice),
         _codeBoxes(),
         ..._status(
@@ -118,9 +107,8 @@ class _VerificationViewState extends State<VerificationView> {
           ],
           expiredNote: 'You can request a new code now.',
         ),
-        // Figma shows this reminder with the email code only.
         AnimatedReveal(
-          child: c.isExpired || isSms
+          child: c.isExpired
               ? null
               : const FormBanner(
                   message: BannerMessage.warning(
@@ -129,8 +117,6 @@ class _VerificationViewState extends State<VerificationView> {
                   ),
                 ),
         ),
-        // Only when codes can be sent by SMS on this backend.
-        if (c.canSwitchChannel) _channelSwitch(),
       ],
     );
   }
@@ -142,6 +128,7 @@ class _VerificationViewState extends State<VerificationView> {
     return AuthPage(
       title: 'Verify code',
       onBack: c.goBack,
+      centerContent: true,
       gap: AppSpacing.lg,
       footer: [
         c.isExpired
@@ -213,10 +200,7 @@ class _VerificationViewState extends State<VerificationView> {
 
   /// Below the boxes: the time left (or the error in its place) and the
   /// Resend button, or once the code expired, [expired] and [expiredNote].
-  List<Widget> _status({
-    required List<Widget> expired,
-    String? expiredNote,
-  }) {
+  List<Widget> _status({required List<Widget> expired, String? expiredNote}) {
     final VerificationController c = _controller;
     final String? wait = c.waitMessage;
     return [
@@ -243,13 +227,24 @@ class _VerificationViewState extends State<VerificationView> {
                         ? 'Resend code in ${c.resendTimeLeft}'
                         : 'Resend code',
                     isWaiting: c.isWaitingToResend,
-                    onTap: c.resend,
+                    onTap: c.isRegistration && c.isWaitingToResend
+                        ? null
+                        : c.resend,
                   ),
                 ],
               ),
       ),
       AnimatedReveal(
-        child: c.isExpired || wait == null
+        child: c.isRegistration
+            ? c.resendFeedback == null
+                  ? null
+                  : _note(
+                      c.resendFeedback!,
+                      c.isResendFeedbackError
+                          ? AppColors.deepBurgundy
+                          : AppColors.successGreen,
+                    )
+            : c.isExpired || wait == null
             ? null
             : _note(wait, AppColors.deepBurgundy),
       ),
@@ -258,48 +253,32 @@ class _VerificationViewState extends State<VerificationView> {
 
   /// The time left, or the error in its place (Figma 1.4.2).
   Widget _codeStatus() {
-    final String? error = _controller.codeError;
+    final VerificationController c = _controller;
+    if (c.isRegistration) {
+      return Column(
+        key: const ValueKey<String>('registration-code-status'),
+        spacing: AppSpacing.xs,
+        children: [
+          if (c.codeError != null) _note(c.codeError!, AppColors.deepBurgundy),
+          _note(
+            'Code expires in ${c.timeLeft}',
+            AppColors.textMuted,
+            key: const ValueKey<String>('time'),
+          ),
+        ],
+      );
+    }
+
+    final String? error = c.codeError;
     return AnimatedSwitcher(
       duration: AppMotion.fast,
       child: error != null
           ? _note(error, AppColors.deepBurgundy)
           : _note(
-              'Code is valid for 5 minutes · expires in ${_controller.timeLeft}',
+              'Code is valid for 5 minutes · expires in ${c.timeLeft}',
               AppColors.textMuted,
               key: const ValueKey<String>('time'),
             ),
-    );
-  }
-
-  /// "use SMS instead" / "use Email instead" (Figma 1.4.1 and 1.4.5). The
-/// one-minute wait is shared with Resend and shown only there.
-  Widget _channelSwitch() {
-    final VerificationController c = _controller;
-    final String label = c.channel == CodeChannel.email
-        ? 'use SMS instead'
-        : 'use Email instead';
-    final bool isWaiting = c.isWaitingToResend;
-
-    return Center(
-      child: Semantics(
-        button: true,
-        enabled: !isWaiting,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadii.sm),
-          onTap: isWaiting ? null : c.switchChannel,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xs),
-            child: Text(
-            label,
-              textAlign: TextAlign.center,
-              style: AppType.captionStrong.copyWith(
-                color: isWaiting ? AppColors.stoneGrey : AppColors.burgundy,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 

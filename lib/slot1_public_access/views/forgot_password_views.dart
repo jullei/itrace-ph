@@ -39,6 +39,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
       builder: (context, _) => AuthPage(
         title: 'Forgot password',
         onBack: _controller.goBack,
+        centerContent: true,
         footer: [
           FooterLink(
             prompt: 'Remembered it?',
@@ -111,6 +112,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
       builder: (context, _) => AuthPage(
         title: 'Reset password',
         onBack: _controller.goBack,
+        centerContent: true,
         footer: [
           FooterLink(
             prompt: 'Back to',

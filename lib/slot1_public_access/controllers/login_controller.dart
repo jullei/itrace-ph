@@ -98,7 +98,7 @@ class LoginController extends ChangeNotifier {
       _banner = const BannerMessage.danger(
         'Some details are in the wrong format. Check them and try again.',
       );
-      _emailError = 'Enter a valid email address, like name@gmail.com.';
+      _emailError = 'Enter a valid email address.';
       _notify();
       return;
     }

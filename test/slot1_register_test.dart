@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_routes.dart';
+import 'package:itraceph/slot1_public_access/controllers/verification_controller.dart';
+import 'package:itraceph/slot1_public_access/models/account.dart';
 import 'package:itraceph/slot1_public_access/models/sample_accounts.dart';
+import 'package:itraceph/slot1_public_access/services/account_service.dart';
 import 'package:itraceph/slot1_public_access/utils/form_rules.dart';
 import 'package:itraceph/slot1_public_access/views/account_status_views.dart';
 import 'package:itraceph/slot1_public_access/views/login_view.dart';
@@ -117,6 +121,11 @@ void main() {
       expect(errorOf(tester, 'Middle Name (optional)'), isNull);
       expect(errorOf(tester, 'Sex'), 'Select an option.');
       expect(
+        errorOf(tester, 'Personal Email Address'),
+        'Enter your email address.',
+      );
+      expect(errorOf(tester, 'Password'), 'Enter a password.');
+      expect(
         errorOf(tester, 'City / Municipality'),
         'Select your city or municipality.',
       );
@@ -134,18 +143,44 @@ void main() {
       await fillForm(tester, email: 'ana.cruz@');
       await type(tester, 'First Name', 'Ana2');
       await type(tester, 'Password', 'short');
+      await tester.enterText(fieldLabelled('Contact Number'), '');
       await submit(tester);
       expect(
         bannerText(tester),
-        'Some details are in the wrong format. Check the highlighted fields.',
+        'Complete all required fields and correct the highlighted details.',
       );
       expect(errorOf(tester, 'First Name'), 'Use letters only.');
       expect(
         errorOf(tester, 'Personal Email Address'),
-        'Enter a valid email address, like name@gmail.com.',
+        'Enter a valid email address.',
+      );
+      expect(
+        errorOf(tester, 'Contact Number'),
+        'Enter your 11-digit contact number.',
       );
       expect(errorOf(tester, 'Password'), 'Use at least 8 characters.');
       expect(errorOf(tester, 'Confirm Password'), 'Passwords do not match.');
+
+      const String correctedPassword = 'Correct#2026';
+      await type(tester, 'Password', correctedPassword);
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      final String editedPassword = correctedPassword.substring(
+        0,
+        correctedPassword.length - 1,
+      );
+      expect(
+        tester.widget<TextField>(fieldLabelled('Password')).controller!.text,
+        editedPassword,
+      );
+      await type(tester, 'Confirm Password', editedPassword);
+      expect(
+        tester
+            .widget<TextField>(fieldLabelled('Confirm Password'))
+            .controller!
+            .text,
+        editedPassword,
+      );
     });
 
     final DateTime now = DateTime.now();
@@ -313,31 +348,120 @@ void main() {
       );
     });
 
-    testWidgets('Resend asks to wait, then sends after a minute (1.4.3)', (
+    testWidgets('Resend cooldown and temporary feedback (1.4.3)', (
       tester,
     ) async {
       await openRegister(tester);
       await fillForm(tester);
       await submit(tester);
 
-      await tester.tap(find.byType(ResendButton));
-      await tester.pump();
+      expect(find.text('Code expires in 05:00'), findsOneWidget);
+      expect(find.text('Resend code in 01:00'), findsOneWidget);
       expect(
-        find.textContaining('before requesting another code.'),
-        findsOneWidget,
+        tester.widget<ResendButton>(find.byType(ResendButton)).onTap,
+        isNull,
       );
 
-      await tester.pump(const Duration(seconds: 61));
+      await tester.pump(const Duration(seconds: 60));
       expect(find.text('Resend code'), findsOneWidget);
+      expect(
+        tester.widget<ResendButton>(find.byType(ResendButton)).onTap,
+        isNotNull,
+      );
       await tester.tap(find.byType(ResendButton));
       await tester.pump();
       expect(
-        find.text(
-          'A new code was sent to ${FormRules.maskEmail(newEmail)}. The '
-          'earlier code is no longer valid.',
-        ),
+        find.text('A new verification code has been sent to your email.'),
         findsOneWidget,
       );
+      expect(find.text('Code expires in 05:00'), findsOneWidget);
+      expect(find.text('Resend code in 01:00'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        find.text('A new verification code has been sent to your email.'),
+        findsNothing,
+      );
+      expect(find.text('Code expires in 04:55'), findsOneWidget);
+      expect(find.text('Resend code in 00:55'), findsOneWidget);
+    });
+
+    testWidgets('A repeated resend is rejected during cooldown', (
+      tester,
+    ) async {
+      late VerificationController controller;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) {
+              controller = VerificationController(
+                Navigator.of(context),
+                purpose: VerificationPurpose.registration,
+                email: newEmail,
+                details: RegistrationDetails(
+                  firstName: 'Ana',
+                  surname: 'Cruz',
+                  birthdate: DateTime(1998, 3, 14),
+                  sex: 'Female',
+                  email: newEmail,
+                  contactNumber: '09170000000',
+                  city: 'Makati City',
+                  password: newPassword,
+                ),
+                accounts: DemoAccountService(),
+              );
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      controller.resend();
+      expect(
+        controller.resendFeedback,
+        'Please wait before requesting another code.',
+      );
+      expect(controller.timeLeft, '05:00');
+      expect(controller.resendTimeLeft, '01:00');
+
+      await tester.pump(const Duration(seconds: 5));
+      expect(controller.resendFeedback, isNull);
+      expect(controller.timeLeft, '04:55');
+      expect(controller.resendTimeLeft, '00:55');
+      controller.dispose();
+    });
+
+    testWidgets('Verify layout adapts to short and tall screens', (
+      tester,
+    ) async {
+      final RegistrationDetails details = RegistrationDetails(
+        firstName: 'Ana',
+        surname: 'Cruz',
+        birthdate: DateTime(1998, 3, 14),
+        sex: 'Female',
+        email: newEmail,
+        contactNumber: '09170000000',
+        city: 'Makati City',
+        password: newPassword,
+      );
+
+      for (final (name, size) in [
+        ('compact', const Size(320, 568)),
+        ('tall', const Size(390, 844)),
+      ]) {
+        await openRoutes(
+          tester,
+          [AppRoutes.welcome, AppRoutes.registerVerify],
+          arguments: details,
+          size: size,
+        );
+        expect(tester.takeException(), isNull, reason: name);
+        expect(find.text('Code expires in 05:00'), findsOneWidget);
+        if (name == 'tall') {
+          expect(tester.getTopLeft(find.byType(HeroIcon)).dy, greaterThan(100));
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
 
     testWidgets('After 5 minutes the code expires (1.4.4)', (tester) async {
@@ -355,24 +479,29 @@ void main() {
       expect(find.widgetWithText(FilledButton, 'Verify'), findsOneWidget);
     });
 
-    testWidgets('Use SMS instead sends to the contact number (1.4.5)', (
-      tester,
-    ) async {
-      await openRegister(tester);
-      await fillForm(tester);
-      await submit(tester);
+    testWidgets(
+      'Email-only verification hides SMS switching and allows changing email '
+      '(1.4.1)',
+      (tester) async {
+        await openRegister(tester);
+        await fillForm(tester);
+        await submit(tester);
 
-      await tester.pump(const Duration(seconds: 61));
-      await tester.tap(find.text('use SMS instead'));
-      await tester.pump();
-      expect(
-        find.text(
-          'We sent a code to ${FormRules.maskContactNumber('09170000000')}',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Use email instead'), findsOneWidget);
-    });
+        expect(find.text('use SMS instead'), findsNothing);
+        expect(find.text('Use email instead'), findsNothing);
+        expect(
+          find.text(
+            'Never share this code with anyone, even if they claim to be from '
+            'iTracePH.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Wrong email?'), findsOneWidget);
+        await tester.tap(find.text('Change it'));
+        await tester.pumpAndSettle();
+        expect(find.byType(RegisterView), findsOneWidget);
+      },
+    );
 
     testWidgets('The right code creates the account; it can then log in', (
       tester,

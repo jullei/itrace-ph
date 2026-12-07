@@ -35,14 +35,6 @@ class SupabaseAccountService implements AccountService {
 
   static String _key(String email) => email.trim().toLowerCase();
 
-  /// SMS NOTE: kept off on purpose. Real SMS needs an SMS provider (cost per
-  /// message, possible PH sender registration), server-side sending and
-  /// checking of the code, and a schema change so a phone-verified Reporting
-  /// User is allowed (see ck_users_reporter_verified). Until that exists and
-  /// is tested end to end, the "use SMS instead" option stays hidden.
-  @override
-  bool get canSendSms => false;
-
   @override
   Future<LogInResult> logIn(String email, String password) async {
     final String key = _key(email);
@@ -151,14 +143,8 @@ class SupabaseAccountService implements AccountService {
   @override
   Future<CodeRequest> sendRegistrationCode(
     RegistrationDetails details, {
-    CodeChannel channel = CodeChannel.email,
     bool resend = false,
   }) async {
-    if (channel == CodeChannel.sms) {
-      throw const AccountServiceFailure(
-        'SMS codes are not available yet. Use your email instead.',
-      );
-    }
     final String key = _key(details.email);
     return _sendCode(() async {
       if (resend) {
