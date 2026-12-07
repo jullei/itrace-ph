@@ -5,6 +5,8 @@ import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_type.dart';
 import '../../shared/models/reporter_tab.dart';
 import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/reporting_bottom_nav.dart';
+import '../../slot4_dashboards_reporting_guide_settings/views/widgets/slot4_page.dart';
 import '../utils/tracking_breakpoints.dart';
 
 // =============================================================================
@@ -964,7 +966,9 @@ class ReporterBottomNav extends StatelessWidget {
   );
 }
 
-/// Side rail used instead of [ReporterBottomNav] from 600 px up.
+/// Side rail used instead of [ReporterBottomNav] from 600 px up. It is the
+/// Slot 4 rail, so every Reporting User tab shows the same side navigation
+/// (logo, and labels beside the icons on large windows).
 class ReporterSideRail extends StatelessWidget {
   const ReporterSideRail({
     super.key,
@@ -975,38 +979,9 @@ class ReporterSideRail extends StatelessWidget {
   final ValueChanged<ReporterTab> onSelect;
 
   @override
-  Widget build(BuildContext context) => NavigationRailTheme(
-    data: NavigationRailThemeData(
-      backgroundColor: AppColors.pureWhite,
-      indicatorColor: AppColors.paleBlush,
-      selectedIconTheme: const IconThemeData(
-        size: 22,
-        color: AppColors.burgundy,
-      ),
-      unselectedIconTheme: const IconThemeData(
-        size: 22,
-        color: AppColors.textMuted,
-      ),
-      selectedLabelTextStyle: AppType.nav.copyWith(
-        color: AppColors.burgundy,
-        fontWeight: FontWeight.w600,
-      ),
-      unselectedLabelTextStyle: AppType.nav.copyWith(
-        color: AppColors.textMuted,
-      ),
-    ),
-    child: NavigationRail(
-      selectedIndex: selected.index,
-      onDestinationSelected: (i) => onSelect(ReporterTab.values[i]),
-      labelType: NavigationRailLabelType.all,
-      destinations: [
-        for (final ReporterTab tab in ReporterTab.values)
-          NavigationRailDestination(
-            icon: Icon(ReporterBottomNav._icons[tab.index].$1),
-            selectedIcon: Icon(ReporterBottomNav._icons[tab.index].$2),
-            label: Text(tab.label),
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => ReportingRail(
+    // Both lists are Home, My Reports, Guide, Profile, in that order.
+    selectedTab: ReportingTab.values[selected.index],
+    onSelected: (ReportingTab tab) => onSelect(ReporterTab.values[tab.index]),
   );
 }

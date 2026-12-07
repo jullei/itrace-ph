@@ -103,6 +103,22 @@ void main() {
       expect(find.byType(ChangePasswordView), findsOneWidget);
       expect(tester.takeException(), isNull);
 
+      // Questions open as a centered dialog, not a sheet across the window.
+      await railTo(tester, 'Profile');
+      await tapText(tester, 'Log out');
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.text('Confirm Logout'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tapText(tester, 'Cancel');
+      expect(find.byType(Dialog), findsNothing);
+
       await railTo(tester, 'Guide');
       expect(find.byType(ReportingGuideView), findsOneWidget);
       expect(tester.takeException(), isNull);
