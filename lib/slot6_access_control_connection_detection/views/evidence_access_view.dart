@@ -7,6 +7,7 @@ import '../../shared/constants/personnel_text_styles.dart';
 import '../../shared/widgets/demo_note.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../../slot5_incident_management/models/evidence_file.dart';
 import '../../slot5_incident_management/views/widgets/action_button.dart';
@@ -88,11 +89,9 @@ class _EvidenceAccessViewState extends State<EvidenceAccessView> {
   Widget build(BuildContext context) {
     final EvidenceAccess access = widget.access;
 
-    return Scaffold(
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.reports,
-        onSelect: _controller.openTab,
-      ),
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.reports,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -141,9 +140,7 @@ class _EvidenceAccessViewState extends State<EvidenceAccessView> {
                   ActionButton(
                     label: _controller.isSaving ? 'Saving…' : 'Save access',
                     kind: ActionKind.primary,
-                    onTap: slot6IsLive && _controller.hasChanges
-                        ? _save
-                        : null,
+                    onTap: slot6IsLive && _controller.hasChanges ? _save : null,
                   ),
                 ],
               ),

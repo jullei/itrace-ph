@@ -9,6 +9,7 @@ import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../../slot5_incident_management/views/widgets/action_button.dart';
 import '../controllers/access_denied_controller.dart';
+import '../services/slot6_live.dart';
 import 'widgets/whole_words_text.dart';
 
 /// Figma 6.11 Access Denied, reached only by its route.
@@ -18,7 +19,10 @@ import 'widgets/whole_words_text.dart';
 class AccessDeniedView extends StatefulWidget {
   const AccessDeniedView({super.key});
 
-  static const String noteTitle = 'Demo only. This attempt was not recorded.';
+  /// Live, the server writes every refused attempt to the audit trail.
+  static String get noteTitle => slot6IsLive
+      ? 'This attempt was recorded.'
+      : 'Demo only. This attempt was not recorded.';
   static const String noteBody =
       'If this is a mistake, contact your administrator.';
 

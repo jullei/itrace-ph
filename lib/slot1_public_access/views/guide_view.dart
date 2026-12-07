@@ -49,7 +49,7 @@ class _GuideViewState extends State<GuideView> {
             onExplore: _controller.openExplore,
             onLogIn: _controller.logIn,
           ),
-          wideNavigationRail: PublicNavigationRail(
+          sideNavigation: PublicRail(
             selectedTab: PublicNavTab.guide,
             onHome: _controller.goHome,
             onExplore: _controller.openExplore,

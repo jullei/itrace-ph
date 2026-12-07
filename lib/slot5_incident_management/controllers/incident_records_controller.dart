@@ -40,6 +40,9 @@ class IncidentRecordsController extends ChangeNotifier {
 
   void openTab(PersonnelTab tab) => _tabs.open(tab);
 
+  /// Search Verified reports in every city (live only).
+  Future<void> openSearchAllCities() => _pages.open(AppRoutes.searchReports);
+
   Future<void> openRecord(IncidentRecord record) => _pages.open(
     AppRoutes.incidentManagement,
     arguments: record.incidentNumber,

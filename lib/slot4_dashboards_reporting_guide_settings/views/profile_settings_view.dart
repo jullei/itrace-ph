@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_type.dart';
+import '../../shared/widgets/logout_controls.dart';
 import '../../shared/widgets/reporting_bottom_nav.dart';
 import '../../slot1_public_access/models/account_options.dart';
 import '../../slot1_public_access/views/widgets/auth_page.dart';
@@ -53,15 +54,11 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<bool> _confirmLogOut() => ConfirmSheet.show(
+  Future<bool> _confirmLogOut() => LogoutConfirm.show(
     context,
-    icon: Icons.logout_rounded,
-    title: 'Log out?',
     message:
         'You will return to the Welcome screen. Your reports stay saved to '
         'your account.',
-    confirmLabel: 'Log Out',
-    cancelLabel: 'Cancel',
   );
 
   @override
@@ -218,21 +215,9 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
       ),
       Entrance(
         delay: _step * 4,
-        child: OutlinedButton.icon(
-          onPressed: _controller.isLoggingOut
-              ? null
-              : () => _controller.logOut(confirm: _confirmLogOut),
-          icon: _controller.isLoggingOut
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.logout_rounded, size: 20),
-          label: const Text('Log out'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.burgundy,
-            side: const BorderSide(color: AppColors.burgundy, width: 1.5),
-          ),
+        child: LogoutButton(
+          isBusy: _controller.isLoggingOut,
+          onPressed: () => _controller.logOut(confirm: _confirmLogOut),
         ),
       ),
     ];

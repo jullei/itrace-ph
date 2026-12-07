@@ -50,7 +50,7 @@ class _PublicDashboardViewState extends State<PublicDashboardView> {
           onGuide: _controller.openGuide,
           onLogIn: _controller.logIn,
         ),
-        wideNavigationRail: PublicNavigationRail(
+        sideNavigation: PublicRail(
           selectedTab: PublicNavTab.home,
           onExplore: _controller.openScamAlerts,
           onGuide: _controller.openGuide,

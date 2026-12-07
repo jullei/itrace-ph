@@ -45,7 +45,7 @@ function related(officer, reference) {
 
 // ---------- Search across cities (6.11, 6.12) ----------
 
-const SEARCH_FIELDS = ['all', 'contact', 'suspect', 'category'];
+const SEARCH_FIELDS = ['all', 'reference', 'contact', 'suspect', 'category'];
 
 function search(officer, { q, field }) {
   return withUser(officer.id, async (db) => {
@@ -54,6 +54,7 @@ function search(officer, { q, field }) {
     const useContact = (field === 'all' || field === 'contact') && digits.length >= 4;
     const useSuspect = field === 'all' || field === 'suspect';
     const useCategory = field === 'all' || field === 'category';
+    const useReference = field === 'all' || field === 'reference';
     const { rows } = await db.query(
       `SELECT l.reference_no AS reference_no, l.status, l.category, l.description, l.incident_date,
               l.handled_by_city AS city, l.suspect_name, l.suspect_contact_number,
@@ -61,15 +62,17 @@ function search(officer, { q, field }) {
               CASE WHEN r.city_id = $1 THEN r.title END AS title,
               CASE WHEN $2::boolean AND l.suspect_contact_number LIKE '%' || $3 || '%' THEN 'contact number'
                    WHEN $4::boolean AND l.suspect_name ILIKE $5 THEN 'suspect name'
-                   WHEN $6::boolean AND l.category ILIKE $5 THEN 'category' END AS matched
+                   WHEN $6::boolean AND l.category ILIKE $5 THEN 'category'
+                   WHEN $7::boolean AND l.reference_no ILIKE $5 THEN 'reference number' END AS matched
          FROM v_limited_report_view l
          JOIN reports r ON r.report_id = l.report_id
         WHERE ( ($2::boolean AND l.suspect_contact_number LIKE '%' || $3 || '%')
              OR ($4::boolean AND l.suspect_name ILIKE $5)
-             OR ($6::boolean AND l.category ILIKE $5) )
+             OR ($6::boolean AND l.category ILIKE $5)
+             OR ($7::boolean AND l.reference_no ILIKE $5) )
         ORDER BY l.incident_date DESC, l.reference_no
         LIMIT 50`,
-      [officer.cityId, useContact, digits, useSuspect, like, useCategory]
+      [officer.cityId, useContact, digits, useSuspect, like, useCategory, useReference]
     );
     return rows;
   });

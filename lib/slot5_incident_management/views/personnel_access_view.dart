@@ -5,12 +5,13 @@ import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
 import '../../shared/session/personnel_session.dart';
 import '../../shared/session/personnel_session_scope.dart';
+import '../../shared/widgets/logout_controls.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../slot6_access_control_connection_detection/views/widgets/whole_words_text.dart';
 import '../controllers/personnel_access_controller.dart';
 import '../models/personnel_access_profile.dart';
-import 'widgets/action_button.dart';
 import 'widgets/logout_confirm_sheet.dart';
 import 'widgets/my_access_card.dart';
 import 'widgets/personnel_account_card.dart';
@@ -60,11 +61,9 @@ class _PersonnelAccessViewState extends State<PersonnelAccessView> {
   Widget build(BuildContext context) {
     final PersonnelAccessProfile? profile = _controller.profile;
 
-    return Scaffold(
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.access,
-        onSelect: _controller.openTab,
-      ),
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.access,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -127,11 +126,7 @@ class _PersonnelAccessViewState extends State<PersonnelAccessView> {
                 ],
                 const SizedBox(height: 16),
                 // Figma: white with a Burgundy outline.
-                ActionButton(
-                  label: 'Log out',
-                  kind: ActionKind.exit,
-                  onTap: _logOut,
-                ),
+                LogoutButton(onPressed: _logOut),
               ],
             ),
           ),

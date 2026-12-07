@@ -4,6 +4,7 @@ import '../../../app/app_routes.dart';
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_type.dart';
+import '../../../shared/widgets/logout_controls.dart';
 import '../../../slot1_public_access/models/account_options.dart';
 import '../../../slot1_public_access/utils/grouped_digits_formatter.dart';
 import '../../../slot1_public_access/views/widgets/auth_text_field.dart';
@@ -404,14 +405,11 @@ class _AdminAccountViewState extends State<AdminAccountView> {
   }
 
   Future<void> _logOut() async {
-    final bool confirmed = await AdminConfirm.show(
+    final bool confirmed = await LogoutConfirm.show(
       context,
-      icon: Icons.logout_rounded,
-      title: 'Log out of iTracePH?',
       message:
           "You'll return to the Log In page. Your session also ends after "
           '15 minutes.',
-      confirmLabel: 'Confirm Logout',
     );
     if (confirmed) await _sessionEnd.logOut();
   }
@@ -477,11 +475,7 @@ class _AdminAccountViewState extends State<AdminAccountView> {
                 ),
               ],
             ),
-            OutlinedButton.icon(
-              onPressed: _logOut,
-              icon: const Icon(Icons.logout_rounded),
-              label: const Text('Log out'),
-            ),
+            LogoutButton(onPressed: _logOut),
           ],
         );
       },

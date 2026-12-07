@@ -4,6 +4,7 @@ import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_motion.dart';
 import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_type.dart';
+import '../../../shared/widgets/app_rail.dart';
 import 'form_parts.dart';
 
 abstract final class Slot1Breakpoints {
@@ -53,6 +54,9 @@ class ContentWidth extends StatelessWidget {
 /// A [fixed] page, such as Welcome, does not move when its content fits the
 /// screen; it scrolls only when it would not fit (very large text,
 /// landscape), so nothing is ever cut off.
+///
+/// On wider windows a [sideNavigation] (a rail) replaces the
+/// [bottomNavigationBar], beside the page, as on every other role's pages.
 class AuthPage extends StatelessWidget {
   const AuthPage({
     super.key,
@@ -71,7 +75,7 @@ class AuthPage extends StatelessWidget {
     ),
     this.scrollController,
     this.bottomNavigationBar,
-    this.wideNavigationRail,
+    this.sideNavigation,
     this.bottomBar,
     this.maxContentWidth = AppSpacing.maxContentWidth,
   });
@@ -93,7 +97,9 @@ class AuthPage extends StatelessWidget {
   final EdgeInsets padding;
   final ScrollController? scrollController;
   final Widget? bottomNavigationBar;
-  final Widget? wideNavigationRail;
+
+  /// Used instead of [bottomNavigationBar] on wider windows.
+  final Widget? sideNavigation;
   final Widget? bottomBar;
   final double maxContentWidth;
 
@@ -101,19 +107,16 @@ class AuthPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool hasBar = title != null || onBack != null;
     final Widget? docked = bottomBar;
-    final Size screenSize = MediaQuery.sizeOf(context);
-    final bool useWideNavigation =
-        wideNavigationRail != null && Slot1Breakpoints.isWide(screenSize);
-    final Widget? visibleBottomNavigation = useWideNavigation
-        ? null
-        : bottomNavigationBar;
+    final bool useRail =
+        sideNavigation != null && AppBreakpoints.isWide(context);
+    final Widget? bottomNav = useRail ? null : bottomNavigationBar;
 
     final TargetPlatform platform = Theme.of(context).platform;
     final bool isPhone =
         platform == TargetPlatform.iOS || platform == TargetPlatform.android;
 
     final Widget page = SafeArea(
-      bottom: visibleBottomNavigation == null && docked == null,
+      bottom: bottomNav == null && docked == null,
       // Standard "fill the screen, scroll when longer" layout: the column is
       // at least as tall as the screen, and as tall as its content.
       child: LayoutBuilder(
@@ -172,32 +175,6 @@ class AuthPage extends StatelessWidget {
       ),
     );
 
-    final Widget pageBody = docked == null
-        ? page
-        : Column(
-            children: [
-              Expanded(child: page),
-              _DockedBar(child: docked),
-            ],
-          );
-    final Widget body = useWideNavigation
-        ? Row(
-            children: [
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.md,
-                  ),
-                  child: wideNavigationRail!,
-                ),
-              ),
-              const VerticalDivider(width: 1, thickness: 1),
-              Expanded(child: pageBody),
-            ],
-          )
-        : pageBody;
-
     return Scaffold(
       appBar: hasBar
           ? AppBar(
@@ -215,14 +192,27 @@ class AuthPage extends StatelessWidget {
                   : Text(title!, maxLines: 1, overflow: TextOverflow.ellipsis),
             )
           : null,
-      bottomNavigationBar: visibleBottomNavigation,
+      bottomNavigationBar: bottomNav,
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-        child: body,
+        child: _withRail(
+          docked == null
+              ? page
+              : Column(
+                  children: [
+                    Expanded(child: page),
+                    _DockedBar(child: docked),
+                  ],
+                ),
+          useRail,
+        ),
       ),
     );
   }
+
+  Widget _withRail(Widget body, bool useRail) =>
+      useRail ? AppRailLayout(rail: sideNavigation!, body: body) : body;
 }
 
 /// The fixed bar at the bottom of a long form. Inside the page body, so it

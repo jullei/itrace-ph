@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_type.dart';
+import '../../../shared/widgets/app_rail.dart';
 
 /// The tabs that can be the current page.
 enum PublicNavTab { home, explore, guide }
@@ -93,8 +94,10 @@ class PublicBottomNav extends StatelessWidget {
   }
 }
 
-class PublicNavigationRail extends StatelessWidget {
-  const PublicNavigationRail({
+/// The same guest tabs (Home, Explore, Guide and Log in) as a side rail on
+/// wider windows, like every other role's rail.
+class PublicRail extends StatelessWidget {
+  const PublicRail({
     super.key,
     required this.selectedTab,
     this.onHome,
@@ -112,53 +115,31 @@ class PublicNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<VoidCallback?> actions = [onHome, onExplore, onGuide, onLogIn];
-
-    return NavigationRailTheme(
-      data: NavigationRailThemeData(
-        backgroundColor: AppColors.pureWhite,
-        indicatorColor: AppColors.paleBlush,
-        selectedIconTheme: const IconThemeData(
-          color: AppColors.burgundy,
-          size: 22,
+    return AppRail(
+      selectedIndex: selectedTab.index,
+      onSelected: (index) => actions[index]?.call(),
+      items: const [
+        AppRailItem(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home_rounded),
+          label: 'Home',
         ),
-        unselectedIconTheme: const IconThemeData(
-          color: AppColors.textMuted,
-          size: 22,
+        AppRailItem(
+          icon: Icon(Icons.search_rounded),
+          selectedIcon: Icon(Icons.search_rounded),
+          label: 'Explore',
         ),
-        selectedLabelTextStyle: AppType.nav.copyWith(
-          color: AppColors.burgundy,
-          fontWeight: FontWeight.w600,
+        AppRailItem(
+          icon: Icon(Icons.menu_book_outlined),
+          selectedIcon: Icon(Icons.menu_book_rounded),
+          label: 'Guide',
         ),
-        unselectedLabelTextStyle: AppType.nav.copyWith(
-          color: AppColors.textMuted,
+        AppRailItem(
+          icon: Icon(Icons.login_rounded),
+          selectedIcon: Icon(Icons.login_rounded),
+          label: 'Log in',
         ),
-      ),
-      child: NavigationRail(
-        selectedIndex: selectedTab.index,
-        labelType: NavigationRailLabelType.all,
-        onDestinationSelected: (index) => actions[index]?.call(),
-        destinations: const [
-          NavigationRailDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: Text('Home'),
-          ),
-          NavigationRailDestination(
-            icon: Icon(Icons.search_rounded),
-            selectedIcon: Icon(Icons.search_rounded),
-            label: Text('Explore'),
-          ),
-          NavigationRailDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            selectedIcon: Icon(Icons.menu_book_rounded),
-            label: Text('Guide'),
-          ),
-          NavigationRailDestination(
-            icon: Icon(Icons.login_rounded),
-            label: Text('Log in'),
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

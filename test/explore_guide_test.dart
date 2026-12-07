@@ -131,7 +131,11 @@ void main() {
       await openRoutes(tester, [
         AppRoutes.scamAlerts,
       ], size: const Size(1280, 900));
-      expect(tester.getTopLeft(find.text('Explore').first).dy, greaterThan(32));
+      final Finder heading = find.widgetWithText(AuthHeading, 'Explore');
+      expect(tester.getTopLeft(heading).dy, greaterThan(32));
+      // Wide windows: the guest tabs move to a side rail.
+      expect(find.byType(PublicRail), findsOneWidget);
+      expect(find.byType(PublicBottomNav), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

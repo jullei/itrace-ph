@@ -103,6 +103,25 @@ void main() {
       expect(find.byType(ChangePasswordView), findsOneWidget);
       expect(tester.takeException(), isNull);
 
+      // Questions open as a centered dialog, not a sheet across the window.
+      // Change Password belongs to the Profile tab: Back returns to it.
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileSettingsView), findsOneWidget);
+      await tapText(tester, 'Log out');
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(Dialog),
+          matching: find.text('Confirm Logout'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tapText(tester, 'Cancel');
+      expect(find.byType(Dialog), findsNothing);
+
       await railTo(tester, 'Guide');
       expect(find.byType(ReportingGuideView), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -129,6 +148,18 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: tab);
       }
+      // The page starts at the top of the window, not in its middle.
+      expect(
+        tester
+            .getTopLeft(
+              find.descendant(
+                of: find.byType(SingleChildScrollView),
+                matching: find.text('Account'),
+              ).first,
+            )
+            .dy,
+        lessThan(120),
+      );
     });
   });
 }

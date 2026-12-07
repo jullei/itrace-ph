@@ -72,9 +72,9 @@ class _ExploreViewState extends State<ExploreView> {
                 onGuide: _controller.openGuide,
                 onLogIn: _controller.logIn,
               ),
-        wideNavigationRail: widget.signedIn
+        sideNavigation: widget.signedIn
             ? null
-            : PublicNavigationRail(
+            : PublicRail(
                 selectedTab: PublicNavTab.explore,
                 onHome: _controller.goHome,
                 onGuide: _controller.openGuide,
