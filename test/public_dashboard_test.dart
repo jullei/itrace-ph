@@ -101,6 +101,27 @@ void main() {
     );
   });
 
+  testWidgets('Tablet uses the navigation rail instead of the bottom bar', (
+    tester,
+  ) async {
+    await openDashboard(tester, size: const Size(600, 900));
+    expect(find.byType(PublicNavigationRail), findsOneWidget);
+    expect(find.byType(PublicBottomNav), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Desktop uses balanced columns for dashboard content', (
+    tester,
+  ) async {
+    await openDashboard(tester, size: const Size(1280, 900));
+    expect(find.byType(PublicNavigationRail), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(ScamAlertCard).first).width,
+      lessThan(600),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   const Map<String, (Size, double)> screens = {
     'Figma size': (Size(390, 844), 1),
     'Pixel 6': (Size(412, 915), 1),

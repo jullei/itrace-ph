@@ -116,6 +116,12 @@ Add Officer page (Slot 4) is built, it replaces this for officers.
 | Only the Admin decides second screenings, suspends or reactivates accounts and adds officers; Admin accounts cannot be suspended | `admin_*` functions (section 8), checked on the server |
 | A session expires 15 minutes after log in | `user_sessions` (section 5), checked by the backend API and the Profile and Settings functions |
 
+The public Scam Alerts feed calls only `public_scam_alerts()`. That function
+returns published alert fields, not complete reports or evidence. The Admin
+must ensure alert titles and summaries are sanitized and only authorized,
+eligible alerts are marked published; the app does not infer publication
+eligibility from submitted reports.
+
 Every table has Row Level Security on. Tables without a rule are closed to
 the app until the slot that uses them adds its rules. Every view uses the
 asker's rules (`security_invoker`), and every function has a fixed

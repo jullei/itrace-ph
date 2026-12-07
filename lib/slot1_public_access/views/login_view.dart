@@ -98,6 +98,7 @@ class _LoginViewState extends State<LoginView> {
                 AuthTextField(
                   label: 'Password',
                   controller: _controller.password,
+                  focusNode: _controller.passwordFocus,
                   hint: 'Enter your password',
                   error: _controller.passwordError,
                   highlighted: _controller.passwordHighlighted,
@@ -109,6 +110,8 @@ class _LoginViewState extends State<LoginView> {
                   trailing: ShowPasswordToggle(
                     isVisible: _controller.isPasswordVisible,
                     onToggle: _controller.togglePassword,
+                    controller: _controller.password,
+                    inputFocusNode: _controller.passwordFocus,
                   ),
                 ),
               ],

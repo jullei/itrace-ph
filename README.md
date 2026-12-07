@@ -56,7 +56,7 @@ system below:
 - Log In, one page for every role, with its error states, the 15-minute
   lockout after three failed attempts, and the suspended-account page
 - Create account, with every Figma validation message, the Verify your
-  account code page (email or SMS), Registration unavailable and Account
+  account code page (email only), Registration unavailable and Account
   created
 - Forgot password: email, Verify code, Reset password and Password updated
 
@@ -232,7 +232,8 @@ are built as app screens rather than copies of the frames:
   screen (and bounces on iPhone), keeps footers at the bottom when there is
   room, and long forms keep their main button docked above the keyboard.
 - **Motion.** Screens and elements fade in, banners and field messages slide
-  in and out, tabs slide, and the Splash animates and fades into Welcome.
+  in and out, tabs fade between content, and the Splash animates and fades
+  into Welcome.
 - **Icons** are Material icons, the closest match to the Figma ones, so they
   stay sharp at any size and change color with their state.
 - **Forms** support autofill, the keyboard's Next and Done keys, and close

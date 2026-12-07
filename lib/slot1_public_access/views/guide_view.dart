@@ -21,7 +21,6 @@ class GuideView extends StatefulWidget {
 
 class _GuideViewState extends State<GuideView> {
   late final GuideController _controller;
-  int _slideDirection = 1;
 
   @override
   void initState() {
@@ -35,11 +34,6 @@ class _GuideViewState extends State<GuideView> {
     super.dispose();
   }
 
-  void _selectTab(GuideTab tab) {
-    _slideDirection = tab.index > _controller.tab.index ? 1 : -1;
-    _controller.selectTab(tab);
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -48,7 +42,14 @@ class _GuideViewState extends State<GuideView> {
         final GuideTab tab = _controller.tab;
         return AuthPage(
           gap: AppSpacing.md,
+          maxContentWidth: AppSpacing.maxWideContentWidth,
           bottomNavigationBar: PublicBottomNav(
+            selectedTab: PublicNavTab.guide,
+            onHome: _controller.goHome,
+            onExplore: _controller.openExplore,
+            onLogIn: _controller.logIn,
+          ),
+          wideNavigationRail: PublicNavigationRail(
             selectedTab: PublicNavTab.guide,
             onHome: _controller.goHome,
             onExplore: _controller.openExplore,
@@ -56,7 +57,6 @@ class _GuideViewState extends State<GuideView> {
           ),
           footer: [
             TabPageSwitcher(
-              direction: _slideDirection,
               child: Column(
                 key: ValueKey<GuideTab>(tab),
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,10 +90,9 @@ class _GuideViewState extends State<GuideView> {
               values: GuideTab.values,
               labelOf: (tab) => tab.label,
               selected: tab,
-              onSelected: _selectTab,
+              onSelected: _controller.selectTab,
             ),
             TabPageSwitcher(
-              direction: _slideDirection,
               child: Column(
                 key: ValueKey<GuideTab>(tab),
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -106,12 +105,7 @@ class _GuideViewState extends State<GuideView> {
                         : 'Prepare before you report. This guide does not '
                               'file a report with any agency.',
                   ),
-                  for (final (index, step) in _controller.steps.indexed)
-                    GuideStepCard(
-                      number: index + 1,
-                      title: step.title,
-                      description: step.description,
-                    ),
+                  _responsiveSteps(),
                   if (tab == GuideTab.getStarted) const _PrivacyNotice(),
                 ],
               ),
@@ -120,6 +114,84 @@ class _GuideViewState extends State<GuideView> {
         );
       },
     );
+  }
+
+  Widget _responsiveSteps() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isNarrow =
+            constraints.maxWidth < Slot1Breakpoints.twoColumns;
+        final double cardWidth = isNarrow
+            ? constraints.maxWidth
+            : (constraints.maxWidth - AppSpacing.sm) / 2;
+        final double cardHeight = _equalCardHeight(
+          context,
+          _controller.steps,
+          cardWidth,
+        );
+        final List<Widget> steps = [
+          for (final (index, step) in _controller.steps.indexed)
+            SizedBox(
+              width: cardWidth,
+              height: cardHeight,
+              child: GuideStepCard(
+                number: index + 1,
+                title: step.title,
+                description: step.description,
+              ),
+            ),
+        ];
+
+        if (isNarrow) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
+            children: steps,
+          );
+        }
+        return Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: steps,
+        );
+      },
+    );
+  }
+
+  double _equalCardHeight(
+    BuildContext context,
+    List<GuideStep> steps,
+    double cardWidth,
+  ) {
+    final double textWidth = cardWidth - 2 * AppSpacing.md - 36 - AppSpacing.sm;
+    final TextScaler textScaler = MediaQuery.textScalerOf(context);
+    final TextDirection textDirection = Directionality.of(context);
+    double tallestText = 0;
+
+    for (final step in steps) {
+      final TextPainter title = TextPainter(
+        text: TextSpan(
+          text: step.title,
+          style: AppType.bodyStrong.copyWith(color: AppColors.textDark),
+        ),
+        textDirection: textDirection,
+        textScaler: textScaler,
+      )..layout(maxWidth: textWidth);
+      final TextPainter description = TextPainter(
+        text: TextSpan(
+          text: step.description,
+          style: AppType.small.copyWith(color: AppColors.textMuted),
+        ),
+        textDirection: textDirection,
+        textScaler: textScaler,
+      )..layout(maxWidth: textWidth);
+      final double textHeight =
+          title.height + AppSpacing.xxs + description.height;
+      if (textHeight > tallestText) tallestText = textHeight;
+    }
+
+    final double contentHeight = tallestText > 36 ? tallestText : 36;
+    return contentHeight + 2 * AppSpacing.md + 2 * AppStroke.thin;
   }
 }
 

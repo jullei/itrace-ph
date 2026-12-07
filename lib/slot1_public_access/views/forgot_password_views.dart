@@ -134,6 +134,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                 AuthTextField(
                   label: 'New password',
                   controller: _controller.newPassword,
+                  focusNode: _controller.newPasswordFocus,
                   hint: 'Create a password',
                   error: _controller.newError,
                   obscureText: !_controller.isNewVisible,
@@ -143,11 +144,14 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                   trailing: ShowPasswordToggle(
                     isVisible: _controller.isNewVisible,
                     onToggle: _controller.toggleNew,
+                    controller: _controller.newPassword,
+                    inputFocusNode: _controller.newPasswordFocus,
                   ),
                 ),
                 AuthTextField(
                   label: 'Confirm new password',
                   controller: _controller.confirmPassword,
+                  focusNode: _controller.confirmPasswordFocus,
                   hint: 'Re-enter your password',
                   error: _controller.confirmError,
                   obscureText: !_controller.isConfirmVisible,
@@ -158,9 +162,15 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                   trailing: ShowPasswordToggle(
                     isVisible: _controller.isConfirmVisible,
                     onToggle: _controller.toggleConfirm,
+                    controller: _controller.confirmPassword,
+                    inputFocusNode: _controller.confirmPasswordFocus,
                   ),
                 ),
-                PasswordRuleList(password: _controller.newPassword.text),
+                ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _controller.newPassword,
+                  builder: (context, value, _) =>
+                      PasswordRuleList(password: value.text),
+                ),
               ],
             ),
           ),

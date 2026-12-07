@@ -8,6 +8,8 @@ import 'package:itraceph/slot1_public_access/views/login_view.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
 import 'package:itraceph/slot1_public_access/views/register_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/alert_filter_chip.dart';
+import 'package:itraceph/slot1_public_access/views/widgets/auth_page.dart';
+import 'package:itraceph/slot1_public_access/views/widgets/form_parts.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/scam_alert_card.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/segmented_tabs.dart';
@@ -24,10 +26,19 @@ Finder segment(String label) => find.descendant(
   matching: find.text(label),
 );
 
-List<String> alertReferences(WidgetTester tester) => tester
+List<String?> alertReferences(WidgetTester tester) => tester
     .widgetList<ScamAlertCard>(find.byType(ScamAlertCard))
     .map((card) => card.alert.reference)
     .toList();
+
+List<double> guideCardHeights(WidgetTester tester) => [
+  for (
+    int index = 0;
+    index < find.byType(GuideStepCard).evaluate().length;
+    index++
+  )
+    tester.getSize(find.byType(GuideStepCard).at(index)).height,
+];
 
 void main() {
   group('Explore (Figma 1.6)', () {
@@ -81,12 +92,11 @@ void main() {
       await tester.tap(segment('Safety Tips'));
       await tester.pump(const Duration(milliseconds: 60));
       expect(
-        tester
-            .widgetList<FractionalTranslation>(
-              find.byType(FractionalTranslation),
-            )
-            .any((transition) => transition.translation.dx != 0),
-        isTrue,
+        find.descendant(
+          of: find.byType(TabPageSwitcher).first,
+          matching: find.byType(FadeTransition),
+        ),
+        findsWidgets,
       );
       await tester.pumpAndSettle();
       for (final text in [
@@ -122,6 +132,21 @@ void main() {
         AppRoutes.scamAlerts,
       ], size: const Size(1280, 900));
       expect(tester.getTopLeft(find.text('Explore').first).dy, greaterThan(32));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Wide Explore uses the rail and balanced alert cards', (
+      tester,
+    ) async {
+      await openRoutes(tester, [
+        AppRoutes.scamAlerts,
+      ], size: const Size(1280, 900));
+      expect(find.byType(PublicNavigationRail), findsOneWidget);
+      expect(find.byType(PublicBottomNav), findsNothing);
+      expect(
+        tester.getSize(find.byType(ScamAlertCard).first).width,
+        lessThan(600),
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -175,20 +200,46 @@ void main() {
   });
 
   group('Guide (Figma 1.7)', () {
-    testWidgets('Get started shows three steps and the privacy notice', (
+    testWidgets('Desktop uses the side rail and balanced guide steps', (
+      tester,
+    ) async {
+      await openRoutes(tester, [
+        AppRoutes.publicGuide,
+      ], size: const Size(1280, 900));
+      expect(find.byType(PublicNavigationRail), findsOneWidget);
+      expect(find.byType(PublicBottomNav), findsNothing);
+      expect(
+        tester.getSize(find.byType(GuideStepCard).first).width,
+        lessThan(600),
+      );
+      expect(guideCardHeights(tester).toSet(), hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Get started shows four equal steps and the privacy notice', (
       tester,
     ) async {
       await openRoutes(tester, [AppRoutes.publicGuide]);
       for (final text in [
         'New to iTracePH? Follow these steps before you register or log in.',
         'Create an account',
-        'Verify with a one-time code',
-        'Enter the 6-digit code sent to your registered email. It expires '
-            'in 5 minutes. You may request a new code after 1 minute.',
+        'Verify your email',
+        'Enter the 6-digit verification code sent to your registered email '
+            'address. The code expires in 5 minutes. You may request a new '
+            'code after 1 minute.',
+        'Secure your account',
+        'Create a strong password and keep your login credentials and '
+            'verification codes private. Never share your password or OTP '
+            'with anyone.',
+        'Log in and track your reports',
+        'Log in using your registered email address and password to access '
+            'your personal dashboard, submit incident reports, and monitor '
+            'their status and updates.',
         'Data Privacy and Security',
       ]) {
         expect(find.text(text), findsWidgets, reason: text);
       }
+      expect(guideCardHeights(tester).toSet(), hasLength(1));
       expect(
         tester
             .widget<PublicBottomNav>(find.byType(PublicBottomNav))
@@ -239,6 +290,26 @@ void main() {
       expect(find.byType(LoginView), findsOneWidget);
     });
   });
+
+  for (final (route, tab) in [
+    (AppRoutes.scamAlerts, 'Safety Tips'),
+    (AppRoutes.publicGuide, 'File a report'),
+  ]) {
+    testWidgets('$route tabs fade on desktop', (tester) async {
+      await openRoutes(tester, [route], size: const Size(1280, 900));
+      await tester.tap(segment(tab));
+      await tester.pump(const Duration(milliseconds: 60));
+
+      final Finder switcher = route == AppRoutes.publicGuide
+          ? find.byType(TabPageSwitcher).last
+          : find.byType(TabPageSwitcher).first;
+      expect(
+        find.descendant(of: switcher, matching: find.byType(FadeTransition)),
+        findsWidgets,
+      );
+      await tester.pumpAndSettle();
+    });
+  }
 
   const Map<String, (Size, double)> screens = {
     'small phone': (Size(320, 568), 1),

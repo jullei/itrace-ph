@@ -187,10 +187,14 @@ class ShowPasswordToggle extends StatelessWidget {
     super.key,
     required this.isVisible,
     required this.onToggle,
+    required this.controller,
+    required this.inputFocusNode,
   });
 
   final bool isVisible;
   final VoidCallback onToggle;
+  final TextEditingController controller;
+  final FocusNode inputFocusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -200,7 +204,20 @@ class ShowPasswordToggle extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadii.sm),
-        onTap: onToggle,
+        canRequestFocus: false,
+        onTap: () {
+          final bool wasFocused = inputFocusNode.hasFocus;
+          final TextSelection selection = controller.selection;
+          onToggle();
+          if (!wasFocused) return;
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (inputFocusNode.context == null) return;
+            inputFocusNode.unfocus();
+            inputFocusNode.requestFocus();
+            if (selection.isValid) controller.selection = selection;
+          });
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xs,

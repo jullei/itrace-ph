@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/slot1_public_access/models/sample_accounts.dart';
@@ -76,9 +77,7 @@ void main() {
       }
     });
 
-    testWidgets('An empty or badly formed email is explained', (
-      tester,
-    ) async {
+    testWidgets('An empty or badly formed email is explained', (tester) async {
       await openForgotPassword(tester);
       await sendCode(tester, '');
       expect(
@@ -86,10 +85,7 @@ void main() {
         'Enter your registered email address.',
       );
       await sendCode(tester, 'gabrielle.lim');
-      expect(
-        errorOf(tester, 'Email address'),
-        'Enter a valid email address.',
-      );
+      expect(errorOf(tester, 'Email address'), 'Enter a valid email address.');
       expect(find.byType(VerificationView), findsNothing);
     });
 
@@ -107,9 +103,7 @@ void main() {
       );
     });
 
-    testWidgets('A registered email opens Verify code (1.5.5)', (
-      tester,
-    ) async {
+    testWidgets('A registered email opens Verify code (1.5.5)', (tester) async {
       await openForgotPassword(tester);
       await sendCode(tester, registered);
       expect(find.byType(VerificationView), findsOneWidget);
@@ -151,6 +145,25 @@ void main() {
   });
 
   group('Reset password (Figma 1.5.8–1.5.12)', () {
+    testWidgets('Password can be edited repeatedly while rules update', (
+      tester,
+    ) async {
+      await reachResetPassword(tester);
+      final Finder field = fieldLabelled('New password');
+      await tester.enterText(field, newPassword);
+      await tester.pump();
+      final TextField passwordField = tester.widget<TextField>(field);
+      expect(passwordField.focusNode!.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      expect(
+        passwordField.controller!.text,
+        newPassword.substring(0, newPassword.length - 2),
+      );
+    });
+
     testWidgets('Missing passwords are named', (tester) async {
       await reachResetPassword(tester);
       await reset(tester, '', '');
@@ -197,10 +210,7 @@ void main() {
 
       await logIn(tester, registered, demoPassword);
       expect(find.byType(LoginView), findsOneWidget);
-      expect(
-        bannerText(tester),
-        startsWith('Incorrect email or password.'),
-      );
+      expect(bannerText(tester), startsWith('Incorrect email or password.'));
 
       await logIn(tester, registered, newPassword);
       expect(find.byType(ReportingUserDashboardView), findsOneWidget);
