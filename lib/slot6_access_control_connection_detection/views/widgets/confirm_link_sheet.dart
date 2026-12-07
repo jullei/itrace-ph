@@ -7,6 +7,7 @@ import '../../../shared/widgets/demo_note.dart';
 import '../../../slot5_incident_management/views/widgets/action_button.dart';
 import '../../../slot5_incident_management/views/widgets/personnel_sheet.dart';
 import '../../models/incident_case.dart';
+import '../../services/slot6_live.dart';
 import 'dismiss_reason_sheet.dart';
 import 'whole_words_text.dart';
 
@@ -25,14 +26,16 @@ class ConfirmLinkSheet extends StatefulWidget {
 
   final String thisReference;
   final String matchReference;
-  final IncidentCase incidentCase;
+
+  /// The match's existing case, or null when the link starts a new case.
+  final IncidentCase? incidentCase;
 
   /// Completes with true only if the officer confirmed.
   static Future<bool> show(
     BuildContext context, {
     required String thisReference,
     required String matchReference,
-    required IncidentCase incidentCase,
+    required IncidentCase? incidentCase,
   }) async {
     final bool? isConfirmed = await PersonnelSheet.show<bool>(
       context,
@@ -82,10 +85,10 @@ class _ConfirmLinkSheetState extends State<ConfirmLinkSheet> {
         const SizedBox(height: PersonnelSizes.space12),
         _ExistingCaseBox(
           matchReference: widget.matchReference,
-          caseNumber: widget.incidentCase.caseNumber,
+          caseNumber: widget.incidentCase?.caseNumber,
         ),
         const SizedBox(height: PersonnelSizes.space12),
-        Row(
+        if (widget.incidentCase != null) Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
@@ -101,7 +104,7 @@ class _ConfirmLinkSheetState extends State<ConfirmLinkSheet> {
             const SizedBox(width: PersonnelSizes.space8),
             Expanded(
               child: Text(
-                '${widget.incidentCase.officersInWords} would be notified.',
+                '${widget.incidentCase!.officersInWords} would be notified.',
                 style: PersonnelTextStyles.pill.copyWith(
                   color: AppColors.textDark,
                 ),
@@ -109,11 +112,14 @@ class _ConfirmLinkSheetState extends State<ConfirmLinkSheet> {
             ),
           ],
         ),
-        const SizedBox(height: PersonnelSizes.space12),
-        const DemoNote(
-          message: 'Demo only. No one is notified and nothing is saved.',
-        ),
-        const SizedBox(height: PersonnelSizes.space12),
+        if (widget.incidentCase != null)
+          const SizedBox(height: PersonnelSizes.space12),
+        if (!slot6IsLive) ...[
+          const DemoNote(
+            message: 'Demo only. No one is notified and nothing is saved.',
+          ),
+          const SizedBox(height: PersonnelSizes.space12),
+        ],
         ActionButton(
           label: 'Confirm and update case',
           kind: ActionKind.primary,
@@ -138,7 +144,7 @@ class _ExistingCaseBox extends StatelessWidget {
   });
 
   final String matchReference;
-  final String caseNumber;
+  final String? caseNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -171,17 +177,24 @@ class _ExistingCaseBox extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Existing case found',
+                  caseNumber == null ? 'New case' : 'Existing case found',
                   style: PersonnelTextStyles.action.copyWith(
                     color: AppColors.textDark,
                   ),
                 ),
                 const SizedBox(height: PersonnelSizes.space4),
-                WholeWordsText(
-                  '$matchReference is already in $caseNumber.',
-                  style: meta,
-                ),
-                Text('This report will be added to that case.', style: meta),
+                if (caseNumber == null)
+                  Text(
+                    'A new case will be started from these two reports.',
+                    style: meta,
+                  )
+                else ...[
+                  WholeWordsText(
+                    '$matchReference is already in $caseNumber.',
+                    style: meta,
+                  ),
+                  Text('This report will be added to that case.', style: meta),
+                ],
               ],
             ),
           ),

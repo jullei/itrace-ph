@@ -31,11 +31,15 @@ class PersonnelTabs {
   }
 
   /// Closes everything above the dashboard, then opens [route].
-  void openAboveDashboard(String route) {
+  void openAboveDashboard(String route, {Object? arguments}) {
     if (_isLeaving) return;
 
     _isLeaving = true;
-    _navigator.pushNamedAndRemoveUntil(route, _isDashboard);
+    _navigator.pushNamedAndRemoveUntil(
+      route,
+      _isDashboard,
+      arguments: arguments,
+    );
   }
 
   static bool _isDashboard(Route<dynamic> page) =>
