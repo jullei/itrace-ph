@@ -33,7 +33,8 @@ abstract final class Slot4Breakpoints {
 /// bar). Tablets and browsers: the same tabs in a side rail, a page title,
 /// and content up to [wideMaxWidth], arranged by [wideBody] (columns side by
 /// side) or, without it, the phone sections at the wider width. Buttons in
-/// [footer] and [bottomBar] sit at the end, right-aligned, at button width.
+/// [footer] and [bottomBar] sit at the end, at button width, placed by
+/// [wideButtonsAlignment] (right by default).
 class Slot4Page extends StatelessWidget {
   const Slot4Page({
     super.key,
@@ -56,6 +57,7 @@ class Slot4Page extends StatelessWidget {
     this.wideTitle,
     this.wideMaxWidth = 1080,
     this.wideCard = false,
+    this.wideButtonsAlignment = Alignment.centerRight,
   });
 
   // The phone layout, passed to AuthPage as it is.
@@ -84,6 +86,9 @@ class Slot4Page extends StatelessWidget {
 
   /// Puts the content in a white card, for forms on wide windows.
   final bool wideCard;
+
+  /// Where the buttons sit under the content on wide windows.
+  final AlignmentGeometry wideButtonsAlignment;
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +146,7 @@ class Slot4Page extends StatelessWidget {
               body,
               if (buttons.isNotEmpty)
                 Align(
-                  alignment: Alignment.centerRight,
+                  alignment: wideButtonsAlignment,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 360),
                     child: Column(
