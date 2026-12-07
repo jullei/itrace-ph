@@ -3,9 +3,15 @@ enum SearchField {
   all(
     'all',
     'All',
-    'Phone number, suspect name or scam type',
-    'Searches the suspect\'s phone number, the suspect\'s name and the scam '
-        'type at once.',
+    'Reference, phone number, name or scam type',
+    'Searches the reference number, the suspect\'s phone number, the '
+        'suspect\'s name and the scam type at once.',
+  ),
+  reference(
+    'reference',
+    'Reference no.',
+    'Report reference, e.g. ITP-2026-0001',
+    'The report\'s reference number, such as ITP-2026-0001.',
   ),
   contact(
     'contact',
