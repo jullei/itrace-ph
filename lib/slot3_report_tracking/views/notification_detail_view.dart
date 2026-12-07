@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/constants/app_colors.dart';
+import '../../shared/constants/app_type.dart';
 import '../controllers/notification_detail_controller.dart';
 import 'tracking_view_widgets.dart';
 
@@ -36,69 +39,124 @@ class _NotificationDetailViewState extends State<NotificationDetailView> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
-    builder: (context, _) =>
-        TrackingPage(title: c.pageTitle, onBack: c.goBack, child: _body()),
+    builder: (context, _) => TrackingPage(
+      title: c.detail == null ? 'Notification' : c.pageTitle,
+      onBack: c.goBack,
+      footer: c.detail == null ? null : _footer(),
+      child: _body(),
+    ),
   );
+
   Widget _body() {
-    if (c.detail == null)
-      return c.hasLoadError
-          ? TrackingStatePanel(
-              title: 'Unable to load this notification',
-              message: NotificationDetailController.unableToLoadMessage,
-              buttonLabel: 'Retry',
-              onPressed: c.retry,
-            )
-          : c.isSessionExpired
-          ? TrackingStatePanel(
-              title: 'Session expired',
-              message: 'Please log in again.',
-              buttonLabel: 'Log in again',
-              onPressed: c.logInAgain,
-            )
-          : const Center(child: CircularProgressIndicator());
+    if (c.detail == null) {
+      if (c.hasLoadError) {
+        return TrackingStatePanel.loadError(
+          message: NotificationDetailController.unableToLoadMessage,
+          onRetry: c.retry,
+        );
+      }
+      if (c.isSessionExpired) {
+        return TrackingStatePanel.sessionExpired(onLogIn: c.logInAgain);
+      }
+      return const Center(child: CircularProgressIndicator());
+    }
     return TrackingBody(
       children: [
-        TrackingTag(c.chipLabel),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: c.isScamAlert
+              ? TrackingTag.warning(c.chipLabel)
+              : TrackingTag.neutral(c.chipLabel),
+        ),
+        const SizedBox(height: 12),
         Text(
           c.title,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-        ),
-        Text(c.postedLabel, style: const TextStyle(color: Colors.grey)),
-        for (final p in c.paragraphs)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(p, style: const TextStyle(height: 1.55)),
+          style: AppType.headline.copyWith(
+            fontSize: 22,
+            height: 28 / 22,
+            color: AppColors.textDark,
           ),
-        if (c.steps.isNotEmpty)
+        ),
+        const SizedBox(height: 6),
+        Text(
+          c.postedLabel,
+          style: AppType.caption.copyWith(color: AppColors.textMuted),
+        ),
+        for (final String p in c.paragraphs)
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Text(
+              p,
+              style: AppType.small.copyWith(
+                color: AppColors.textDark,
+                height: 1.55,
+              ),
+            ),
+          ),
+        if (c.steps.isNotEmpty) ...[
+          const SizedBox(height: 18),
           TrackingCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'What to do',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  style: AppType.bodyStrong.copyWith(
+                    color: AppColors.textDark,
+                  ),
                 ),
-                for (int i = 0; i < c.steps.length; i++)
+                const SizedBox(height: 6),
+                for (final String step in c.steps)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text('${i + 1}. ${c.steps[i]}'),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '•',
+                          style: AppType.small.copyWith(
+                            color: AppColors.textDark,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            step,
+                            style: AppType.small.copyWith(
+                              color: AppColors.textDark,
+                              height: 1.45,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ),
           ),
-        if (c.showsReportActions) ...[
-          TrackingButton(label: 'Start a Report', onPressed: c.startReport),
-          TextButton(
-            onPressed: c.openReportingGuide,
-            child: const Text('Reporting Guide'),
-          ),
-        ] else
-          TrackingButton(
-            label: 'Back to Notifications',
-            outlined: true,
-            onPressed: c.backToNotifications,
-          ),
+        ],
       ],
     );
   }
+
+  Widget _footer() => c.showsReportActions
+      ? TrackingFooter(
+          children: [
+            TrackingButton(label: 'Start a Report', onPressed: c.startReport),
+            TrackingButton(
+              label: 'Reporting Guide',
+              outlined: true,
+              onPressed: c.openReportingGuide,
+            ),
+          ],
+        )
+      : TrackingFooter(
+          children: [
+            TrackingButton(
+              label: 'Back to Notifications',
+              outlined: true,
+              onPressed: c.backToNotifications,
+            ),
+          ],
+        );
 }

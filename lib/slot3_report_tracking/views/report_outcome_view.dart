@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../shared/constants/app_colors.dart';
+import '../../shared/constants/app_type.dart';
 import '../controllers/report_outcome_controller.dart';
 import 'tracking_view_widgets.dart';
 
+/// Outcome of a Resolved report.
 class ReportOutcomeView extends StatefulWidget {
   const ReportOutcomeView({super.key, required this.reportId, this.clock});
   final String reportId;
@@ -32,74 +36,129 @@ class _ReportOutcomeViewState extends State<ReportOutcomeView> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
-    builder: (context, _) => TrackingPage(
-      title: 'Report Outcome',
-      subtitle: c.subtitle,
-      onBack: c.goBack,
-      child: _body(),
-    ),
+    builder: (context, _) {
+      final bool ready = c.outcome != null;
+      return TrackingPage(
+        // The report title heads the page once loaded; "Outcome" before.
+        title: ready ? c.title : 'Outcome',
+        subtitle: ready ? c.subtitle : null,
+        onBack: c.goBack,
+        footer: ready ? _footer() : null,
+        child: _body(ready),
+      );
+    },
   );
-  Widget _body() {
-    if (c.outcome == null)
-      return c.hasLoadError
-          ? TrackingStatePanel(
-              title: 'Unable to load this report',
-              message: ReportOutcomeController.unableToLoadMessage,
-              buttonLabel: 'Retry',
-              onPressed: c.retry,
-            )
-          : c.isSessionExpired
-          ? TrackingStatePanel(
-              title: 'Session expired',
-              message: 'Please log in again.',
-              buttonLabel: 'Log in again',
-              onPressed: c.logInAgain,
-            )
-          : c.isAccessBlocked
-          ? TrackingStatePanel(
-              title: 'Access Blocked',
-              message: 'This report is not available.',
-              buttonLabel: 'Back to My Reports',
-              onPressed: c.backToMyReports,
-            )
-          : const Center(child: CircularProgressIndicator());
+
+  Widget _body(bool ready) {
+    if (!ready) {
+      if (c.hasLoadError) {
+        return TrackingStatePanel.loadError(
+          message: ReportOutcomeController.unableToLoadMessage,
+          onRetry: c.retry,
+          withIcon: true,
+        );
+      }
+      if (c.isSessionExpired) {
+        return TrackingStatePanel.sessionExpired(onLogIn: c.logInAgain);
+      }
+      if (c.isAccessBlocked) {
+        return TrackingStatePanel.accessBlocked(onBack: c.backToMyReports);
+      }
+      return ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        children: const [
+          TrackingSkeletonCard(lines: 5),
+          SizedBox(height: 12),
+          TrackingSkeletonCard(lines: 2),
+        ],
+      );
+    }
+    final TextStyle label = AppType.caption.copyWith(color: AppColors.textMuted);
+    final TextStyle value = AppType.caption.copyWith(color: AppColors.textDark);
+    Widget row(String l, String v) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(l, style: label),
+          Flexible(
+            child: Text(v, textAlign: TextAlign.end, style: value),
+          ),
+        ],
+      ),
+    );
     return TrackingBody(
       children: [
-        TrackingTag('Resolved'),
-        Text(
-          c.title,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-        ),
-        Text(c.subtitle, style: const TextStyle(color: Colors.grey)),
         TrackingCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Outcome',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const TrackingTag.success('Resolved'),
+                  Text(c.resolvedChipDate, style: label),
+                ],
               ),
-              const SizedBox(height: 8),
-              Text(c.message),
+              const SizedBox(height: 10),
+              Text(
+                c.title,
+                style: AppType.bodyStrong.copyWith(color: AppColors.textDark),
+              ),
+              row('Category', c.categoryLabel),
+              row('Submitted', c.submittedLabel),
+              row('Resolved', c.resolvedLabel),
             ],
           ),
         ),
-        Text('Submitted: ${c.submittedLabel}'),
-        Text('Resolved: ${c.resolvedLabel}'),
+        const SizedBox(height: 12),
         TrackingCard(
-          color: const Color(0xFFF7F9FB),
-          child: Text(ReportOutcomeController.reminder),
-        ),
-        TrackingButton(
-          label: 'View Timeline',
-          outlined: true,
-          onPressed: c.viewTimeline,
-        ),
-        TextButton(
-          onPressed: c.openReportingGuide,
-          child: const Text('Reporting Guide'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Outcome',
+                style: AppType.bodyStrong.copyWith(color: AppColors.textDark),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                c.message,
+                style: AppType.small.copyWith(
+                  color: AppColors.textDark,
+                  height: 1.5,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
+
+  Widget _footer() => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          child: TrackingBanner(
+            message: ReportOutcomeController.reminder,
+            tone: TrackingTone.notice,
+          ),
+        ),
+        TrackingFooter(
+          children: [
+            TrackingButton(label: 'View Timeline', onPressed: c.viewTimeline),
+            TrackingButton(
+              label: 'Reporting Guide',
+              outlined: true,
+              onPressed: c.openReportingGuide,
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
