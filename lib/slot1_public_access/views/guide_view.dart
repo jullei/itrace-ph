@@ -54,6 +54,12 @@ class _GuideViewState extends State<GuideView> {
             onExplore: _controller.openExplore,
             onLogIn: _controller.logIn,
           ),
+          sideNavigation: PublicRail(
+            selectedTab: PublicNavTab.guide,
+            onHome: _controller.goHome,
+            onExplore: _controller.openExplore,
+            onLogIn: _controller.logIn,
+          ),
           footer: [
             TabPageSwitcher(
               direction: _slideDirection,

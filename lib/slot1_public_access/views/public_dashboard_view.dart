@@ -40,6 +40,12 @@ class _PublicDashboardViewState extends State<PublicDashboardView> {
         onGuide: _controller.openGuide,
         onLogIn: _controller.logIn,
       ),
+      sideNavigation: PublicRail(
+        selectedTab: PublicNavTab.home,
+        onExplore: _controller.openScamAlerts,
+        onGuide: _controller.openGuide,
+        onLogIn: _controller.logIn,
+      ),
       children: [
         DashboardHeader(onLogIn: _controller.logIn),
         Entrance(child: ReportBanner(onReport: _controller.reportNow)),

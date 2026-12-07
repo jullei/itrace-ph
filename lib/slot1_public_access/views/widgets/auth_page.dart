@@ -4,6 +4,7 @@ import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_motion.dart';
 import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_type.dart';
+import '../../../shared/widgets/app_rail.dart';
 import 'form_parts.dart';
 
 /// Keeps content at most [AppSpacing.maxContentWidth] wide and centered, so
@@ -41,6 +42,9 @@ class ContentWidth extends StatelessWidget {
 /// A [fixed] page, such as Welcome, does not move when its content fits the
 /// screen; it scrolls only when it would not fit (very large text,
 /// landscape), so nothing is ever cut off.
+///
+/// On wider windows a [sideNavigation] (a rail) replaces the
+/// [bottomNavigationBar], beside the page, as on every other role's pages.
 class AuthPage extends StatelessWidget {
   const AuthPage({
     super.key,
@@ -59,6 +63,7 @@ class AuthPage extends StatelessWidget {
     ),
     this.scrollController,
     this.bottomNavigationBar,
+    this.sideNavigation,
     this.bottomBar,
   });
 
@@ -79,19 +84,25 @@ class AuthPage extends StatelessWidget {
   final EdgeInsets padding;
   final ScrollController? scrollController;
   final Widget? bottomNavigationBar;
+
+  /// Used instead of [bottomNavigationBar] on wider windows.
+  final Widget? sideNavigation;
   final Widget? bottomBar;
 
   @override
   Widget build(BuildContext context) {
     final bool hasBar = title != null || onBack != null;
     final Widget? docked = bottomBar;
+    final bool useRail =
+        sideNavigation != null && AppBreakpoints.isWide(context);
+    final Widget? bottomNav = useRail ? null : bottomNavigationBar;
 
     final TargetPlatform platform = Theme.of(context).platform;
     final bool isPhone =
         platform == TargetPlatform.iOS || platform == TargetPlatform.android;
 
     final Widget page = SafeArea(
-      bottom: bottomNavigationBar == null && docked == null,
+      bottom: bottomNav == null && docked == null,
       // Standard "fill the screen, scroll when longer" layout: the column is
       // at least as tall as the screen, and as tall as its content.
       child: LayoutBuilder(
@@ -170,21 +181,27 @@ class AuthPage extends StatelessWidget {
                     ),
             )
           : null,
-      bottomNavigationBar: bottomNavigationBar,
+      bottomNavigationBar: bottomNav,
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-        child: docked == null
-            ? page
-            : Column(
-                children: [
-                  Expanded(child: page),
-                  _DockedBar(child: docked),
-                ],
-              ),
+        child: _withRail(
+          docked == null
+              ? page
+              : Column(
+                  children: [
+                    Expanded(child: page),
+                    _DockedBar(child: docked),
+                  ],
+                ),
+          useRail,
+        ),
       ),
     );
   }
+
+  Widget _withRail(Widget body, bool useRail) =>
+      useRail ? AppRailLayout(rail: sideNavigation!, body: body) : body;
 }
 
 /// The fixed bar at the bottom of a long form. Inside the page body, so it

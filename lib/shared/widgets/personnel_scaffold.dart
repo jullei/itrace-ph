@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../slot1_public_access/views/widgets/itrace_logo.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_spacing.dart';
-import '../constants/app_type.dart';
+import 'app_rail.dart';
 import 'personnel_bottom_nav.dart';
 
 /// Window widths where the personnel layout changes. These are the same
@@ -12,22 +10,19 @@ import 'personnel_bottom_nav.dart';
 /// a narrow browser window gets the phone layout.
 abstract final class PersonnelBreakpoints {
   /// From here a side rail replaces the bottom bar.
-  static const double medium = 600;
+  static const double medium = AppBreakpoints.medium;
 
   /// From here the rail shows its labels beside the icons.
-  static const double expanded = 1024;
+  static const double expanded = AppBreakpoints.expanded;
 
   /// Below this height the window is a phone turned sideways, which keeps
   /// the phone layout and its bottom bar.
-  static const double minWideHeight = 480;
+  static const double minWideHeight = AppBreakpoints.minWideHeight;
 
-  static bool isWide(BuildContext context) {
-    final Size size = MediaQuery.sizeOf(context);
-    return size.width >= medium && size.height >= minWideHeight;
-  }
+  static bool isWide(BuildContext context) => AppBreakpoints.isWide(context);
 
   static bool isExpanded(BuildContext context) =>
-      isWide(context) && MediaQuery.sizeOf(context).width >= expanded;
+      AppBreakpoints.isExpanded(context);
 }
 
 /// The frame of every Authorized Officer screen that belongs to a tab.
@@ -68,21 +63,13 @@ class PersonnelScaffold extends StatelessWidget {
       );
     }
     return Scaffold(
-      body: Row(
-        // Stretch, so the page fills the height and its content starts at
-        // the top. A Row centers its children by default.
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SafeArea(
-            child: PersonnelRail(
-              selectedTab: selectedTab,
-              isSelectedTappable: isSelectedTappable,
-              onSelect: onSelect,
-            ),
-          ),
-          const VerticalDivider(width: 1, color: AppColors.softGrey),
-          Expanded(child: body),
-        ],
+      body: AppRailLayout(
+        rail: PersonnelRail(
+          selectedTab: selectedTab,
+          isSelectedTappable: isSelectedTappable,
+          onSelect: onSelect,
+        ),
+        body: body,
       ),
     );
   }
@@ -103,49 +90,20 @@ class PersonnelRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isExtended = PersonnelBreakpoints.isExpanded(context);
-    return NavigationRail(
-      extended: isExtended,
-      minExtendedWidth: 220,
-      backgroundColor: AppColors.pureWhite,
-      indicatorColor: AppColors.paleBlush,
-      labelType: isExtended
-          ? NavigationRailLabelType.none
-          : NavigationRailLabelType.all,
+    return AppRail(
+      role: 'Officer',
       selectedIndex: selectedTab.index,
-      onDestinationSelected: (i) {
+      onSelected: (i) {
         final PersonnelTab tab = PersonnelTab.values[i];
         if (tab == selectedTab && !isSelectedTappable) return;
         onSelect(tab);
       },
-      selectedLabelTextStyle: AppType.label.copyWith(
-        color: AppColors.deepBurgundy,
-        fontWeight: FontWeight.w600,
-      ),
-      unselectedLabelTextStyle: AppType.label.copyWith(
-        color: AppColors.textMuted,
-      ),
-      leading: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Column(
-          children: [
-            const ITraceLogo(size: 40),
-            const SizedBox(height: 6),
-            Text(
-              isExtended ? 'iTracePH Officer' : 'Officer',
-              style: AppType.captionStrong.copyWith(
-                color: AppColors.deepBurgundy,
-              ),
-            ),
-          ],
-        ),
-      ),
-      destinations: [
+      items: [
         for (final PersonnelTab tab in PersonnelTab.values)
-          NavigationRailDestination(
+          AppRailItem(
             icon: _TabIcon(tab: tab, color: AppColors.textMuted),
             selectedIcon: _TabIcon(tab: tab, color: AppColors.burgundy),
-            label: Text(tab.label),
+            label: tab.label,
           ),
       ],
     );
