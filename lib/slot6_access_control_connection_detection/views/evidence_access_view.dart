@@ -85,6 +85,72 @@ class _EvidenceAccessViewState extends State<EvidenceAccessView> {
     }
   }
 
+  /// Phones: one column, as in Figma. Wider pages: the files and the
+  /// access log on the left; who can open them, and Save, on the right.
+  Widget _buildCards(EvidenceAccess access) {
+    final Widget files = EvidenceFilesCard(files: access.files, onOpen: _open);
+    final Widget permissions = PermissionsCard(
+      permissions: access.permissions,
+      isOn: _controller.canOpen,
+      onToggle: _controller.toggle,
+    );
+    final Widget log = AccessLogCard(
+      entries: access.log,
+      timeLabel: _controller.timeLabel,
+    );
+    final List<Widget> save = [
+      if (!slot6IsLive) const DemoNote(message: EvidenceAccessView.demoNote),
+      // Sample data cannot be saved, so Save stays off there.
+      ActionButton(
+        label: _controller.isSaving ? 'Saving…' : 'Save access',
+        kind: ActionKind.primary,
+        onTap: slot6IsLive && _controller.hasChanges ? _save : null,
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 840) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: PersonnelSizes.space12,
+            children: [files, permissions, log, ...save],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: PersonnelSizes.space24,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: PersonnelSizes.space12,
+                children: [files, log],
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: PersonnelSizes.space12,
+                children: [
+                  permissions,
+                  // Save centered under the switches, as wide as the
+                  // Admin's buttons.
+                  for (final Widget item in save)
+                    Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: item,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final EvidenceAccess access = widget.access;
@@ -95,13 +161,14 @@ class _EvidenceAccessViewState extends State<EvidenceAccessView> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            8,
+            PersonnelContentWidth.topPaddingOf(context, phone: 8),
             AppConstants.personnelPadding,
             16,
           ),
           child: PersonnelContentWidth(
+            wide: true,
             child: ListenableBuilder(
               listenable: _controller,
               builder: (context, _) => Column(
@@ -124,24 +191,7 @@ class _EvidenceAccessViewState extends State<EvidenceAccessView> {
                       ),
                     ],
                   ),
-                  EvidenceFilesCard(files: access.files, onOpen: _open),
-                  PermissionsCard(
-                    permissions: access.permissions,
-                    isOn: _controller.canOpen,
-                    onToggle: _controller.toggle,
-                  ),
-                  AccessLogCard(
-                    entries: access.log,
-                    timeLabel: _controller.timeLabel,
-                  ),
-                  if (!slot6IsLive)
-                    const DemoNote(message: EvidenceAccessView.demoNote),
-                  // Sample data cannot be saved, so Save stays off there.
-                  ActionButton(
-                    label: _controller.isSaving ? 'Saving…' : 'Save access',
-                    kind: ActionKind.primary,
-                    onTap: slot6IsLive && _controller.hasChanges ? _save : null,
-                  ),
+                  _buildCards(access),
                 ],
               ),
             ),

@@ -8,6 +8,7 @@ import '../../../slot5_incident_management/views/widgets/shadow_card.dart';
 import '../../../slot5_incident_management/views/widgets/small_button.dart';
 import '../../models/evidence_item.dart';
 import '../../models/evidence_record.dart';
+import '../../services/slot6_live.dart';
 import 'card_label.dart';
 import 'whole_words_text.dart';
 
@@ -34,7 +35,21 @@ class EvidenceFilesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CardLabel('Evidence files · Sample files'),
+          // "Sample files" is Figma's note for its sample data, so live
+          // files show only the heading.
+          const CardLabel(
+            slot6IsLive ? 'Evidence files' : 'Evidence files · Sample files',
+          ),
+          if (files.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: PersonnelSizes.space8),
+              child: Text(
+                'No files attached.',
+                style: PersonnelTextStyles.meta.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ),
           for (int i = 0; i < files.length; i++) ...[
             if (i > 0) const Divider(height: 1, color: AppColors.softGrey),
             _FileRow(

@@ -71,11 +71,19 @@ class EvidenceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [for (final EvidenceFile f in files) _Thumbnail(file: f)],
-          ),
+          if (files.isEmpty)
+            Text(
+              'No files attached.',
+              style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final EvidenceFile f in files) _Thumbnail(file: f),
+              ],
+            ),
         ],
       ),
     );

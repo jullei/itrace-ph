@@ -10,15 +10,20 @@ import 'shadow_card.dart';
 
 /// Figma 5.3 details card: category and status chips, the title, the
 /// description, then one key/value row for each value the report has.
+///
+/// [isWide], for wide pages: more room inside the card, and the details as
+/// a grid of label-over-value pairs instead of long rows.
 class ReportSummaryCard extends StatelessWidget {
   const ReportSummaryCard({
     super.key,
     required this.report,
     required this.details,
+    this.isWide = false,
   });
 
   final IncidentReport report;
   final ReportDetails details;
+  final bool isWide;
 
   /// The rows to show, in order. A row appears only when it has a value.
   List<(String, String)> get rows {
@@ -50,7 +55,7 @@ class ReportSummaryCard extends StatelessWidget {
     );
 
     return ShadowCard(
-      padding: 12,
+      padding: isWide ? 20 : 12,
       radius: 16,
       border: const BorderSide(color: AppColors.softGrey),
       child: Column(
@@ -84,36 +89,85 @@ class ReportSummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          for (final (String key, String value) in rows)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 4,
-                    child: Text(
-                      key,
-                      style: rowStyle.copyWith(color: AppColors.textMuted),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 6,
-                    child: Text(
-                      value,
-                      textAlign: TextAlign.right,
-                      style: rowStyle.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
+          if (isWide)
+            ..._wideDetails(rowStyle)
+          else
+            for (final (String key, String value) in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: Text(
+                        key,
+                        style: rowStyle.copyWith(color: AppColors.textMuted),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 6,
+                      child: Text(
+                        value,
+                        textAlign: TextAlign.right,
+                        style: rowStyle.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
         ],
       ),
     );
   }
+
+  /// Wide pages: a line under the description, then the details in two or
+  /// three columns, each label above its value.
+  List<Widget> _wideDetails(TextStyle rowStyle) => [
+    const Divider(height: 16, thickness: 1, color: AppColors.softGrey),
+    const SizedBox(height: 4),
+    LayoutBuilder(
+      builder: (context, constraints) {
+        const double gap = 16;
+        final int columns = constraints.maxWidth >= 560 ? 3 : 2;
+        final double width =
+            (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: 14,
+          children: [
+            for (final (String key, String value) in rows)
+              SizedBox(
+                width: width,
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(
+                        key,
+                        style: rowStyle.copyWith(color: AppColors.textMuted),
+                      ),
+                      Text(
+                        value,
+                        style: rowStyle.copyWith(
+                          fontSize: 14,
+                          height: 20 / 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    ),
+  ];
 }

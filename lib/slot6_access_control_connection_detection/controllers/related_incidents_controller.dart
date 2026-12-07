@@ -76,6 +76,11 @@ class RelatedIncidentsController extends ChangeNotifier {
 
   void openTab(PersonnelTab tab) => _tabs.open(tab);
 
+  /// From the tab opened without a report: Related Incidents for the report
+  /// with [reference].
+  Future<void> checkReport(String reference) =>
+      _pages.open(AppRoutes.relatedIncidents, arguments: reference);
+
   /// Opens the comparison. Only ITP-2026-0098 has comparison data in Figma;
   /// the router shows a placeholder for the others.
   ///

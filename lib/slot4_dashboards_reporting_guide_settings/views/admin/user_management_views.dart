@@ -4,7 +4,7 @@ import '../../../app/app_routes.dart';
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_type.dart';
-import '../../../slot1_public_access/views/widgets/form_parts.dart';
+import '../../../slot1_public_access/models/account_options.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../models/admin_models.dart';
 import '../../services/admin_source.dart';
@@ -162,20 +162,15 @@ class _UserManagementViewState extends State<UserManagementView> {
                         ),
                     ],
                   ),
-                if (_tab == UserTab.suspended) ...[
-                  Text(
-                    'Appeals and reactivation requests reach the Admin '
-                    'through the support email.',
-                    textAlign: TextAlign.center,
-                    style: AppType.small.copyWith(color: AppColors.textMuted),
+                // There is no appeal button in the app: suspended users
+                // write to the support email.
+                if (_tab == UserTab.suspended)
+                  const AdminInfoNote(
+                    'Suspended users ask for reactivation by emailing '
+                    '$supportEmail. Check that inbox before you reactivate '
+                    'an account.',
+                    isGrey: true,
                   ),
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: const SupportEmailCard(),
-                    ),
-                  ),
-                ],
               ],
             },
           ],

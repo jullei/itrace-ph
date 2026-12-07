@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -181,14 +182,17 @@ class AuthTextField extends StatelessWidget {
   }
 }
 
-/// The "Show" or "Hide" link at the end of a password box.
-class ShowPasswordToggle extends StatelessWidget {
+/// The "Show" or "Hide" link at the end of a password box, or an eye icon
+/// with [asIcon]. The cursor stays in the box, so Backspace and Delete keep
+/// working whether the password is shown or hidden.
+class ShowPasswordToggle extends StatefulWidget {
   const ShowPasswordToggle({
     super.key,
     required this.isVisible,
     required this.onToggle,
     required this.controller,
     required this.inputFocusNode,
+    this.asIcon = false,
   });
 
   final bool isVisible;
@@ -196,37 +200,94 @@ class ShowPasswordToggle extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode inputFocusNode;
 
+  /// An eye icon instead of the words Show and Hide.
+  final bool asIcon;
+
+  @override
+  State<ShowPasswordToggle> createState() => _ShowPasswordToggleState();
+}
+
+class _ShowPasswordToggleState extends State<ShowPasswordToggle> {
+  /// Whether the box had the cursor when the pointer went down. A click can
+  /// take the cursor out of the box before the tap is complete.
+  bool _hadFocus = false;
+
+  void _toggle() {
+    final FocusNode node = widget.inputFocusNode;
+    final TextEditingController controller = widget.controller;
+    final bool wasFocused = _hadFocus || node.hasFocus;
+    _hadFocus = false;
+    final TextSelection selection = controller.selection;
+    widget.onToggle();
+    if (!wasFocused) return;
+
+    // In a browser on a computer, the browser's own text box behind the
+    // field can lose the typed text when it switches between hidden and
+    // shown, and Backspace and Delete then do nothing. Leaving the box for
+    // one frame and coming back gives it a fresh text box with the text.
+    final bool refresh = kIsWeb && _isDesktop(Theme.of(context).platform);
+    if (refresh) node.unfocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || node.context == null) return;
+      node.requestFocus();
+      // Once the box has the cursor again, put it back where it was.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !selection.isValid) return;
+        if (selection.end > controller.text.length) return;
+        controller.selection = selection;
+      });
+    });
+  }
+
+  static bool _isDesktop(TargetPlatform platform) => switch (platform) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => true,
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
+    final String label = widget.isVisible ? 'Hide password' : 'Show password';
     return Semantics(
       button: true,
-      label: isVisible ? 'Hide password' : 'Show password',
+      label: label,
       excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadii.sm),
-        canRequestFocus: false,
-        onTap: () {
-          final bool wasFocused = inputFocusNode.hasFocus;
-          final TextSelection selection = controller.selection;
-          onToggle();
-          if (!wasFocused) return;
-
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (inputFocusNode.context == null) return;
-            inputFocusNode.unfocus();
-            inputFocusNode.requestFocus();
-            if (selection.isValid) controller.selection = selection;
-          });
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xs,
-            vertical: AppSpacing.xs,
-          ),
-          child: Text(
-            isVisible ? 'Hide' : 'Show',
-            style: AppType.bodyStrong.copyWith(color: AppColors.burgundy),
-          ),
+      child: Listener(
+        onPointerDown: (_) => _hadFocus = widget.inputFocusNode.hasFocus,
+        child: InkWell(
+          borderRadius: widget.asIcon
+              ? null
+              : BorderRadius.circular(AppRadii.sm),
+          customBorder: widget.asIcon ? const CircleBorder() : null,
+          canRequestFocus: false,
+          onTap: _toggle,
+          child: widget.asIcon
+              ? Tooltip(
+                  message: label,
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Icon(
+                      widget.isVisible
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 20,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                )
+              : Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: Text(
+                    widget.isVisible ? 'Hide' : 'Show',
+                    style: AppType.bodyStrong.copyWith(
+                      color: AppColors.burgundy,
+                    ),
+                  ),
+                ),
         ),
       ),
     );

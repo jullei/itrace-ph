@@ -45,13 +45,14 @@ class _EvidenceReviewViewState extends State<EvidenceReviewView> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            8,
+            PersonnelContentWidth.topPaddingOf(context, phone: 8),
             AppConstants.personnelPadding,
             16,
           ),
           child: PersonnelContentWidth(
+            wide: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -69,36 +70,37 @@ class _EvidenceReviewViewState extends State<EvidenceReviewView> {
                     ),
                   ),
                 ),
-                // One white card holds every file row.
-                ShadowCard(
-                  padding: 0,
-                  verticalPadding: PersonnelSizes.space4,
-                  radius: 16,
-                  border: const BorderSide(color: AppColors.softGrey),
-                  child: Column(
-                    children: [
-                      for (int i = 0; i < _controller.files.length; i++) ...[
-                        if (i > 0)
-                          const Divider(
-                            height: 1,
-                            thickness: 1,
-                            color: AppColors.softGrey,
-                          ),
-                        EvidenceRow(
-                          file: _controller.files[i],
-                          onView: () => _controller.openPreview(
-                            () => EvidencePreviewSheet.show(
-                              context,
-                              _controller.files[i],
+                _sideBySide(
+                  // One white card holds every file row.
+                  ShadowCard(
+                    padding: 0,
+                    verticalPadding: PersonnelSizes.space4,
+                    radius: 16,
+                    border: const BorderSide(color: AppColors.softGrey),
+                    child: Column(
+                      children: [
+                        for (int i = 0; i < _controller.files.length; i++) ...[
+                          if (i > 0)
+                            const Divider(
+                              height: 1,
+                              thickness: 1,
+                              color: AppColors.softGrey,
+                            ),
+                          EvidenceRow(
+                            file: _controller.files[i],
+                            onView: () => _controller.openPreview(
+                              () => EvidencePreviewSheet.show(
+                                context,
+                                _controller.files[i],
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
+                  const _FormatsNote(),
                 ),
-                const SizedBox(height: PersonnelSizes.space12),
-                const _FormatsNote(),
               ],
             ),
           ),
@@ -106,6 +108,30 @@ class _EvidenceReviewViewState extends State<EvidenceReviewView> {
       ),
     );
   }
+
+  /// Phones: the note under the files, as in Figma. Wider pages: beside them.
+  Widget _sideBySide(Widget files, Widget note) => LayoutBuilder(
+    builder: (context, constraints) {
+      if (constraints.maxWidth < 840) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            files,
+            const SizedBox(height: PersonnelSizes.space12),
+            note,
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: PersonnelSizes.space24,
+        children: [
+          Expanded(flex: 3, child: files),
+          Expanded(flex: 2, child: note),
+        ],
+      );
+    },
+  );
 }
 
 /// Grey note under the list (hi-fi 5.4).

@@ -5,6 +5,7 @@ import '../../../shared/constants/personnel_sizes.dart';
 import '../../../shared/constants/personnel_text_styles.dart';
 import '../../../slot5_incident_management/views/widgets/shadow_card.dart';
 import '../../models/access_log_entry.dart';
+import '../../services/slot6_live.dart';
 import 'card_label.dart';
 import 'whole_words_text.dart';
 
@@ -28,8 +29,23 @@ class AccessLogCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CardLabel('Access log · Sample entries'),
+          // "Sample entries" is Figma's note for its sample data.
+          const CardLabel(
+            slot6IsLive ? 'Access log' : 'Access log · Sample entries',
+          ),
           const SizedBox(height: PersonnelSizes.space4),
+          if (entries.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: PersonnelSizes.space6,
+              ),
+              child: Text(
+                'No access recorded yet.',
+                style: PersonnelTextStyles.meta.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
+            ),
           for (final entry in entries)
             _Entry(entry: entry, time: timeLabel(entry)),
         ],

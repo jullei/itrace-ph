@@ -5,6 +5,7 @@ import '../../shared/widgets/demo_note.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_scaffold.dart';
+import '../../shared/widgets/responsive_grid.dart';
 import '../controllers/personnel_notifications_controller.dart';
 import '../services/incident_report_source.dart';
 import '../services/notification_source.dart';
@@ -74,13 +75,14 @@ class _PersonnelNotificationsBodyState
         bottom: false,
         child: SingleChildScrollView(
           // Figma: the arrow is 4 px from the top.
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            4,
+            PersonnelContentWidth.topPaddingOf(context, phone: 4),
             AppConstants.personnelPadding,
             16,
           ),
           child: PersonnelContentWidth(
+            wide: true,
             child: ListenableBuilder(
               listenable: _controller,
               builder: (context, _) => Column(
@@ -100,19 +102,26 @@ class _PersonnelNotificationsBodyState
                   const SizedBox(height: 14),
                   if (_controller.errorMessage != null)
                     ActionErrorBanner(message: _controller.errorMessage!),
-                  for (final notification in _controller.notifications) ...[
-                    NotificationCard(
-                      key: ValueKey(notification.id),
-                      notification: notification,
-                      timeLabel: _controller.timeLabel(notification),
-                      isUnread: _controller.isUnread(notification),
-                      onTap: _controller.canOpen(notification)
-                          ? () => _controller.open(notification)
-                          : null,
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  const SizedBox(height: 4),
+                  // One column on phones, two side by side on wider
+                  // windows, as on the Reporting User's notifications.
+                  ResponsiveGrid(
+                    spacing: 10,
+                    minItemWidth: 360,
+                    maxColumns: 2,
+                    children: [
+                      for (final notification in _controller.notifications)
+                        NotificationCard(
+                          key: ValueKey(notification.id),
+                          notification: notification,
+                          timeLabel: _controller.timeLabel(notification),
+                          isUnread: _controller.isUnread(notification),
+                          onTap: _controller.canOpen(notification)
+                              ? () => _controller.open(notification)
+                              : null,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
                   // The demonstration note is true only for the Sample source.
                   if (!_controller.savesReadMarks)
                     const DemoNote(

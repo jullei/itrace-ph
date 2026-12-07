@@ -7,11 +7,10 @@ import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_scaffold.dart';
-import '../../slot6_access_control_connection_detection/services/slot6_live.dart';
+import '../../shared/widgets/responsive_grid.dart';
 import '../controllers/incident_records_controller.dart';
 import '../models/incident_record.dart';
 import '../services/incident_record_source.dart';
-import 'widgets/action_button.dart';
 import 'widgets/back_to_home_title.dart';
 import 'widgets/refresh_gate.dart';
 import 'widgets/report_list_card.dart';
@@ -60,13 +59,14 @@ class _IncidentRecordsBodyState extends State<_IncidentRecordsBody> {
         bottom: false,
         child: SingleChildScrollView(
           // Figma: the Back to Home arrow is 4 px from the top.
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            4,
+            PersonnelContentWidth.topPaddingOf(context, phone: 4),
             AppConstants.personnelPadding,
             16,
           ),
           child: PersonnelContentWidth(
+            wide: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -80,14 +80,6 @@ class _IncidentRecordsBodyState extends State<_IncidentRecordsBody> {
                   hint: 'Search INC-, ITP- or title',
                   onChanged: _controller.search,
                 ),
-                if (slot6IsLive) ...[
-                  const SizedBox(height: PersonnelSizes.space8),
-                  ActionButton(
-                    label: 'Search reports in all cities',
-                    kind: ActionKind.quiet,
-                    onTap: _controller.openSearchAllCities,
-                  ),
-                ],
                 const SizedBox(height: PersonnelSizes.belowSearch),
                 // Rebuilds when the search changes.
                 ListenableBuilder(
@@ -117,9 +109,9 @@ class _IncidentRecordsBodyState extends State<_IncidentRecordsBody> {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ResponsiveGrid(
       spacing: ReportListCard.listGap,
+      minItemWidth: 360,
       children: [
         for (final record in records)
           ReportListCard(
