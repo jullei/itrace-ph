@@ -35,7 +35,7 @@ class EvidenceReviewController {
 
   List<EvidenceFile> get files => _details.evidenceFiles;
 
-  /// For example "ITP-2026-0124 · Seller blocked me after payment · 4 files".
+  /// For example "ITP-2026-0124 · Paid ₱4,800 via e-wallet for a pre-loved camera.… · 4 files".
   String get subtitle {
     final IncidentReport? report = this.report;
     return [

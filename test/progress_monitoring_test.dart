@@ -258,7 +258,7 @@ void main() {
       [for (final text in texts) text.data],
       [
         'Progress Monitoring',
-        'Identity theft',
+        'Someone opened a loan app account using my name…',
         'INC-00122',
         'Verified',
         'Timeline',

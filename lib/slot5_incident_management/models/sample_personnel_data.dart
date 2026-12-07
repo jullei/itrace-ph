@@ -37,7 +37,7 @@ const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0124',
     status: ReportStatus.submitted,
-    title: 'Online selling scam',
+    title: 'Paid ₱4,800 via e-wallet for a pre-loved camera.…',
     category: 'Online shopping scam',
     dateLabel: 'Nov 21, 2026',
     reporterName: 'Gabrielle Lim',
@@ -50,7 +50,7 @@ const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0123',
     status: ReportStatus.needsMoreInformation,
-    title: 'Phishing link',
+    title: 'Received an SMS saying my bank account was locked…',
     category: 'Phishing / smishing',
     shortCategory: 'Phishing',
     dateLabel: 'Nov 20, 2026',
@@ -63,7 +63,7 @@ const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0122',
     status: ReportStatus.verified,
-    title: 'Identity theft',
+    title: 'Someone opened a loan app account using my name…',
     category: 'Identity theft',
     dateLabel: 'Nov 19, 2026',
     reporterName: 'Ana Reyes',
@@ -75,7 +75,7 @@ const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0121',
     status: ReportStatus.verified,
-    title: 'Investment scam',
+    title: 'Invited into a crypto group promising 30% weekly…',
     category: 'Investment scam',
     dateLabel: 'Nov 18, 2026',
     reporterName: 'Paolo Santos',
@@ -87,7 +87,7 @@ const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0119',
     status: ReportStatus.rejected,
-    title: 'Duplicate scam report',
+    title: 'Same incident as an earlier report. No new…',
     category: 'Online shopping scam',
     dateLabel: 'Nov 15, 2026',
     reporterName: 'Liza Tan',
@@ -97,7 +97,7 @@ const List<IncidentReport> sampleReports = [
   IncidentReport(
     reference: 'ITP-2026-0115',
     status: ReportStatus.resolved,
-    title: 'Hacked social account',
+    title: 'Account taken over after a fake login page.',
     category: 'Identity theft',
     dateLabel: 'Nov 10, 2026',
     reporterName: 'Jon Bautista',

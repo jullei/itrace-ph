@@ -27,7 +27,7 @@ async function list(officer, { status, q }) {
   return withUser(officer.id, async (db) => {
     const { rows } = await db.query(
       `SELECT r.report_id, r.reference_no, r.title, r.status, r.priority, r.submitted_at,
-              cat.name AS category, r.description, n.display_name AS reporter_name,
+              cat.name AS category, r.category_other_text, r.description, n.display_name AS reporter_name,
               (SELECT count(*)::int FROM evidence_files e WHERE e.report_id = r.report_id) AS file_count
          FROM reports r
          LEFT JOIN incident_categories cat ON cat.category_id = r.category_id
@@ -61,7 +61,9 @@ async function details(officer, reportId) {
     const ok = (await db.query('SELECT fn_can_open_evidence($1, $2) AS ok', [officer.id, reportId])).rows[0].ok;
     const evidence = ok
       ? (await db.query(
-          `SELECT evidence_id, file_name, file_type, uploaded_at FROM evidence_files
+          `SELECT evidence_id, file_name, file_type, uploaded_at,
+                  (request_id IS NOT NULL) AS added_after_request
+             FROM evidence_files
             WHERE report_id = $1 ORDER BY uploaded_at, file_name`, [reportId])).rows
       : [];
     return { report: rows[0], evidence, evidence_blocked: !ok };
