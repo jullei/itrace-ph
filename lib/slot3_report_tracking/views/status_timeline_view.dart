@@ -6,6 +6,7 @@ import '../../shared/widgets/status_pill.dart';
 import '../controllers/status_timeline_controller.dart';
 import '../models/information_request.dart';
 import '../models/timeline_row.dart';
+import '../utils/tracking_breakpoints.dart';
 import 'tracking_view_widgets.dart';
 
 class StatusTimelineView extends StatefulWidget {
@@ -63,17 +64,20 @@ class _StatusTimelineViewState extends State<StatusTimelineView> {
     },
   );
 
-  Widget _subtitle() => Row(
-    mainAxisSize: MainAxisSize.min,
+  // A Wrap, not a Row: on a small screen "ITP-2026-0118" plus the long
+  // "Needs More Information" pill is wider than the header and used to
+  // overflow. Now the pill drops to the next line when there is no room.
+  Widget _subtitle() => Wrap(
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 8,
+    runSpacing: 4,
     children: [
       Text(
         c.reference,
         style: AppType.small.copyWith(color: AppColors.textMuted),
       ),
-      if (c.status != null) ...[
-        const SizedBox(width: 8),
-        StatusPill(status: c.status!),
-      ],
+      if (c.status != null) StatusPill(status: c.status!),
     ],
   );
 
@@ -108,12 +112,14 @@ class _StatusTimelineViewState extends State<StatusTimelineView> {
 
   Widget _timeline() {
     final List<TimelineRow> rows = c.rows;
-    return RefreshIndicator(
-      onRefresh: c.refresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        children: [
+    // From 700 px up: the steps on the left, request/rejection/details on
+    // the right. On a phone everything stays in one column.
+    final bool wide = TrackingBreakpoints.twoColumns(
+      MediaQuery.sizeOf(context).width,
+    );
+    final Widget steps = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
           // Progress: five segments and "Step 3 of 5 · Needs More Information".
           Row(
             children: [
@@ -144,16 +150,42 @@ class _StatusTimelineViewState extends State<StatusTimelineView> {
           const SizedBox(height: 20),
           for (int i = 0; i < rows.length; i++)
             _row(rows[i], isLast: i == rows.length - 1),
-          if (c.bannerMessage != null) ...[
-            const SizedBox(height: 16),
-            TrackingBanner(message: c.bannerMessage, tone: TrackingTone.success),
-          ],
-          if (c.rejection != null) ...[
-            const SizedBox(height: 16),
-            _rejectionCard(),
-          ],
+      ],
+    );
+    final Widget side = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (c.bannerMessage != null) ...[
+          TrackingBanner(message: c.bannerMessage, tone: TrackingTone.success),
           const SizedBox(height: 16),
-          _detailsCard(),
+        ],
+        if (c.rejection != null) ...[
+          _rejectionCard(),
+          const SizedBox(height: 16),
+        ],
+        _detailsCard(),
+      ],
+    );
+    return RefreshIndicator(
+      onRefresh: c.refresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        children: [
+          if (wide)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: steps),
+                const SizedBox(width: 24),
+                Expanded(child: side),
+              ],
+            )
+          else ...[
+            steps,
+            const SizedBox(height: 16),
+            side,
+          ],
         ],
       ),
     );

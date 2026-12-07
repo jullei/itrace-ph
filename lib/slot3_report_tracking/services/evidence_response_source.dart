@@ -3,12 +3,14 @@ import '../models/evidence_request_context.dart';
 import '../models/evidence_sent.dart';
 import '../models/information_request.dart';
 import '../models/staged_evidence.dart';
+import 'evidence_storage.dart';
 import 'tracking_api.dart';
 
 abstract interface class EvidenceResponseSource {
   Future<EvidenceRequestContext> loadRequest(String id);
   Future<StagedEvidence> stageFile(
     EvidenceFile file, {
+    String? reportId,
     required void Function(double) onProgress,
   });
   Future<EvidenceSent> submit({
@@ -39,6 +41,7 @@ class SampleEvidenceResponseSource implements EvidenceResponseSource {
   @override
   Future<StagedEvidence> stageFile(
     EvidenceFile file, {
+    String? reportId,
     required void Function(double) onProgress,
   }) async {
     onProgress(.25);
@@ -86,16 +89,22 @@ class HttpEvidenceResponseSource implements EvidenceResponseSource {
   @override
   Future<StagedEvidence> stageFile(
     EvidenceFile file, {
+    String? reportId,
     required void Function(double) onProgress,
   }) async {
-    onProgress(
-      1,
-    ); // Storage is not configured in this repository; API records validated file metadata only.
+    // The file goes to Supabase Storage now; the API gets its storage path
+    // as upload_token when the user presses Submit.
+    onProgress(.1);
+    final String path = await EvidenceStorage.upload(
+      file,
+      reportId ?? 'unassigned',
+    );
+    onProgress(1);
     return StagedEvidence(
       name: file.name,
       extension: file.extension,
       sizeBytes: file.sizeBytes,
-      uploadToken: null,
+      uploadToken: path,
     );
   }
 
@@ -119,5 +128,6 @@ class HttpEvidenceResponseSource implements EvidenceResponseSource {
   }
 }
 
-final EvidenceResponseSource evidenceResponseSource =
-    SampleEvidenceResponseSource();
+final EvidenceResponseSource evidenceResponseSource = TrackingApi.isLive
+    ? HttpEvidenceResponseSource()
+    : SampleEvidenceResponseSource();

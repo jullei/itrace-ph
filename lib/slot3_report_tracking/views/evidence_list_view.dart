@@ -71,17 +71,28 @@ class _EvidenceListViewState extends State<EvidenceListView> {
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
         ),
         const SizedBox(height: 14),
-        for (final item in c.items)
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.insert_drive_file_outlined),
-              title: Text((item as dynamic).fileName),
-              subtitle: Text(c.subtitle(item)),
-              trailing: (item as dynamic).addedAfterRequest == true
-                  ? const TrackingTag('Added After Request')
-                  : null,
-            ),
-          ),
+        // Two columns from 700 px up.
+        TrackingResponsiveColumns(
+          spacing: 8,
+          children: [
+            for (final item in c.items)
+              Card(
+                margin: EdgeInsets.zero,
+                child: ListTile(
+                  leading: const Icon(Icons.insert_drive_file_outlined),
+                  title: Text(
+                    (item as dynamic).fileName,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(c.subtitle(item)),
+                  trailing: (item as dynamic).addedAfterRequest == true
+                      ? const TrackingTag('Added After Request')
+                      : null,
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }

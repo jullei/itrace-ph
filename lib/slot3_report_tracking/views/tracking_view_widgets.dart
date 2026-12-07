@@ -5,6 +5,7 @@ import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_type.dart';
 import '../../shared/models/reporter_tab.dart';
 import '../../shared/widgets/app_button.dart';
+import '../utils/tracking_breakpoints.dart';
 
 // =============================================================================
 // Page frame
@@ -26,7 +27,8 @@ class TrackingPage extends StatelessWidget {
     this.onBack,
     this.action,
     this.footer,
-    this.bottomNavigationBar,
+    this.navSelected,
+    this.onNavSelect,
     this.header = TrackingHeader.centered,
     this.showBack = true,
     this.showHeader = true,
@@ -41,33 +43,71 @@ class TrackingPage extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget? action;
 
-  /// Pinned under the scrolling content and above the bottom navigation.
+  /// Pinned under the scrolling content.
   final Widget? footer;
-  final Widget? bottomNavigationBar;
+
+  /// Set both to show the Home / My Reports / Guide / Profile navigation:
+  /// a bottom bar on phones and a side rail from 600 px up.
+  final ReporterTab? navSelected;
+  final ValueChanged<ReporterTab>? onNavSelect;
   final TrackingHeader header;
   final bool showBack;
   final bool showHeader;
 
+  bool get _hasNav => navSelected != null && onNavSelect != null;
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.background,
-    bottomNavigationBar: bottomNavigationBar,
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSpacing.maxContentWidth),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (showHeader) _header(context),
-              Expanded(child: child),
-              ?footer,
+  Widget build(BuildContext context) {
+    final double width = MediaQuery.sizeOf(context).width;
+    final bool rail = _hasNav && TrackingBreakpoints.useRail(width);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      bottomNavigationBar: _hasNav && !rail
+          ? ReporterBottomNav(selected: navSelected!, onSelect: onNavSelect!)
+          : null,
+      body: SafeArea(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (rail) ...[
+              ReporterSideRail(selected: navSelected!, onSelect: onNavSelect!),
+              const VerticalDivider(width: 1, color: AppColors.softGrey),
             ],
-          ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) => Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: TrackingBreakpoints.contentMax(
+                        width,
+                        AppSpacing.maxContentWidth,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (showHeader) _header(context),
+                        Expanded(child: child),
+                        if (footer != null)
+                          // A tall footer (four buttons) must never push the
+                          // page into an overflow on a short screen.
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxHeight: box.maxHeight * 0.45,
+                            ),
+                            child: SingleChildScrollView(child: footer),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _header(BuildContext context) {
     final bool centered = header == TrackingHeader.centered;
@@ -153,6 +193,46 @@ class TrackingPage extends StatelessWidget {
   }
 }
 
+/// Lays [children] out in one column on phones and in two columns from
+/// 700 px up. Cards keep their own height (no stretching).
+class TrackingResponsiveColumns extends StatelessWidget {
+  const TrackingResponsiveColumns({
+    super.key,
+    required this.children,
+    this.spacing = 12,
+    this.minColumnWidth = 300,
+  });
+  final List<Widget> children;
+  final double spacing;
+  final double minColumnWidth;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final bool two =
+          TrackingBreakpoints.twoColumns(MediaQuery.sizeOf(context).width) &&
+          box.maxWidth >= minColumnWidth * 2 + spacing;
+      if (!two) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (int i = 0; i < children.length; i++) ...[
+              if (i > 0) SizedBox(height: spacing),
+              children[i],
+            ],
+          ],
+        );
+      }
+      final double w = (box.maxWidth - spacing) / 2;
+      return Wrap(
+        spacing: spacing,
+        runSpacing: spacing,
+        children: [for (final Widget c in children) SizedBox(width: w, child: c)],
+      );
+    },
+  );
+}
+
 class TrackingBody extends StatelessWidget {
   const TrackingBody({
     super.key,
@@ -176,28 +256,43 @@ class TrackingFooter extends StatelessWidget {
   final String? note;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (note != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(
-              note!,
-              textAlign: TextAlign.center,
-              style: AppType.caption.copyWith(color: AppColors.textMuted),
+  Widget build(BuildContext context) {
+    final bool wide =
+        TrackingBreakpoints.twoColumns(MediaQuery.sizeOf(context).width) &&
+        children.length > 1;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(
+                note!,
+                textAlign: TextAlign.center,
+                style: AppType.caption.copyWith(color: AppColors.textMuted),
+              ),
             ),
-          ),
-        for (int i = 0; i < children.length; i++) ...[
-          if (i > 0) const SizedBox(height: 10),
-          children[i],
+          if (wide)
+            Row(
+              children: [
+                for (int i = 0; i < children.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(child: children[i]),
+                ],
+              ],
+            )
+          else
+            for (int i = 0; i < children.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
+              children[i],
+            ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 // =============================================================================
@@ -865,6 +960,53 @@ class ReporterBottomNav extends StatelessWidget {
           ],
         ),
       ),
+    ),
+  );
+}
+
+/// Side rail used instead of [ReporterBottomNav] from 600 px up.
+class ReporterSideRail extends StatelessWidget {
+  const ReporterSideRail({
+    super.key,
+    required this.selected,
+    required this.onSelect,
+  });
+  final ReporterTab selected;
+  final ValueChanged<ReporterTab> onSelect;
+
+  @override
+  Widget build(BuildContext context) => NavigationRailTheme(
+    data: NavigationRailThemeData(
+      backgroundColor: AppColors.pureWhite,
+      indicatorColor: AppColors.paleBlush,
+      selectedIconTheme: const IconThemeData(
+        size: 22,
+        color: AppColors.burgundy,
+      ),
+      unselectedIconTheme: const IconThemeData(
+        size: 22,
+        color: AppColors.textMuted,
+      ),
+      selectedLabelTextStyle: AppType.nav.copyWith(
+        color: AppColors.burgundy,
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelTextStyle: AppType.nav.copyWith(
+        color: AppColors.textMuted,
+      ),
+    ),
+    child: NavigationRail(
+      selectedIndex: selected.index,
+      onDestinationSelected: (i) => onSelect(ReporterTab.values[i]),
+      labelType: NavigationRailLabelType.all,
+      destinations: [
+        for (final ReporterTab tab in ReporterTab.values)
+          NavigationRailDestination(
+            icon: Icon(ReporterBottomNav._icons[tab.index].$1),
+            selectedIcon: Icon(ReporterBottomNav._icons[tab.index].$2),
+            label: Text(tab.label),
+          ),
+      ],
     ),
   );
 }

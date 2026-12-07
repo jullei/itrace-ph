@@ -74,10 +74,8 @@ class _MyReportsViewState extends State<MyReportsView> {
             : c.subtitle,
         header: compact ? TrackingHeader.centered : TrackingHeader.large,
         showBack: false,
-        bottomNavigationBar: ReporterBottomNav(
-          selected: ReporterTab.myReports,
-          onSelect: c.openTab,
-        ),
+        navSelected: ReporterTab.myReports,
+        onNavSelect: c.openTab,
         child: _body(state),
       );
     },
@@ -211,7 +209,12 @@ class _MyReportsViewState extends State<MyReportsView> {
                   children: [
                     if (c.showDrafts) ...[
                       _sectionTitle('Drafts'),
-                      for (final DraftReport d in c.drafts) _draftCard(d),
+                      TrackingResponsiveColumns(
+                        spacing: 10,
+                        children: [
+                          for (final DraftReport d in c.drafts) _draftCard(d),
+                        ],
+                      ),
                       if (c.reports.isNotEmpty) ...[
                         const SizedBox(height: 16),
                         _sectionTitle('Reports'),
@@ -238,7 +241,17 @@ class _MyReportsViewState extends State<MyReportsView> {
                           ),
                         ),
                       ),
-                    for (final TrackedReport r in c.reports) _reportCard(r),
+                    if (c.reports.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: TrackingResponsiveColumns(
+                          spacing: 10,
+                          children: [
+                            for (final TrackedReport r in c.reports)
+                              _reportCard(r),
+                          ],
+                        ),
+                      ),
                     if (c.loadMoreFailed)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
@@ -277,9 +290,7 @@ class _MyReportsViewState extends State<MyReportsView> {
     ),
   );
 
-  Widget _draftCard(DraftReport d) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: TrackingTapCard(
+  Widget _draftCard(DraftReport d) => TrackingTapCard(
       onTap: () => c.openDraft(d),
       child: Row(
         children: [
@@ -316,16 +327,13 @@ class _MyReportsViewState extends State<MyReportsView> {
           ),
         ],
       ),
-    ),
   );
 
   Widget _reportCard(TrackedReport r) {
     final String? files = c.filesLabel(r);
     final String? deadline = c.deadlineLabel(r);
     final bool needsAction = r.status == ReportStatus.needsMoreInformation;
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: TrackingTapCard(
+    return TrackingTapCard(
         onTap: () => c.openReport(r),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -399,7 +407,6 @@ class _MyReportsViewState extends State<MyReportsView> {
             ],
           ],
         ),
-      ),
     );
   }
 

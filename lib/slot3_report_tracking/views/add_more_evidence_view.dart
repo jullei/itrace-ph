@@ -7,6 +7,7 @@ import '../../shared/constants/app_type.dart';
 import '../controllers/add_more_evidence_controller.dart';
 import '../models/attached_evidence.dart';
 import '../models/evidence_file.dart';
+import '../utils/tracking_breakpoints.dart';
 import 'tracking_view_widgets.dart';
 
 class AddMoreEvidenceView extends StatefulWidget {
@@ -56,9 +57,13 @@ class _AddMoreEvidenceViewState extends State<AddMoreEvidenceView> {
           extension: (file.extension ?? '').toLowerCase(),
           sizeBytes: sizeBytes,
           path: kIsWeb ? null : file.path,
-          // Browsers cannot use a local filesystem path, so keep the bytes
-          // for web uploads. Native platforms can upload from the path.
-          bytes: kIsWeb ? await file.readAsBytes() : null,
+          // The upload to Supabase Storage sends the bytes on every platform.
+          // Files over the limit are rejected by the controller, so they are
+          // not read.
+          bytes:
+              sizeBytes > 0 && sizeBytes <= AddMoreEvidenceController.maxFileBytes
+              ? await file.readAsBytes()
+              : null,
         ),
       );
     }
@@ -251,71 +256,108 @@ class _AddMoreEvidenceViewState extends State<AddMoreEvidenceView> {
       for (final f in c.files)
         if (!f.isUploading) f,
     ];
+    final bool wide = TrackingBreakpoints.twoColumns(
+      MediaQuery.sizeOf(context).width,
+    );
+    // Left: what the officer asked for and the note. Right: the upload tiles
+    // and the files. On a phone it is one column in the original order.
+    final List<Widget> request = [
+      if (c.request != null) _requestCard(),
+    ];
+    final List<Widget> upload = [
+      Row(
+        children: [
+          for (final String label in const ['PNG', 'JPG', 'PDF']) ...[
+            Expanded(
+              child: TrackingDashedTile(label: label, onTap: _pickFiles),
+            ),
+            if (label != 'PDF') const SizedBox(width: 12),
+          ],
+        ],
+      ),
+      const SizedBox(height: 8),
+      Text(
+        'PNG, JPG/JPEG or PDF · max 10 MB per file',
+        style: AppType.caption.copyWith(color: AppColors.stoneGrey),
+      ),
+      if (c.fileErrors.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: TrackingBanner(
+            message: c.fileErrors.join('\n'),
+            onDismiss: c.dismissFileErrors,
+          ),
+        ),
+      if (c.submitFailed)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: TrackingBanner(
+            message: AddMoreEvidenceController.unableToSendMessage,
+            onRetry: c.retrySubmit,
+          ),
+        ),
+      if (uploading.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        TrackingCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            children: [
+              for (final AttachedEvidence f in uploading) _uploadRow(f),
+            ],
+          ),
+        ),
+      ],
+      if (ready.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        TrackingCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Attached (${ready.length})',
+                style: AppType.bodyStrong.copyWith(color: AppColors.textDark),
+              ),
+              const SizedBox(height: 6),
+              for (final AttachedEvidence f in ready) _attachedRow(f),
+            ],
+          ),
+        ),
+      ],
+    ];
+    if (wide) {
+      return TrackingBody(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ...request,
+                    const SizedBox(height: 14),
+                    _noteField(),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: upload,
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
     return TrackingBody(
       children: [
-        if (c.request != null) _requestCard(),
+        ...request,
         const SizedBox(height: 14),
-        Row(
-          children: [
-            for (final String label in const ['PNG', 'JPG', 'PDF']) ...[
-              Expanded(
-                child: TrackingDashedTile(label: label, onTap: _pickFiles),
-              ),
-              if (label != 'PDF') const SizedBox(width: 12),
-            ],
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'PNG, JPG/JPEG or PDF · max 10 MB per file',
-          style: AppType.caption.copyWith(color: AppColors.stoneGrey),
-        ),
-        if (c.fileErrors.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: TrackingBanner(
-              message: c.fileErrors.join('\n'),
-              onDismiss: c.dismissFileErrors,
-            ),
-          ),
-        if (c.submitFailed)
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: TrackingBanner(
-              message: AddMoreEvidenceController.unableToSendMessage,
-              onRetry: c.retrySubmit,
-            ),
-          ),
-        if (uploading.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          TrackingCard(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              children: [
-                for (final AttachedEvidence f in uploading) _uploadRow(f),
-              ],
-            ),
-          ),
-        ],
-        if (ready.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          TrackingCard(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Attached (${ready.length})',
-                  style: AppType.bodyStrong.copyWith(
-                    color: AppColors.textDark,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                for (final AttachedEvidence f in ready) _attachedRow(f),
-              ],
-            ),
-          ),
-        ],
+        ...upload,
         const SizedBox(height: 14),
         _noteField(),
       ],
