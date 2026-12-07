@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../app/app_routes.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_text_styles.dart';
+import '../../shared/models/reporter_tab.dart';
 import '../../shared/utils/reporter_tabs.dart';
 import '../../shared/widgets/app_button.dart';
 import '../controllers/report_flow_controller.dart';
@@ -99,16 +99,14 @@ class ReportSubmittedView extends StatelessWidget {
 
   final SubmissionResult result;
 
-  void _home(BuildContext context) {
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil(AppRoutes.reportingUserDashboard, (r) => false);
-  }
-  void _trackReport(BuildContext context) {
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil(AppRoutes.myReports, (r) => false);
-  }
+  // Both keep the dashboard underneath, so Back from My Reports returns to
+  // it (Final Paper 2.3.3.6) instead of leaving the app or, in a browser,
+  // falling back to the Log In page.
+  void _home(BuildContext context) =>
+      ReporterTabs(Navigator.of(context)).open(ReporterTab.home);
+
+  void _trackReport(BuildContext context) =>
+      ReporterTabs(Navigator.of(context)).open(ReporterTab.myReports);
 
   @override
   Widget build(BuildContext context) {

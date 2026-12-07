@@ -53,6 +53,17 @@ Files are not uploaded: only the file details are saved, with a `pending-upload/
 
 Not done here: file storage (the API lists evidence metadata only), the Admin's second screening (Slot 1/Admin side).
 
+## Evidence files (Slot 2 report form, `/api/slot2`)
+Uploaded files go to the private Supabase Storage bucket `evidence`, in `<reporter id>/<report id>/<file>`, when the server has these two values in its environment (Render: Environment; laptop: `backend/.env`):
+
+| Name | Value |
+|---|---|
+| `SUPABASE_URL` | `https://<project-ref>.supabase.co` |
+| `SUPABASE_SERVICE_KEY` | Supabase → Project Settings → API Keys → the **secret** (or legacy service_role) key |
+
+The secret key bypasses the database's access rules, so it lives only on the server. Never put it in the app, in `env/supabase.json`, in the repository or in a chat.
+Without the two values the files are written to `backend/storage/` (fine on a laptop; a hosted server loses that folder on every restart).
+
 ## Demo data
 The seeded Quezon City reports are all past Submitted. To demo Start Review, run once after a fresh DB build:
 `PGPORT=5433 psql -d itraceph -f backend/dev/add_submitted_reports.sql`
