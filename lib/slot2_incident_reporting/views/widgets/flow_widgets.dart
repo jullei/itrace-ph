@@ -7,6 +7,7 @@ import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_text_styles.dart';
 import '../../../shared/models/reporter_tab.dart';
+import '../../../shared/widgets/reporting_bottom_nav.dart';
 
 /// "Step 1 of 3 · Incident details" with the three-segment progress bar.
 class StepHeader extends StatelessWidget {
@@ -320,70 +321,22 @@ class FileBadge extends StatelessWidget {
   }
 }
 
-/// The bottom tab bar shown on every screen of the wireframe (Home is active).
-/// Tapping a tab calls [onSelect]; the caller switches tabs (see ReporterTabs).
+/// The bottom tab bar of the report flow. It is the same bar as every other
+/// Reporting User screen ([ReportingBottomNav]: same icons, including the
+/// Guide book icon). Home stays highlighted because the form opens above the
+/// dashboard, and tapping a tab calls [onSelect]; the caller switches tabs
+/// (see ReporterTabs).
 class ReportBottomNav extends StatelessWidget {
   const ReportBottomNav({super.key, required this.onSelect});
 
   final ValueChanged<ReporterTab> onSelect;
 
   @override
-  Widget build(BuildContext context) {
-    Widget item(IconData icon, ReporterTab tab, {bool active = false}) {
-      final String label = tab.label;
-      return Expanded(
-        child: Semantics(
-          button: true,
-          selected: active,
-          label: label,
-          child: InkWell(
-            onTap: () => onSelect(tab),
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 6),
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              decoration: BoxDecoration(
-                color: active ? AppColors.paleBlush : Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 22, color: active ? AppColors.burgundy : AppColors.textMuted),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    style: AppTextStyles.small.copyWith(
-                      fontSize: 11,
-                      color: active ? AppColors.burgundy : AppColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      color: AppColors.background,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-          child: Row(
-            children: [
-              item(Icons.home_outlined, ReporterTab.home, active: true),
-              item(Icons.format_list_bulleted, ReporterTab.myReports),
-              item(Icons.import_contacts_outlined, ReporterTab.guide),
-              item(Icons.person_outline, ReporterTab.profile),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ReportingBottomNav(
+    selectedTab: ReportingTab.home,
+    isSelectedTappable: true,
+    onSelected: (tab) => onSelect(ReporterTab.values[tab.index]),
+  );
 }
 
 class StatusChip extends StatelessWidget {
