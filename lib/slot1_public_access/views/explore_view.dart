@@ -20,9 +20,17 @@ import 'widgets/segmented_tabs.dart';
 /// iTracePH, as three tabs of one page. Content fades between tabs and
 /// filters.
 class ExploreView extends StatefulWidget {
-  const ExploreView({super.key, this.initialTab = ExploreTab.scamAlerts});
+  const ExploreView({
+    super.key,
+    this.initialTab = ExploreTab.scamAlerts,
+    this.signedIn = false,
+  });
 
   final ExploreTab initialTab;
+
+  /// Opened from a dashboard while logged in (Final Paper 5.2): the same
+  /// content with a Back button instead of the guest tabs.
+  final bool signedIn;
 
   @override
   State<ExploreView> createState() => _ExploreViewState();
@@ -52,12 +60,15 @@ class _ExploreViewState extends State<ExploreView> {
       listenable: _controller,
       builder: (context, _) => AuthPage(
         gap: AppSpacing.md,
-        bottomNavigationBar: PublicBottomNav(
-          selectedTab: PublicNavTab.explore,
-          onHome: _controller.goHome,
-          onGuide: _controller.openGuide,
-          onLogIn: _controller.logIn,
-        ),
+        onBack: widget.signedIn ? () => Navigator.of(context).maybePop() : null,
+        bottomNavigationBar: widget.signedIn
+            ? null
+            : PublicBottomNav(
+                selectedTab: PublicNavTab.explore,
+                onHome: _controller.goHome,
+                onGuide: _controller.openGuide,
+                onLogIn: _controller.logIn,
+              ),
         children: [
           const AuthHeading('Explore'),
           SegmentedTabs<ExploreTab>(

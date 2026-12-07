@@ -26,16 +26,51 @@ abstract final class AppRoutes {
   static const String accountCreated = '/register/done';
   static const String registrationRestricted = '/register/restricted';
 
-  // Slot 4: where each role lands after logging in.
+  // Slot 2: the report form. Arguments: a draft's report id to continue
+  // it, or nothing for a new report.
+  static const String reportForm = '/report-form';
+
+  // Slot 3. Status Timeline arguments: the report id.
+  static const String myReports = '/my-reports';
+  static const String statusTimeline = '/status-timeline';
+  static const String reportingNotifications = '/notifications';
+
+  // Slot 4: where each role lands after logging in. The Reporting User
+  // Dashboard takes the AccountProfile from the log in as its arguments.
   static const String reportingUserDashboard = '/reporting-user-dashboard';
   static const String adminDashboard = '/admin-dashboard';
-  static const String reportingGuide = '/reporting-guide';
 
-  // Slot 3: Reporting User report tracking.
-  static const String myReports = '/my-reports';
+  // Slot 4, Admin (Figma 4.23–4.43). Tabs: Screening, Users, Officers and
+  // Account. Screening Details takes the screening id, Report verified the
+  // ScreeningDecision, User Details the ManagedUser.
+  static const String adminScreening = '/admin/screening';
+  static const String adminScreeningDetails = '/admin/screening/details';
+  static const String adminReportVerified = '/admin/screening/verified';
+  static const String adminUsers = '/admin/users';
+  static const String adminUserDetails = '/admin/users/details';
+  static const String adminOfficers = '/admin/officers';
+  static const String adminAddOfficer = '/admin/officers/add';
+  static const String adminAccount = '/admin/account';
+  static const String reportingGuide = '/reporting-guide';
   static const String profileSettings = '/profile-settings';
+
+  /// Personal Information. Arguments: the ReportingProfile Profile &
+  /// Settings loaded (optional). Closes with the saved profile.
+  static const String personalInformation =
+      '/profile-settings/personal-information';
+
+  /// Change Password. Arguments: the registered email the code goes to.
+  static const String changePassword = '/profile-settings/change-password';
+
+  /// Session expired (Figma 4.18), after the session ended.
+  static const String sessionExpired = '/session-expired';
+
+  /// The public Explore content, opened from a dashboard while logged in.
+  static const String signedInExplore = '/explore';
+
+  // Slot 3: Reporting User report tracking (My Reports, Profile Settings
+  // and the report form are declared above).
   static const String reportTimeline = '/report-timeline';
-  static const String reportForm = '/report-form';
   static const String notificationDetail = '/notification-detail';
   static const String addMoreEvidence = '/add-more-evidence';
   static const String evidenceList = '/evidence-list';

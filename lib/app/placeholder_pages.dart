@@ -16,14 +16,6 @@ class PlaceholderPage {
 /// Every placeholder the app can show.
 abstract final class PlaceholderPages {
   // Screens that are not built yet.
-  static const reportingUserDashboard = PlaceholderPage(
-    'Reporting User Dashboard',
-    reason: 'Slot 4 is not built yet.',
-  );
-  static const adminDashboard = PlaceholderPage(
-    'Admin Dashboard',
-    reason: 'Slot 4 is not built yet.',
-  );
   static const requestInformation = PlaceholderPage(
     'Request Additional Information',
     reason: 'No Figma design yet.',
@@ -44,9 +36,21 @@ abstract final class PlaceholderPages {
     'Add Report',
     reason: 'Reporting-user screens are not built yet.',
   );
-  static const reportingGuide = PlaceholderPage(
-    'Reporting Guide',
-    reason: 'The Reporting User guide (Slot 4) is not built yet.',
+  static const reportForm = PlaceholderPage(
+    'Submit Incident Report',
+    reason: 'The report form (Slot 2) is not built yet.',
+  );
+  static const myReports = PlaceholderPage(
+    'My Reports',
+    reason: 'My Reports (Slot 3) is not built yet.',
+  );
+  static const statusTimeline = PlaceholderPage(
+    'Status Timeline',
+    reason: 'The Status Timeline (Slot 3) is not built yet.',
+  );
+  static const reportingNotifications = PlaceholderPage(
+    'Notifications',
+    reason: 'The Reporting User notifications (Slot 3) are not built yet.',
   );
 
   // Real screens, shown as placeholders when their data source has nothing

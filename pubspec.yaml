@@ -40,6 +40,7 @@ dependencies:
 
   # Accounts and log in (Slot 1), see supabase/README.md.
   supabase_flutter: ^2.13.0
+  url_launcher: ^6.3.3
   file_picker: ^13.5.0
 
 dev_dependencies:
