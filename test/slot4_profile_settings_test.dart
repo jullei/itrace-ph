@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_routes.dart';
+import 'package:itraceph/shared/widgets/logout_controls.dart';
 import 'package:itraceph/shared/widgets/reporting_bottom_nav.dart';
 import 'package:itraceph/slot1_public_access/models/account.dart';
 import 'package:itraceph/slot1_public_access/models/sample_accounts.dart';
@@ -253,27 +254,27 @@ void main() {
   });
 
   group('Figma 4.22 Log out', () {
-    testWidgets('Cancel stays; Log Out opens Welcome and closes the account', (
+    testWidgets('Cancel stays; Confirm Logout opens Welcome and closes the account', (
       tester,
     ) async {
       await openProfile(tester);
       expect(SignedInReportingUser.current?.email, gabrielle.email);
       await tapText(tester, 'Log out');
       for (final String text in [
-        'Log out?',
+        'Log out of iTracePH?',
         'You will return to the Welcome screen. Your reports stay saved to '
             'your account.',
-        'Log Out',
+        'Confirm Logout',
         'Cancel',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
       await tapText(tester, 'Cancel');
-      expect(find.byType(ConfirmSheet), findsNothing);
+      expect(find.byType(LogoutConfirm), findsNothing);
       expect(find.byType(ProfileSettingsView), findsOneWidget);
 
       await tapText(tester, 'Log out');
-      await tapText(tester, 'Log Out');
+      await tapText(tester, 'Confirm Logout');
       expect(find.byType(WelcomeView), findsOneWidget);
       expect(find.byType(ProfileSettingsView), findsNothing);
       expect(SignedInReportingUser.current, isNull);

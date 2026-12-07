@@ -9,3 +9,9 @@ class AppException implements Exception {
   @override
   String toString() => message;
 }
+
+/// The server refused the request because this officer may not see it (403
+/// access_blocked). Screens show Access Denied instead of a plain error.
+class AccessBlockedException extends AppException {
+  const AccessBlockedException(super.message);
+}

@@ -5,6 +5,7 @@ import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../controllers/verify_report_controller.dart';
 import '../models/incident_report.dart';
@@ -65,11 +66,9 @@ class _VerifyReportViewState extends State<VerifyReportView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.reports,
-        onSelect: _controller.openTab,
-      ),
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.reports,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         // Rebuilds when a check changes, so the button can turn on.

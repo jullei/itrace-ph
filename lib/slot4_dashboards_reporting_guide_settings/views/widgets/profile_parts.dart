@@ -9,6 +9,7 @@ import '../../../slot1_public_access/services/account_service.dart';
 import '../../../slot1_public_access/views/widgets/form_parts.dart';
 import 'dashboard_parts.dart';
 import 'slot4_colors.dart';
+import 'slot4_page.dart';
 
 /// The round photo with the user's initials (Figma 4.13, 4.14).
 class InitialsAvatar extends StatelessWidget {
@@ -421,8 +422,9 @@ class LockedField extends StatelessWidget {
   }
 }
 
-/// A question from the bottom of the screen with two buttons: the dark one
-/// goes ahead, the outlined one stays (Figma 4.16 and 4.22).
+/// A question with two buttons: the filled one goes ahead, the outlined one
+/// stays (Figma 4.16 and 4.22). From the bottom on phones, as a dialog on
+/// wider windows.
 class ConfirmSheet extends StatelessWidget {
   const ConfirmSheet({
     super.key,
@@ -431,6 +433,7 @@ class ConfirmSheet extends StatelessWidget {
     required this.message,
     required this.confirmLabel,
     required this.cancelLabel,
+    this.confirmColor = AppColors.textDark,
   });
 
   final IconData? icon;
@@ -438,6 +441,9 @@ class ConfirmSheet extends StatelessWidget {
   final String message;
   final String confirmLabel;
   final String cancelLabel;
+
+  /// The go-ahead button's color: dark by default, red for Log out.
+  final Color confirmColor;
 
   /// True only when [confirmLabel] was chosen.
   static Future<bool> show(
@@ -447,21 +453,17 @@ class ConfirmSheet extends StatelessWidget {
     required String message,
     required String confirmLabel,
     required String cancelLabel,
+    Color confirmColor = AppColors.textDark,
   }) async {
-    final bool? answer = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: AppColors.pureWhite,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
-      ),
+    final bool? answer = await showSlot4Sheet<bool>(
+      context,
       builder: (context) => ConfirmSheet(
         icon: icon,
         title: title,
         message: message,
         confirmLabel: confirmLabel,
         cancelLabel: cancelLabel,
+        confirmColor: confirmColor,
       ),
     );
     return answer ?? false;
@@ -513,7 +515,7 @@ class ConfirmSheet extends StatelessWidget {
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.textDark,
+                backgroundColor: confirmColor,
                 foregroundColor: AppColors.pureWhite,
               ),
               child: Text(confirmLabel, textAlign: TextAlign.center),
@@ -551,15 +553,9 @@ class OptionSheet extends StatelessWidget {
     required List<String> options,
     required String current,
   }) {
-    return showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
+    return showSlot4Sheet<String>(
+      context,
       showDragHandle: true,
-      useSafeArea: true,
-      backgroundColor: AppColors.pureWhite,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
-      ),
       builder: (context) =>
           OptionSheet(title: title, options: options, current: current),
     );
@@ -652,4 +648,41 @@ class ProfileLoadError extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Opens a Slot 4 sheet: from the bottom on phones, as a dialog on wider
+/// windows ([Slot4Breakpoints.isWide]), the same way as the Admin screens.
+Future<T?> showSlot4Sheet<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  bool showDragHandle = false,
+}) {
+  if (Slot4Breakpoints.isWide(context)) {
+    return showDialog<T>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: AppColors.pureWhite,
+        insetPadding: const EdgeInsets.all(AppSpacing.xl),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.xl),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: builder(context),
+        ),
+      ),
+    );
+  }
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: showDragHandle,
+    useSafeArea: true,
+    backgroundColor: AppColors.pureWhite,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
+    ),
+    builder: builder,
+  );
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_type.dart';
+import '../../../shared/widgets/app_rail.dart';
 import '../../../shared/widgets/reporting_bottom_nav.dart';
 import '../../../slot1_public_access/views/widgets/auth_page.dart';
 import 'slot4_colors.dart';
@@ -12,19 +13,16 @@ import 'slot4_colors.dart';
 /// window gets the phone layout.
 abstract final class Slot4Breakpoints {
   /// From here a side rail replaces the bottom bar and content widens.
-  static const double medium = 600;
+  static const double medium = AppBreakpoints.medium;
 
   /// Below this height the window is a phone turned sideways, which keeps
   /// the phone layout and its bottom bar.
-  static const double minWideHeight = 480;
+  static const double minWideHeight = AppBreakpoints.minWideHeight;
 
   /// Content at least this wide shows sections side by side.
   static const double twoColumns = 700;
 
-  static bool isWide(BuildContext context) {
-    final Size size = MediaQuery.sizeOf(context);
-    return size.width >= medium && size.height >= minWideHeight;
-  }
+  static bool isWide(BuildContext context) => AppBreakpoints.isWide(context);
 }
 
 /// The frame of the Reporting User's Slot 4 screens.
@@ -34,7 +32,7 @@ abstract final class Slot4Breakpoints {
 /// and content up to [wideMaxWidth], arranged by [wideBody] (columns side by
 /// side) or, without it, the phone sections at the wider width. Buttons in
 /// [footer] and [bottomBar] sit at the end, at button width, placed by
-/// [wideButtonsAlignment] (right by default).
+/// [wideButtonsAlignment] (centered by default).
 class Slot4Page extends StatelessWidget {
   const Slot4Page({
     super.key,
@@ -57,7 +55,7 @@ class Slot4Page extends StatelessWidget {
     this.wideTitle,
     this.wideMaxWidth = 1080,
     this.wideCard = false,
-    this.wideButtonsAlignment = Alignment.centerRight,
+    this.wideButtonsAlignment = Alignment.center,
   });
 
   // The phone layout, passed to AuthPage as it is.
@@ -164,17 +162,12 @@ class Slot4Page extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.mistWhite,
-      body: SafeArea(
-        child: Row(
-          children: [
-            if (onRailTab != null) ...[
-              ReportingRail(selectedTab: railTab, onSelected: onRailTab!),
-              const VerticalDivider(width: 1, color: Slot4Colors.line),
-            ],
-            Expanded(child: content),
-          ],
-        ),
-      ),
+      body: onRailTab == null
+          ? SafeArea(child: content)
+          : AppRailLayout(
+              rail: ReportingRail(selectedTab: railTab, onSelected: onRailTab!),
+              body: SafeArea(left: false, child: content),
+            ),
     );
   }
 }
@@ -240,57 +233,30 @@ class ReportingRail extends StatelessWidget {
     super.key,
     required this.selectedTab,
     required this.onSelected,
+    this.isSelectedTappable = false,
   });
 
   final ReportingTab? selectedTab;
   final ValueChanged<ReportingTab> onSelected;
 
+  /// Tapping the highlighted tab still calls [onSelected] (the report form
+  /// uses this so Home can ask about saving a draft).
+  final bool isSelectedTappable;
+
   @override
   Widget build(BuildContext context) {
-    final bool isExtended = MediaQuery.sizeOf(context).width >= 1024;
-    return NavigationRail(
-      extended: isExtended,
-      minExtendedWidth: 220,
-      backgroundColor: AppColors.pureWhite,
-      indicatorColor: AppColors.paleBlush,
-      labelType: isExtended
-          ? NavigationRailLabelType.none
-          : NavigationRailLabelType.all,
+    return AppRail(
       selectedIndex: selectedTab?.index,
-      onDestinationSelected: (i) {
+      onSelected: (i) {
         final ReportingTab tab = ReportingTab.values[i];
-        if (tab != selectedTab) onSelected(tab);
+        if (isSelectedTappable || tab != selectedTab) onSelected(tab);
       },
-      selectedIconTheme: const IconThemeData(color: AppColors.burgundy),
-      unselectedIconTheme: const IconThemeData(color: AppColors.textMuted),
-      selectedLabelTextStyle: AppType.label.copyWith(
-        color: AppColors.burgundy,
-        fontWeight: FontWeight.w600,
-      ),
-      unselectedLabelTextStyle: AppType.label.copyWith(
-        color: AppColors.textMuted,
-      ),
-      leading: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Column(
-          children: [
-            const Icon(Icons.shield_rounded, color: AppColors.burgundy),
-            const SizedBox(height: 4),
-            Text(
-              'iTracePH',
-              style: AppType.captionStrong.copyWith(
-                color: AppColors.deepBurgundy,
-              ),
-            ),
-          ],
-        ),
-      ),
-      destinations: [
+      items: [
         for (final ReportingTab tab in ReportingTab.values)
-          NavigationRailDestination(
+          AppRailItem(
             icon: Icon(_icons[tab.index]),
             selectedIcon: Icon(_selectedIcons[tab.index]),
-            label: Text(_labels[tab.index]),
+            label: _labels[tab.index],
           ),
       ],
     );
