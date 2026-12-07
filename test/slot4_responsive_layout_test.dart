@@ -104,7 +104,10 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // Questions open as a centered dialog, not a sheet across the window.
-      await railTo(tester, 'Profile');
+      // Change Password belongs to the Profile tab: Back returns to it.
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileSettingsView), findsOneWidget);
       await tapText(tester, 'Log out');
       expect(find.byType(Dialog), findsOneWidget);
       expect(find.byType(BottomSheet), findsNothing);
