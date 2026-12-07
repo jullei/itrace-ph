@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import '../controllers/reporter_notifications_controller.dart';
+
+import '../../shared/constants/app_colors.dart';
+import '../../shared/constants/app_type.dart';
 import '../../shared/models/reporter_tab.dart';
+import '../controllers/reporter_notifications_controller.dart';
+import '../models/reporter_notification.dart';
 import 'tracking_view_widgets.dart';
 
 class ReporterNotificationsView extends StatefulWidget {
@@ -35,96 +39,166 @@ class _ReporterNotificationsViewState extends State<ReporterNotificationsView> {
     builder: (context, _) => TrackingPage(
       title: 'Notifications',
       subtitle: c.unreadLabel,
+      header: TrackingHeader.leading,
       onBack: c.goBack,
-      action: TextButton(
-        onPressed: c.canMarkAllRead ? c.markAllRead : null,
-        child: const Text('Mark all read'),
-      ),
+      action: c.hasLoaded && !c.isEmpty
+          ? TextButton(
+              onPressed: c.canMarkAllRead ? c.markAllRead : null,
+              child: Text(
+                'Mark all read',
+                style: AppType.small.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: c.canMarkAllRead
+                      ? AppColors.burgundy
+                      : AppColors.stoneGrey,
+                ),
+              ),
+            )
+          : null,
       bottomNavigationBar: ReporterBottomNav(
-        selected: 'home',
+        selected: ReporterTab.home,
         onSelect: c.openTab,
       ),
       child: _body(),
     ),
   );
+
   Widget _body() {
-    if (!c.hasLoaded)
-      return c.hasLoadError
-          ? TrackingStatePanel(
-              title: 'Unable to load notifications',
-              message: ReporterNotificationsController.unableToLoadMessage,
-              buttonLabel: 'Retry',
-              onPressed: c.retry,
-            )
-          : c.isSessionExpired
-          ? TrackingStatePanel(
-              title: 'Session expired',
-              message: 'Please log in again.',
-              buttonLabel: 'Log in again',
-              onPressed: c.logInAgain,
-            )
-          : const Center(child: CircularProgressIndicator());
-    if (c.isEmpty)
+    if (!c.hasLoaded) {
+      if (c.hasLoadError) {
+        return TrackingStatePanel.loadError(
+          message: ReporterNotificationsController.unableToLoadMessage,
+          onRetry: c.retry,
+        );
+      }
+      if (c.isSessionExpired) {
+        return TrackingStatePanel.sessionExpired(onLogIn: c.logInAgain);
+      }
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (c.isEmpty) {
       return const TrackingStatePanel(
-        title: 'No notifications yet',
         message: ReporterNotificationsController.emptyMessage,
-        icon: Icons.notifications_none,
       );
+    }
     return RefreshIndicator(
       onRefresh: c.load,
-      child: TrackingBody(
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
           if (c.markReadFailed)
-            Text(
-              ReporterNotificationsController.unableToMarkReadMessage,
-              style: const TextStyle(color: Colors.red),
-            ),
-          for (final n in c.notifications)
-            Card(
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: n.isRead
-                      ? const Color(0xFFF0F2F5)
-                      : const Color(0xFFE5F3EF),
-                  child: Icon(
-                    n.isRead
-                        ? Icons.notifications_none
-                        : Icons.notifications_active,
-                    color: const Color(0xFF176B5B),
-                  ),
-                ),
-                title: Text(
-                  n.title,
-                  style: TextStyle(
-                    fontWeight: n.isRead ? FontWeight.w500 : FontWeight.w700,
-                  ),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      n.body,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      c.timeLabel(n),
-                      style: const TextStyle(fontSize: 11, color: Colors.grey),
-                    ),
-                  ],
-                ),
-                trailing: !n.isRead
-                    ? const Icon(
-                        Icons.circle,
-                        size: 9,
-                        color: Color(0xFF176B5B),
-                      )
-                    : null,
-                onTap: () => c.open(n),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 10),
+              child: TrackingBanner(
+                message: ReporterNotificationsController.unableToMarkReadMessage,
               ),
+            ),
+          for (final ReporterNotification n in c.notifications)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _card(n),
             ),
         ],
       ),
     );
   }
+
+  Widget _card(ReporterNotification n) {
+    final (IconData icon, Color bg, Color fg) = _look(n.kind);
+    return TrackingTapCard(
+      onTap: () => c.open(n),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+            child: Icon(icon, size: 20, color: fg),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        n.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppType.bodyStrong.copyWith(
+                          color: AppColors.textDark,
+                          fontWeight: n.isRead
+                              ? FontWeight.w500
+                              : FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      c.timeLabel(n),
+                      style: AppType.caption.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    if (!n.isRead) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: AppColors.deepBurgundy,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  n.body,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.small.copyWith(color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// One icon and tint per kind of notification.
+  static (IconData, Color, Color) _look(NotificationKind kind) =>
+      switch (kind) {
+        NotificationKind.scamAlert => (
+          Icons.warning_amber_rounded,
+          AppColors.cream,
+          AppColors.statusNewText,
+        ),
+        NotificationKind.systemAnnouncement => (
+          Icons.campaign_outlined,
+          AppColors.softGrey,
+          AppColors.textMuted,
+        ),
+        NotificationKind.safetyAdvisory => (
+          Icons.shield_outlined,
+          AppColors.statusInfoBackground,
+          AppColors.statusInfoText,
+        ),
+        NotificationKind.unknown => (
+          Icons.lightbulb_outline_rounded,
+          AppColors.successTint,
+          AppColors.successGreen,
+        ),
+        _ => (
+          Icons.folder_open_outlined,
+          AppColors.paleBlush,
+          AppColors.burgundy,
+        ),
+      };
 }

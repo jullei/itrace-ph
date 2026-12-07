@@ -1,7 +1,13 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+
+import '../../shared/constants/app_colors.dart';
+import '../../shared/constants/app_type.dart';
 import '../controllers/add_more_evidence_controller.dart';
+import '../models/attached_evidence.dart';
+import '../models/evidence_file.dart';
 import 'tracking_view_widgets.dart';
-import '../models/evidence_sent.dart';
 
 class AddMoreEvidenceView extends StatefulWidget {
   const AddMoreEvidenceView({super.key, required this.reportId, this.clock});
@@ -30,50 +36,95 @@ class _AddMoreEvidenceViewState extends State<AddMoreEvidenceView> {
     super.dispose();
   }
 
+  /// Opens the system file picker. The controller checks type and size and
+  /// shows "receipt.mp4 is not an accepted file type..." itself, so every
+  /// file type can be picked here.
+  Future<void> _pickFiles() async {
+    final FilePickerResult? result = await FilePicker.platform.pickFiles(
+      allowMultiple: true,
+      withData: kIsWeb,
+    );
+    if (result == null || !mounted) return;
+    c.addFiles([
+      for (final PlatformFile f in result.files)
+        EvidenceFile(
+          name: f.name,
+          extension: (f.extension ?? '').toLowerCase(),
+          sizeBytes: f.size,
+          path: kIsWeb ? null : f.path,
+          bytes: f.bytes,
+        ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: c,
-    builder: (context, _) => PopScope(
-      canPop: !c.hasUnsavedChanges,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) c.cancel();
-      },
-      child: TrackingPage(
-        title: 'Add More Evidence',
-        subtitle: c.reference,
-        onBack: c.cancel,
-        child: _body(),
-      ),
-    ),
+    // The note field is listened to as well, so the character count and the
+    // Submit button follow what the user types.
+    listenable: Listenable.merge([c, c.note]),
+    builder: (context, _) {
+      final bool sent = c.stage == AddEvidenceStage.sent;
+      return PopScope(
+        canPop: !c.hasUnsavedChanges,
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop) c.cancel();
+        },
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: TrackingPage(
+                title: 'Add More Evidence',
+                showHeader: !sent,
+                onBack: c.cancel,
+                footer: _footer(),
+                child: _body(),
+              ),
+            ),
+            TrackingSheetOverlay(
+              visible: c.isAskingToDiscard,
+              onDismiss: c.keepEditing,
+              child: TrackingSheetBody(
+                title: 'Discard changes?',
+                message: 'Your changes will not be saved.',
+                children: [
+                  TrackingButton(
+                    label: 'Discard',
+                    destructive: true,
+                    onPressed: c.discard,
+                  ),
+                  TrackingButton(
+                    label: 'Keep Editing',
+                    outlined: true,
+                    onPressed: c.keepEditing,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    },
   );
+
+  // ---- Stages --------------------------------------------------------------
+
   Widget _body() {
     switch (c.stage) {
       case AddEvidenceStage.loading:
         return const Center(child: CircularProgressIndicator());
       case AddEvidenceStage.loadError:
-        return TrackingStatePanel(
-          title: 'Unable to load this report',
+        return TrackingStatePanel.loadError(
           message: AddMoreEvidenceController.unableToLoadMessage,
-          buttonLabel: 'Retry',
-          onPressed: c.retry,
+          onRetry: c.retry,
+          withIcon: true,
         );
       case AddEvidenceStage.sessionExpired:
-        return TrackingStatePanel(
-          title: 'Session expired',
-          message: 'Please log in again.',
-          buttonLabel: 'Log in again',
-          onPressed: c.logInAgain,
-        );
+        return TrackingStatePanel.sessionExpired(onLogIn: c.logInAgain);
       case AddEvidenceStage.accessBlocked:
-        return TrackingStatePanel(
-          title: 'Access Blocked',
-          message: 'This report is not available.',
-          buttonLabel: 'Back to My Reports',
-          onPressed: c.goToMyReports,
-        );
+        return TrackingStatePanel.accessBlocked(onBack: c.goToMyReports);
       case AddEvidenceStage.deadlinePassed:
         return TrackingStatePanel(
-          title: 'The response deadline has passed.',
+          title: AddMoreEvidenceController.deadlinePassedMessage,
           message: AddMoreEvidenceController.deadlinePassedDetail,
           buttonLabel: 'Back to Status Timeline',
           onPressed: c.backToTimeline,
@@ -86,111 +137,324 @@ class _AddMoreEvidenceViewState extends State<AddMoreEvidenceView> {
           onPressed: c.backToTimeline,
         );
       case AddEvidenceStage.sent:
-        return TrackingBody(
-          children: [
-            const Icon(Icons.check_circle, color: Color(0xFF176B5B), size: 54),
-            const Text(
-              'Evidence Sent',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-            ),
-            Text(c.sentSummary),
-            Text(c.sentStatusLine),
-            TrackingButton(label: 'View Report', onPressed: c.viewReport),
-            TextButton(
-              onPressed: c.goToMyReports,
-              child: const Text('Go to My Reports'),
-            ),
-          ],
-        );
+        return _sent();
       case AddEvidenceStage.form:
         return _form();
     }
   }
 
-  Widget _form() => TrackingBody(
-    children: [
-      if (c.request != null)
-        TrackingCard(
-          color: const Color(0xFFF7F9FB),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                c.reasonLine,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+  Widget? _footer() {
+    switch (c.stage) {
+      case AddEvidenceStage.form:
+        return TrackingFooter(
+          note: AddMoreEvidenceController.privacyNote,
+          children: [
+            TrackingButton(
+              label: 'Submit Evidence',
+              enabled: c.canSubmit,
+              isLoading: c.isSubmitting,
+              onPressed: c.submit,
+            ),
+            TrackingButton(
+              label: 'Cancel',
+              outlined: true,
+              enabled: !c.isSubmitting,
+              onPressed: c.cancel,
+            ),
+          ],
+        );
+      case AddEvidenceStage.sent:
+        return TrackingFooter(
+          children: [
+            TrackingButton(label: 'View Report', onPressed: c.viewReport),
+            TrackingButton(
+              label: 'Go to My Reports',
+              outlined: true,
+              onPressed: c.goToMyReports,
+            ),
+          ],
+        );
+      default:
+        return null;
+    }
+  }
+
+  // ---- Success -------------------------------------------------------------
+
+  Widget _sent() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 24),
+    child: Column(
+      children: [
+        const Spacer(flex: 2),
+        Container(
+          width: 128,
+          height: 128,
+          decoration: const BoxDecoration(
+            color: AppColors.paleBlush,
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Container(
+              width: 88,
+              height: 88,
+              decoration: const BoxDecoration(
+                color: AppColors.deepBurgundy,
+                shape: BoxShape.circle,
               ),
-              Text('Deadline: ${c.deadlineLine}'),
-              Text(
-                (c.request as dynamic).description ??
-                    (c.request as dynamic).informationNeeded ??
-                    '',
+              child: const Icon(
+                Icons.check_rounded,
+                size: 52,
+                color: AppColors.pureWhite,
               ),
-            ],
+            ),
           ),
         ),
-      const SizedBox(height: 14),
-      const Text(
-        'Add supporting files',
-        style: TextStyle(fontWeight: FontWeight.w700),
-      ),
-      const Text('PNG, JPG/JPEG or PDF. Maximum 10 MB per file.'),
-      TrackingCard(
-        child: Column(
+        const SizedBox(height: 20),
+        Text(
+          'Evidence Sent',
+          style: AppType.headline.copyWith(color: AppColors.textDark),
+        ),
+        const Spacer(flex: 3),
+        Text(
+          c.sentSummary,
+          textAlign: TextAlign.center,
+          style: AppType.small.copyWith(color: AppColors.textMuted),
+        ),
+        if (c.sentStatusLine.isNotEmpty)
+          Text(
+            c.sentStatusLine,
+            textAlign: TextAlign.center,
+            style: AppType.small.copyWith(color: AppColors.textMuted),
+          ),
+        const SizedBox(height: 16),
+      ],
+    ),
+  );
+
+  // ---- Form ----------------------------------------------------------------
+
+  Widget _form() {
+    final List<AttachedEvidence> uploading = [
+      for (final f in c.files)
+        if (f.isUploading) f,
+    ];
+    final List<AttachedEvidence> ready = [
+      for (final f in c.files)
+        if (!f.isUploading) f,
+    ];
+    return TrackingBody(
+      children: [
+        if (c.request != null) _requestCard(),
+        const SizedBox(height: 14),
+        Row(
           children: [
-            const Icon(Icons.upload_file, size: 32, color: Color(0xFF176B5B)),
-            const Text(
-              'File selection is ready to connect to the project file-picker service.',
-            ),
-            for (final f in c.files)
-              ListTile(
-                title: Text(f.file.name),
-                subtitle: LinearProgressIndicator(value: f.progress),
-                trailing: IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => c.removeFile(f),
-                ),
+            for (final String label in const ['PNG', 'JPG', 'PDF']) ...[
+              Expanded(
+                child: TrackingDashedTile(label: label, onTap: _pickFiles),
               ),
+              if (label != 'PDF') const SizedBox(width: 12),
+            ],
           ],
         ),
-      ),
-      if (c.fileErrors.isNotEmpty) ...[
-        for (final e in c.fileErrors)
-          Text(e, style: const TextStyle(color: Colors.red)),
-        TextButton(
-          onPressed: c.dismissFileErrors,
-          child: const Text('Dismiss'),
+        const SizedBox(height: 8),
+        Text(
+          'PNG, JPG/JPEG or PDF · max 10 MB per file',
+          style: AppType.caption.copyWith(color: AppColors.stoneGrey),
+        ),
+        if (c.fileErrors.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: TrackingBanner(
+              message: c.fileErrors.join('\n'),
+              onDismiss: c.dismissFileErrors,
+            ),
+          ),
+        if (c.submitFailed)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: TrackingBanner(
+              message: AddMoreEvidenceController.unableToSendMessage,
+              onRetry: c.retrySubmit,
+            ),
+          ),
+        if (uploading.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          TrackingCard(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              children: [
+                for (final AttachedEvidence f in uploading) _uploadRow(f),
+              ],
+            ),
+          ),
+        ],
+        if (ready.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          TrackingCard(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Attached (${ready.length})',
+                  style: AppType.bodyStrong.copyWith(
+                    color: AppColors.textDark,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                for (final AttachedEvidence f in ready) _attachedRow(f),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 14),
+        _noteField(),
+      ],
+    );
+  }
+
+  /// Reason, what the officer needs and the deadline. The deadline text from
+  /// the controller already starts with "Deadline:".
+  Widget _requestCard() => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: AppColors.paleBlush,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          c.reasonLine,
+          style: AppType.small.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.textDark,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          c.request!.infoNeeded,
+          style: AppType.small.copyWith(color: AppColors.textDark),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          c.deadlineLine,
+          style: AppType.small.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.deepBurgundy,
+          ),
         ),
       ],
-      const SizedBox(height: 12),
-      const Text(
-        'Message (optional)',
-        style: TextStyle(fontWeight: FontWeight.w700),
-      ),
-      TextField(
-        controller: c.note,
-        maxLines: 5,
-        maxLength: AddMoreEvidenceController.maxNoteLength,
-        decoration: const InputDecoration(
-          hintText: 'Write a response to the officer',
-          border: OutlineInputBorder(),
-        ),
-      ),
-      Align(alignment: Alignment.centerRight, child: Text(c.noteCountLabel)),
-      Text(
-        AddMoreEvidenceController.privacyNote,
-        style: const TextStyle(color: Colors.grey, fontSize: 12),
-      ),
-      if (c.submitFailed)
-        Text(
-          AddMoreEvidenceController.unableToSendMessage,
-          style: const TextStyle(color: Colors.red),
-        ),
-      TrackingButton(
-        label: c.isSubmitting ? 'Sending…' : 'Submit Evidence',
-        enabled: c.canSubmit,
-        onPressed: c.submit,
-      ),
-      TextButton(onPressed: c.cancel, child: const Text('Cancel')),
-    ],
+    ),
   );
+
+  /// "gcash-receipt.jpg ........ 64%" with a thin progress line.
+  Widget _uploadRow(AttachedEvidence f) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                f.file.name,
+                overflow: TextOverflow.ellipsis,
+                style: AppType.small.copyWith(color: AppColors.textDark),
+              ),
+            ),
+            Text(
+              '${(f.progress * 100).round()}%',
+              style: AppType.small.copyWith(color: AppColors.textMuted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: LinearProgressIndicator(
+            value: f.progress,
+            minHeight: 3,
+            color: AppColors.deepBurgundy,
+            backgroundColor: AppColors.softGrey,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _attachedRow(AttachedEvidence f) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Row(
+      children: [
+        Expanded(
+          flex: 3,
+          child: Text(
+            f.file.name,
+            overflow: TextOverflow.ellipsis,
+            style: AppType.small.copyWith(color: AppColors.textDark),
+          ),
+        ),
+        Expanded(
+          flex: 2,
+          child: Text(
+            _sizeLabel(f.file.sizeBytes),
+            style: AppType.small.copyWith(color: AppColors.textMuted),
+          ),
+        ),
+        InkWell(
+          onTap: c.isSubmitting ? null : () => c.removeFile(f),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+            child: Text(
+              'Remove',
+              style: AppType.small.copyWith(
+                color: AppColors.burgundy,
+                decoration: TextDecoration.underline,
+                decorationColor: AppColors.burgundy,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _noteField() => TrackingCard(
+    padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+    child: Column(
+      children: [
+        TextField(
+          controller: c.note,
+          enabled: !c.isSubmitting,
+          maxLines: 4,
+          minLines: 3,
+          maxLength: AddMoreEvidenceController.maxNoteLength,
+          style: AppType.small.copyWith(color: AppColors.textDark),
+          decoration: InputDecoration(
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            counterText: '',
+            hintText:
+                'Add a note (optional): e.g. payment was sent on Nov 11 at 8:40 PM.',
+            hintStyle: AppType.small.copyWith(color: AppColors.stoneGrey),
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Text(
+            c.noteCountLabel,
+            style: AppType.caption.copyWith(color: AppColors.textMuted),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  static String _sizeLabel(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
 }
