@@ -9,6 +9,7 @@ import '../../shared/widgets/app_button.dart';
 import '../controllers/report_flow_controller.dart';
 import '../models/report_form_models.dart';
 import 'widgets/flow_widgets.dart';
+import 'widgets/slot2_frame.dart';
 
 /// "We couldn’t submit your report": the report stays a draft.
 class SubmitFailedStep extends StatelessWidget {
@@ -110,18 +111,10 @@ class ReportSubmittedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      bottomNavigationBar: ReportBottomNav(
-        onSelect: (tab) => ReporterTabs(Navigator.of(context)).open(tab),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppSpacing.maxContentWidth,
-            ),
-            child: ListView(
+    return Slot2Frame(
+      onTab: (tab) => ReporterTabs(Navigator.of(context)).open(tab),
+      wideMaxWidth: AppSpacing.maxContentWidth,
+      body: ListView(
               padding: const EdgeInsets.all(AppSpacing.page),
               children: [
                 const SizedBox(height: AppSpacing.xxl),
@@ -245,9 +238,6 @@ class ReportSubmittedView extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
     );
   }
 }
