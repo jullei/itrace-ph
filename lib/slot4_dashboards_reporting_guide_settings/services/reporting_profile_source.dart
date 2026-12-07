@@ -1,7 +1,5 @@
 import '../../slot1_public_access/models/account.dart';
 import '../models/reporting_profile.dart';
-import '../models/sample_reporting_dashboard.dart';
-import '../models/sample_reporting_profile.dart';
 
 /// The server could not be reached. Nothing was saved.
 class ProfileOffline implements Exception {
@@ -35,10 +33,8 @@ class ProfileFailure implements Exception {
 /// 2.3.4.3).
 ///
 /// Controllers only see this interface. The Supabase version reads and
-/// saves the signed-in user's own account; [DemoReportingProfileSource]
-/// keeps the sample profile in memory, for the tests and for builds without
-/// a backend. Every method may throw [ProfileOffline],
-/// [ProfileSessionExpired] or [ProfileFailure].
+/// saves the signed-in user's own account. Every method may throw
+/// [ProfileOffline], [ProfileSessionExpired] or [ProfileFailure].
 abstract interface class ReportingProfileSource {
   /// The signed-in Reporting User's profile. [account] is the account from
   /// the log in, when the app has it.
@@ -59,62 +55,32 @@ abstract interface class ReportingProfileSource {
   });
 }
 
-/// NOT REAL DATA. The demo Reporting User gets the Figma 4.13 profile;
-/// other accounts get what the log in knows (their name and city). Saved
-/// changes last until the app closes.
-class DemoReportingProfileSource implements ReportingProfileSource {
-  final Map<String, ReportingProfile> _saved = {};
-
-  static String _key(String email) => email.trim().toLowerCase();
-
-  /// The profile saved for [email] while the app runs, or null when it was
-  /// never changed. The demo dashboard shows the saved name.
-  ReportingProfile? savedProfile(String email) => _saved[_key(email)];
+/// The app was built without the Supabase settings
+/// (`--dart-define-from-file=env/supabase.json`), so there is no server.
+/// Profile & Settings shows its error with Retry, and nothing is saved; it
+/// never shows a made-up profile.
+class NotConnectedReportingProfileSource implements ReportingProfileSource {
+  const NotConnectedReportingProfileSource();
 
   @override
-  Future<ReportingProfile> load(AccountProfile? account) async {
-    final String key = _key(account?.email ?? sampleReportingUserEmail);
-    final ReportingProfile? saved = _saved[key];
-    if (saved != null) return saved;
-    if (account == null || key == sampleReportingUserEmail) {
-      return sampleReportingProfile();
-    }
-    final List<String> words = account.name.trim().split(RegExp(r'\s+'));
-    return ReportingProfile(
-      details: PersonalInformation(
-        firstName: words.first,
-        surname: words.length > 1 ? words.last : '',
-        city: account.city ?? '',
-        birthdate: null,
-        sex: '',
-      ),
-      email: account.email,
-      role: account.role,
-    );
-  }
+  Future<ReportingProfile> load(AccountProfile? account) async =>
+      throw const ProfileOffline();
 
   @override
   Future<ReportingProfile> savePersonalInformation(
     ReportingProfile current,
     PersonalInformation details,
-  ) async => _keep(current.copyWith(details: details));
+  ) async => throw const ProfileOffline();
 
   @override
   Future<ReportingProfile> setNotifications(
     ReportingProfile current, {
     bool? push,
     bool? email,
-  }) async => _keep(
-    (_saved[_key(current.email)] ?? current).copyWith(
-      pushNotifications: push,
-      emailNotifications: email,
-    ),
-  );
-
-  ReportingProfile _keep(ReportingProfile profile) =>
-      _saved[_key(profile.email)] = profile;
+  }) async => throw const ProfileOffline();
 }
 
-/// The source the app uses. main.dart sets the Supabase version when a
-/// backend is configured; tests replace it with a fresh demo one.
-ReportingProfileSource reportingProfileSource = DemoReportingProfileSource();
+/// The source the app uses. main.dart sets the Supabase version when the
+/// app is built with the Supabase settings; tests may replace it.
+ReportingProfileSource reportingProfileSource =
+    const NotConnectedReportingProfileSource();
