@@ -33,12 +33,15 @@ class AssignmentCard extends StatelessWidget {
             details.assigneeName,
             style: AppTextStyles.itemTitle.copyWith(color: AppColors.textDark),
           ),
-          Text(details.assigneeUnit, style: metaStyle),
-          Text(
-            'Assigned ${details.assignedLabel} · '
-            'Status: ${details.assignmentStatus}',
-            style: metaStyle,
-          ),
+          // A live incident may have no assignee yet.
+          if (details.assigneeUnit.isNotEmpty) ...[
+            Text(details.assigneeUnit, style: metaStyle),
+            Text(
+              'Assigned ${details.assignedLabel} · '
+              'Status: ${details.assignmentStatus}',
+              style: metaStyle,
+            ),
+          ],
           const SizedBox(height: 10),
           SmallButton.outlined(label: 'Reassign Incident', onTap: onReassign),
         ],
