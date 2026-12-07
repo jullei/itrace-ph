@@ -35,7 +35,7 @@ abstract final class Slot4Breakpoints {
 /// and content up to [wideMaxWidth], arranged by [wideBody] (columns side by
 /// side) or, without it, the phone sections at the wider width. Buttons in
 /// [footer] and [bottomBar] sit at the end, at button width, placed by
-/// [wideButtonsAlignment] (right by default).
+/// [wideButtonsAlignment] (centered by default).
 class Slot4Page extends StatelessWidget {
   const Slot4Page({
     super.key,
@@ -58,7 +58,7 @@ class Slot4Page extends StatelessWidget {
     this.wideTitle,
     this.wideMaxWidth = 1080,
     this.wideCard = false,
-    this.wideButtonsAlignment = Alignment.centerRight,
+    this.wideButtonsAlignment = Alignment.center,
   });
 
   // The phone layout, passed to AuthPage as it is.
@@ -166,7 +166,10 @@ class Slot4Page extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.mistWhite,
       body: SafeArea(
+        // Stretch: the page fills the height and starts at the top, rather
+        // than sitting in the middle of the window.
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (onRailTab != null) ...[
               ReportingRail(selectedTab: railTab, onSelected: onRailTab!),
