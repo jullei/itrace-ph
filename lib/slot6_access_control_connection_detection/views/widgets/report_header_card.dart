@@ -35,14 +35,9 @@ class ReportHeaderCard extends StatelessWidget {
       padding: PersonnelSizes.cardPadding,
       radius: PersonnelSizes.cardRadius,
       border: const BorderSide(color: AppColors.softGrey),
-      // Wrap moves the pills under the title if they do not fit.
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.start,
-        spacing: PersonnelSizes.space8,
-        runSpacing: PersonnelSizes.space8,
-        children: [
-          Column(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final Widget title = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -55,23 +50,49 @@ class ReportHeaderCard extends StatelessWidget {
               const SizedBox(height: PersonnelSizes.space4),
               // References cannot wrap: the line shrinks a little instead.
               WholeWordsText(
-                '${report.reference} · ${report.shortDate}',
+                '${report.reference} \u00b7 ${report.shortDate}',
                 style: PersonnelTextStyles.meta.copyWith(
                   color: AppColors.textMuted,
                 ),
               ),
             ],
-          ),
+          );
           // A Column, not a vertical Wrap: it is limited to the card's
           // width, so with very large text a pill's label wraps inside it
           // instead of running past the card.
-          Column(
+          final Widget pillColumn = Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             spacing: PersonnelSizes.space6,
             children: pills,
-          ),
-        ],
+          );
+          // Pills stay on the right, as in Figma 6.7 and 6.8, and a long
+          // title wraps beside them. With very large text there is no room
+          // for both, so the pills go under the title, on the left.
+          final bool roomForBoth =
+              MediaQuery.textScalerOf(context).scale(1) <= 1.3 &&
+              box.maxWidth >= 300;
+          if (!roomForBoth) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: PersonnelSizes.space8,
+              children: [
+                title,
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: PersonnelSizes.space6,
+                  children: pills,
+                ),
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: PersonnelSizes.space8,
+            children: [Expanded(child: title), pillColumn],
+          );
+        },
       ),
     );
   }

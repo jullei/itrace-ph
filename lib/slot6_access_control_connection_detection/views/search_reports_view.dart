@@ -109,13 +109,20 @@ class _SearchReportsViewState extends State<SearchReportsView> {
                       ),
                     ),
                   ),
+                  // No check mark, so the selected chip is not wider than
+                  // the others. Equal gaps in both directions keep the rows
+                  // lined up on the left edge.
                   Wrap(
                     spacing: PersonnelSizes.space8,
+                    runSpacing: PersonnelSizes.space8,
                     children: [
                       for (final SearchField f in SearchField.values)
                         ChoiceChip(
                           label: Text(f.label),
                           selected: controller.field == f,
+                          showCheckmark: false,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
                           onSelected: (_) => controller.setField(f),
                         ),
                     ],
