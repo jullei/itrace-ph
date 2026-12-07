@@ -17,10 +17,16 @@ class ReportingBottomNav extends StatelessWidget {
     super.key,
     required this.selectedTab,
     required this.onSelected,
+    this.isSelectedTappable = false,
   });
 
   final ReportingTab selectedTab;
   final ValueChanged<ReportingTab> onSelected;
+
+  /// For a page that sits above a tab without being that tab's own page,
+  /// such as the Report an Incident form above Home: tapping the highlighted
+  /// tab then still calls [onSelected].
+  final bool isSelectedTappable;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +66,7 @@ class ReportingBottomNav extends StatelessWidget {
             selectedIndex: selectedTab.index,
             onDestinationSelected: (index) {
               final ReportingTab tab = ReportingTab.values[index];
-              if (tab != selectedTab) onSelected(tab);
+              if (tab != selectedTab || isSelectedTappable) onSelected(tab);
             },
             destinations: const [
               NavigationDestination(

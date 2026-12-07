@@ -31,9 +31,17 @@ class Slot2Exception extends AppException {
 class Slot2Api {
   const Slot2Api._();
 
+  /// One server for every slot: the same SLOT5_API_URL that env/supabase.json
+  /// gives the officer screens (and Slots 3 and 6). SLOT2_API_URL still wins
+  /// if you set it on purpose. Without this fallback the form submitted to
+  /// http://localhost:3000 while the officer read a different server, so a
+  /// submitted report never showed up on the officer side.
   static String baseUrl = const String.fromEnvironment(
     'SLOT2_API_URL',
-    defaultValue: 'http://localhost:3000',
+    defaultValue: String.fromEnvironment(
+      'SLOT5_API_URL',
+      defaultValue: 'http://localhost:3000',
+    ),
   );
   static const String _devToken = String.fromEnvironment('SLOT2_TOKEN');
 
