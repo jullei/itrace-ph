@@ -12,6 +12,7 @@ import '../../slot5_incident_management/models/evidence_file.dart';
 import '../../slot5_incident_management/views/widgets/action_button.dart';
 import '../../slot5_incident_management/views/widgets/evidence_preview_sheet.dart';
 import '../controllers/evidence_access_controller.dart';
+import '../services/slot6_live.dart';
 import '../models/evidence_access.dart';
 import '../models/evidence_record.dart';
 import 'widgets/access_log_card.dart';
@@ -67,9 +68,21 @@ class _EvidenceAccessViewState extends State<EvidenceAccessView> {
         type: file.kind.typeLabel,
         // Figma gives no upload date, and the sheet does not show it.
         uploadedLabel: '',
+        storageKey: file.storageKey,
       ),
     ),
   );
+
+  Future<void> _save() async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final bool saved = await _controller.save(
+      onError: (message) =>
+          messenger.showSnackBar(SnackBar(content: Text(message))),
+    );
+    if (saved) {
+      messenger.showSnackBar(const SnackBar(content: Text('Access saved.')));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -122,12 +135,15 @@ class _EvidenceAccessViewState extends State<EvidenceAccessView> {
                     entries: access.log,
                     timeLabel: _controller.timeLabel,
                   ),
-                  const DemoNote(message: EvidenceAccessView.demoNote),
-                  // Off: nothing can be saved in this demo.
-                  const ActionButton(
-                    label: 'Save access',
+                  if (!slot6IsLive)
+                    const DemoNote(message: EvidenceAccessView.demoNote),
+                  // Sample data cannot be saved, so Save stays off there.
+                  ActionButton(
+                    label: _controller.isSaving ? 'Saving…' : 'Save access',
                     kind: ActionKind.primary,
-                    onTap: null,
+                    onTap: slot6IsLive && _controller.hasChanges
+                        ? _save
+                        : null,
                   ),
                 ],
               ),
