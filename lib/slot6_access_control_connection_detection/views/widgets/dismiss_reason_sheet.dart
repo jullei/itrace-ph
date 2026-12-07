@@ -8,6 +8,7 @@ import '../../../shared/widgets/demo_note.dart';
 import '../../../slot5_incident_management/views/widgets/action_button.dart';
 import '../../../slot5_incident_management/views/widgets/personnel_sheet.dart';
 import '../../controllers/compare_reports_controller.dart';
+import '../../services/slot6_live.dart';
 import 'whole_words_text.dart';
 
 /// Figma 6.4 Dismiss Link: asks why a suggestion is not related.
@@ -124,8 +125,10 @@ class _DismissReasonSheetState extends State<DismissReasonSheet> {
             ),
           ),
           const SizedBox(height: PersonnelSizes.space12),
-          const DemoNote(message: 'Demo only. Your reason is not saved.'),
-          const SizedBox(height: PersonnelSizes.space12),
+          if (!slot6IsLive) ...[
+            const DemoNote(message: 'Demo only. Your reason is not saved.'),
+            const SizedBox(height: PersonnelSizes.space12),
+          ],
           // Enabled only once a reason is typed.
           ListenableBuilder(
             listenable: _reason,

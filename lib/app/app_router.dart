@@ -502,12 +502,19 @@ abstract final class AppRouter {
   /// Figma 6.10. Without a reference, as from the dashboard row, it shows
   /// the source's default report.
   static Widget _evidenceAccess(Object? reference) {
-    final EvidenceAccess? access = evidenceAccessSource.find(
-      reference is String ? reference : evidenceAccessSource.defaultReference,
-    );
-    return access == null
-        ? _placeholder(PlaceholderPages.evidenceAccess)
-        : EvidenceAccessView(access: access);
+    Widget build() {
+      final EvidenceAccess? access = evidenceAccessSource.find(
+        reference is String ? reference : evidenceAccessSource.defaultReference,
+      );
+      return access == null
+          ? _placeholder(PlaceholderPages.evidenceAccess)
+          : EvidenceAccessView(access: access);
+    }
+
+    final EvidenceAccessSource source = evidenceAccessSource;
+    if (source is! HttpEvidenceAccessSource) return build();
+    source.reference = reference is String ? reference : '';
+    return RefreshGate(sources: [source], builder: (_) => build());
   }
 
   /// The code screen needs the form's details; without them, the form.

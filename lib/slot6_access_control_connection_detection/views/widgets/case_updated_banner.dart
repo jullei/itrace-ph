@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/personnel_sizes.dart';
 import '../../../shared/constants/personnel_text_styles.dart';
+import '../../services/slot6_live.dart';
 import 'whole_words_text.dart';
 
 /// Figma 6.6's green banner after a link.
@@ -14,7 +15,8 @@ class CaseUpdatedBanner extends StatelessWidget {
   /// For example "Case updated · ITP-2026-0131 linked".
   final String title;
 
-  static const String message = 'Demo only. No one was notified.';
+  static String get message =>
+      slot6IsLive ? 'Link saved.' : 'Demo only. No one was notified.';
 
   @override
   Widget build(BuildContext context) {
