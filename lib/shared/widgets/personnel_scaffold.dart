@@ -101,30 +101,15 @@ class PersonnelRail extends StatelessWidget {
       items: [
         for (final PersonnelTab tab in PersonnelTab.values)
           AppRailItem(
-            icon: _TabIcon(tab: tab, color: AppColors.textMuted),
-            selectedIcon: _TabIcon(tab: tab, color: AppColors.burgundy),
+            icon: PersonnelTabIcon(tab: tab, color: AppColors.textMuted),
+            selectedIcon: PersonnelTabIcon(
+              tab: tab,
+              color: AppColors.burgundy,
+              selected: true,
+            ),
             label: tab.label,
           ),
       ],
-    );
-  }
-}
-
-/// The same icon files as the bottom bar.
-class _TabIcon extends StatelessWidget {
-  const _TabIcon({required this.tab, required this.color});
-
-  final PersonnelTab tab;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Image.asset(
-      'assets/icons/${tab.icon}.png',
-      width: 22,
-      height: 22,
-      color: color,
-      excludeFromSemantics: true,
     );
   }
 }

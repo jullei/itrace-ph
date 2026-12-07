@@ -97,16 +97,15 @@ class PersonnelTopBar extends StatelessWidget {
               radius: _homeTapSize / 2,
               child: Align(
                 alignment: Alignment.centerRight,
-                // Same 32 px box and color as the back arrow.
-                child: SizedBox.square(
+                // Same 32 px box and color as the back arrow, and the same
+                // house as the Home tab on every role's pages.
+                child: const SizedBox.square(
                   dimension: _iconSize,
                   child: Center(
-                    child: Image.asset(
-                      'assets/icons/nav_home.png',
-                      width: 24,
-                      height: 24,
+                    child: Icon(
+                      Icons.home_outlined,
+                      size: 24,
                       color: AppColors.textDark,
-                      excludeFromSemantics: true,
                     ),
                   ),
                 ),

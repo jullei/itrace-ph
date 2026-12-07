@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_text_styles.dart';
+import '../../../shared/utils/ph_phone.dart';
 import '../../../shared/widgets/info_pill.dart';
 import '../../../shared/widgets/status_pill.dart';
 import '../../models/incident_report.dart';
@@ -35,7 +36,7 @@ class ReportSummaryCard extends StatelessWidget {
       ('Platform', details.platform),
       // Without separate city and platform, the combined place is shown.
       if (!hasPlaceParts) ('Place', details.incidentPlace),
-      ('Scammer contact no.', details.scammerContact),
+      ('Scammer contact no.', PhPhone.format(details.scammerContact ?? '')),
       ('E-wallet', details.ewallet),
       ('Suspect name', details.suspectName),
       ('Suspect link', details.suspectLink),

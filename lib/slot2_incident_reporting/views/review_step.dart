@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_text_styles.dart';
+import '../../shared/utils/ph_phone.dart';
 import '../controllers/report_flow_controller.dart';
 import '../models/report_form_models.dart';
 import 'widgets/flow_widgets.dart';
@@ -22,7 +23,8 @@ class ReviewStep extends StatelessWidget {
       ('City (within NCR)', c.city?.name ?? ''),
       ('Description', c.description.text.trim()),
       ('Platform', c.platformLabel),
-      ('Scammer contact no.', c.contact.text.trim()),
+      // Shown the way it will be saved.
+      ('Scammer contact no.', PhPhone.format(PhPhone.normalize(c.contact.text) ?? c.contact.text)),
       ('E-wallet', c.ewalletLabel),
       ('Suspect name', c.suspectName.text.trim()),
       ('Suspect link', c.suspectLink.text.trim()),

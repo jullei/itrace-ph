@@ -33,7 +33,13 @@ class PermissionsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CardLabel('Who can open this evidence · Dimmed = fixed'),
+          const CardLabel('Who can open this evidence'),
+          const SizedBox(height: PersonnelSizes.space2),
+          // Says in words what the dimmed switches mean.
+          Text(
+            'Dimmed switches are set by role and cannot be changed.',
+            style: PersonnelTextStyles.meta.copyWith(color: AppColors.textMuted),
+          ),
           const SizedBox(height: PersonnelSizes.space4),
           for (int i = 0; i < permissions.length; i++) ...[
             if (i > 0) const Divider(height: 1, color: AppColors.softGrey),

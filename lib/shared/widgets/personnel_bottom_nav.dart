@@ -101,13 +101,7 @@ class _NavItem extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Image.asset(
-                  'assets/icons/${tab.icon}.png',
-                  width: 22,
-                  height: 22,
-                  color: color,
-                  excludeFromSemantics: true,
-                ),
+                PersonnelTabIcon(tab: tab, color: color, selected: isSelected),
                 const SizedBox(height: 5),
                 Text(
                   tab.label,
@@ -123,6 +117,44 @@ class _NavItem extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A tab's icon, the same in the bottom bar and the side rail.
+///
+/// Home is the same house as on the Admin and Reporting User pages: an
+/// outline, filled in when selected. The other tabs use the officer icon
+/// files. All are 22 px and take the color given.
+class PersonnelTabIcon extends StatelessWidget {
+  const PersonnelTabIcon({
+    super.key,
+    required this.tab,
+    required this.color,
+    this.selected = false,
+  });
+
+  static const double size = 22;
+
+  final PersonnelTab tab;
+  final Color color;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    if (tab == PersonnelTab.home) {
+      return Icon(
+        selected ? Icons.home_rounded : Icons.home_outlined,
+        size: size,
+        color: color,
+      );
+    }
+    return Image.asset(
+      'assets/icons/${tab.icon}.png',
+      width: size,
+      height: size,
+      color: color,
+      excludeFromSemantics: true,
     );
   }
 }

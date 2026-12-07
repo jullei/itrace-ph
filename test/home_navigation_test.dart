@@ -19,12 +19,9 @@ import 'package:itraceph/slot5_incident_management/views/verify_report_view.dart
 
 /// The Home icon's tap area in the top bar.
 final Finder home = find.ancestor(
-  of: find.byWidgetPredicate(
-    (widget) =>
-        widget is Image &&
-        widget.image is AssetImage &&
-        (widget.image as AssetImage).assetName == 'assets/icons/nav_home.png' &&
-        widget.width == 24,
+  of: find.descendant(
+    of: find.byType(PersonnelTopBar),
+    matching: find.byIcon(Icons.home_outlined),
   ),
   matching: find.byType(InkResponse),
 );
