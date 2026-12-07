@@ -15,6 +15,7 @@ class EvidenceItem {
     required this.fileName,
     required this.shortLabel,
     required this.kind,
+    this.storageKey,
   });
 
   /// For example "screenshot-1.png".
@@ -23,4 +24,7 @@ class EvidenceItem {
   /// Shown on its chip, for example "screenshot-1".
   final String shortLabel;
   final EvidenceKind kind;
+
+  /// Where the real file is kept in Storage. Null for sample files.
+  final String? storageKey;
 }

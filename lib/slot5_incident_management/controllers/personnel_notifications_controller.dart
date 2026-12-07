@@ -23,12 +23,13 @@ class PersonnelNotificationsController extends BaseController {
     NavigatorState navigator, {
     NotificationSource source = notificationSource,
     this._reports = incidentReportSource,
-    this._reportAccess = reportAccessSource,
+    ReportAccessSource? reportAccess,
     DateTime Function()? clock,
   }) : _navigator = navigator,
        _pages = PageOpener(navigator),
        _tabs = PersonnelTabs(navigator),
        _clock = clock ?? DateTime.now,
+       _reportAccess = reportAccess ?? reportAccessSource,
        _source = source,
        notifications = source.notifications;
 
@@ -86,8 +87,11 @@ class PersonnelNotificationsController extends BaseController {
         NotificationKind.newReport =>
           _reports.findDetails(notification.reportReference) != null,
         NotificationKind.relatedIncidents => true,
+        // Live, the server decides when the report is opened.
         NotificationKind.evidenceOpened =>
-          _reportAccess.find(notification.reportReference) != null,
+          _reportAccess is HttpReportAccessSource
+              ? notification.reportReference.isNotEmpty
+              : _reportAccess.find(notification.reportReference) != null,
       };
 
   /// Opens the notification's screen and marks it read on this screen.
