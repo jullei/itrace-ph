@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_type.dart';
+import '../../shared/utils/reporting_tabs.dart';
+import '../../shared/widgets/reporting_bottom_nav.dart';
 import '../../slot1_public_access/models/banner_message.dart';
 import '../../slot1_public_access/views/widgets/auth_page.dart';
 import '../../slot1_public_access/views/widgets/auth_text_field.dart';
@@ -12,6 +14,7 @@ import '../../slot1_public_access/views/widgets/otp_code_input.dart';
 import '../../slot1_public_access/views/widgets/password_rule_list.dart';
 import '../controllers/change_password_controller.dart';
 import '../services/password_change_service.dart';
+import 'widgets/slot4_page.dart';
 
 /// Figma 4.19 Verify code, 4.20 New password and 4.21 Password updated
 /// (Final Paper 2.3.4.3).
@@ -65,9 +68,13 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
   /// Figma 4.19.
   Widget _code() {
     final ChangePasswordController c = _controller;
-    return AuthPage(
+    return Slot4Page(
       title: 'Change Password',
       onBack: c.backToProfile,
+      railTab: ReportingTab.profile,
+      onRailTab: ReportingTabs(Navigator.of(context)).open,
+      wideMaxWidth: 640,
+      wideCard: true,
       gap: AppSpacing.lg,
       footer: [
         c.isExpired
@@ -163,9 +170,13 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
   /// Figma 4.20.
   Widget _newPassword() {
     final ChangePasswordController c = _controller;
-    return AuthPage(
+    return Slot4Page(
       title: 'Change Password',
       onBack: c.backToProfile,
+      railTab: ReportingTab.profile,
+      onRailTab: ReportingTabs(Navigator.of(context)).open,
+      wideMaxWidth: 640,
+      wideCard: true,
       gap: AppSpacing.lg,
       footer: [
         FormButton(

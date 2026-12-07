@@ -5,10 +5,11 @@ import 'package:flutter/services.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_type.dart';
+import '../../shared/utils/reporting_tabs.dart';
+import '../../shared/widgets/reporting_bottom_nav.dart';
 import '../../slot1_public_access/models/account_options.dart';
 import '../../slot1_public_access/utils/form_rules.dart';
 import '../../slot1_public_access/utils/grouped_digits_formatter.dart';
-import '../../slot1_public_access/views/widgets/auth_page.dart';
 import '../../slot1_public_access/views/widgets/auth_text_field.dart';
 import '../../slot1_public_access/views/widgets/form_parts.dart';
 import '../controllers/personal_information_controller.dart';
@@ -16,6 +17,7 @@ import '../models/reporting_profile.dart';
 import '../services/reporting_profile_source.dart';
 import 'widgets/profile_parts.dart';
 import 'widgets/slot4_colors.dart';
+import 'widgets/slot4_page.dart';
 
 /// Figma 4.14 Personal Information, 4.15 validation and 4.16 Discard
 /// changes? (Final Paper 2.3.4.3). An expired session (4.18) closes it.
@@ -77,6 +79,47 @@ class _PersonalInformationViewState extends State<PersonalInformationView> {
   );
 
   void _leave() => _controller.leave(confirmDiscard: _confirmDiscard);
+
+  /// A tab in the side rail (wide windows): asks first when there are
+  /// unsaved changes, as Back does.
+  Future<void> _openTab(ReportingTab tab) async {
+    if (_controller.hasChanges && !await _confirmDiscard()) return;
+    if (mounted) ReportingTabs(Navigator.of(context)).open(tab);
+  }
+
+  /// Wide windows: the same fields, two per row.
+  Widget _wideForm(ReportingProfile profile) {
+    final List<Widget> f = _form(profile);
+    Widget pair(Widget a, Widget b) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.lg,
+      children: [
+        Expanded(child: a),
+        Expanded(child: b),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.md,
+      children: [
+        f[0],
+        pair(f[1], f[2]),
+        pair(f[3], f[4]),
+        f[5],
+        f[6],
+        f[7],
+        pair(f[8], f[9]),
+        f[10],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: f[11],
+          ),
+        ),
+      ],
+    );
+  }
 
   void _save() {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -195,9 +238,16 @@ class _PersonalInformationViewState extends State<PersonalInformationView> {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _leave();
         },
-        child: AuthPage(
+        child: Slot4Page(
           title: 'Personal Information',
           onBack: _leave,
+          railTab: ReportingTab.profile,
+          onRailTab: _openTab,
+          wideMaxWidth: 880,
+          wideCard: true,
+          wideBody: _controller.state == PersonalInformationLoad.loaded
+              ? _wideForm(_controller.profile!)
+              : null,
           gap: AppSpacing.md,
           footer: [
             if (_controller.state == PersonalInformationLoad.loaded)

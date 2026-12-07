@@ -13,6 +13,7 @@ import '../models/reporting_dashboard.dart';
 import '../services/reporting_dashboard_source.dart';
 import 'widgets/dashboard_parts.dart';
 import 'widgets/slot4_colors.dart';
+import 'widgets/slot4_page.dart';
 
 /// Figma 4.1–4.4 Reporting User Dashboard (Final Paper 2.3.4.1 and 5.3).
 ///
@@ -82,7 +83,81 @@ class _ReportingUserDashboardViewState
       builder: (context, _) {
         final ReportingDashboard? data = _controller.data;
         final DashboardLoad state = _controller.state;
-        return AuthPage(
+        final Widget greeting = DashboardGreeting(
+          initials: _controller.initials,
+          firstName: _controller.firstName,
+          badge: _controller.unreadBadge,
+          onBell: _controller.openNotifications,
+        );
+        final List<Widget> hero = [
+          Entrance(child: ReportNowCard(onReport: _controller.reportNow)),
+          if (_controller.actionNeededText != null)
+            RowCard(
+              icon: Icons.error_outline_rounded,
+              title: 'Action needed',
+              subtitle: _controller.actionNeededText!,
+              onTap: _controller.openActionNeeded,
+              color: Slot4Colors.infoTint,
+              borderColor: null,
+              iconBackground: AppColors.pureWhite,
+              iconColor: Slot4Colors.info,
+              textColor: Slot4Colors.info,
+              subtitleColor: Slot4Colors.info,
+              chevronColor: Slot4Colors.info,
+            ),
+        ];
+        final Widget glance = Entrance(
+          delay: _step,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Slot4SectionTitle('My reports at a glance'),
+              const SizedBox(height: AppSpacing.sm),
+              GlanceCounts(
+                total: data?.total ?? 0,
+                needsMoreInformation: data?.needsMoreInformation ?? 0,
+                resolved: data?.resolved ?? 0,
+                hidden: data == null,
+              ),
+              if (_controller.draftText != null) ...[
+                const SizedBox(height: 14),
+                RowCard(
+                  icon: Icons.edit_outlined,
+                  title: 'Continue your draft',
+                  subtitle: _controller.draftText!,
+                  onTap: _controller.openDraft,
+                  iconBackground: Slot4Colors.draftTint,
+                  iconColor: Slot4Colors.draft,
+                  borderColor: Slot4Colors.draftBorder,
+                  dashed: true,
+                ),
+              ],
+            ],
+          ),
+        );
+        final bool isLoaded = switch (state) {
+          DashboardLoad.failed => false,
+          DashboardLoad.loading when data == null => false,
+          _ => true,
+        };
+        final List<Widget> status = switch (state) {
+          DashboardLoad.failed => <Widget>[
+            DashboardLoadError(onRetry: _controller.retry),
+          ],
+          DashboardLoad.loading when data == null => <Widget>[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.burgundy,
+                  semanticsLabel: 'Loading your reports',
+                ),
+              ),
+            ),
+          ],
+          _ => const <Widget>[],
+        };
+        return Slot4Page(
           gap: 22,
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.xl,
@@ -94,85 +169,54 @@ class _ReportingUserDashboardViewState
             selectedTab: ReportingTab.home,
             onSelected: _controller.selectTab,
           ),
+          railTab: ReportingTab.home,
+          onRailTab: _controller.selectTab,
+          // Wide windows: the greeting across the top, then Report Now
+          // beside the counts, then the shortcuts beside Recent activity.
+          wideBody: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.xl,
+            children: [
+              greeting,
+              Slot4Columns(
+                left: hero,
+                right: [glance],
+                leftFlex: 1,
+                rightFlex: 1,
+              ),
+              ...status,
+              if (isLoaded)
+                Slot4Columns(
+                  left: [
+                    Entrance(delay: _step * 2, child: _shortcuts()),
+                  ],
+                  right: [
+                    Entrance(delay: _step * 3, child: _recentActivity(data)),
+                  ],
+                  leftFlex: 1,
+                  rightFlex: 1,
+                ),
+            ],
+          ),
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                DashboardGreeting(
-                  initials: _controller.initials,
-                  firstName: _controller.firstName,
-                  badge: _controller.unreadBadge,
-                  onBell: _controller.openNotifications,
-                ),
+                greeting,
                 const SizedBox(height: AppSpacing.sm),
-                Entrance(child: ReportNowCard(onReport: _controller.reportNow)),
-                if (_controller.actionNeededText != null) ...[
+                hero.first,
+                if (hero.length > 1) ...[
                   const SizedBox(height: 14),
-                  RowCard(
-                    icon: Icons.error_outline_rounded,
-                    title: 'Action needed',
-                    subtitle: _controller.actionNeededText!,
-                    onTap: _controller.openActionNeeded,
-                    color: Slot4Colors.infoTint,
-                    borderColor: null,
-                    iconBackground: AppColors.pureWhite,
-                    iconColor: Slot4Colors.info,
-                    textColor: Slot4Colors.info,
-                    subtitleColor: Slot4Colors.info,
-                    chevronColor: Slot4Colors.info,
-                  ),
+                  hero.last,
                 ],
               ],
             ),
-            Entrance(
-              delay: _step,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Slot4SectionTitle('My reports at a glance'),
-                  const SizedBox(height: AppSpacing.sm),
-                  GlanceCounts(
-                    total: data?.total ?? 0,
-                    needsMoreInformation: data?.needsMoreInformation ?? 0,
-                    resolved: data?.resolved ?? 0,
-                    hidden: data == null,
-                  ),
-                  if (_controller.draftText != null) ...[
-                    const SizedBox(height: 14),
-                    RowCard(
-                      icon: Icons.edit_outlined,
-                      title: 'Continue your draft',
-                      subtitle: _controller.draftText!,
-                      onTap: _controller.openDraft,
-                      iconBackground: Slot4Colors.draftTint,
-                      iconColor: Slot4Colors.draft,
-                      borderColor: Slot4Colors.draftBorder,
-                      dashed: true,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            ...switch (state) {
-              DashboardLoad.failed => <Widget>[
-                DashboardLoadError(onRetry: _controller.retry),
-              ],
-              DashboardLoad.loading when data == null => <Widget>[
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.burgundy,
-                      semanticsLabel: 'Loading your reports',
-                    ),
-                  ),
-                ),
-              ],
-              _ => <Widget>[
-                Entrance(delay: _step * 2, child: _shortcuts()),
-                Entrance(delay: _step * 3, child: _recentActivity(data)),
-              ],
-            },
+            glance,
+            ...status,
+            if (isLoaded) ...[
+              Entrance(delay: _step * 2, child: _shortcuts()),
+              Entrance(delay: _step * 3, child: _recentActivity(data)),
+            ],
           ],
         );
       },

@@ -16,11 +16,17 @@ abstract final class AdminBreakpoints {
   /// From here the rail shows labels, and lists become tables.
   static const double expanded = 1024;
 
-  static bool isWide(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= medium;
+  /// Below this height the window is a phone turned sideways, which keeps
+  /// the phone layout and its bottom bar.
+  static const double minWideHeight = 480;
+
+  static bool isWide(BuildContext context) {
+    final Size size = MediaQuery.sizeOf(context);
+    return size.width >= medium && size.height >= minWideHeight;
+  }
 
   static bool isExpanded(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= expanded;
+      isWide(context) && MediaQuery.sizeOf(context).width >= expanded;
 }
 
 const List<IconData> _tabIcons = [

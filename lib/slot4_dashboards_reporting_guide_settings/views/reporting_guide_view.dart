@@ -12,6 +12,7 @@ import '../services/link_opener.dart';
 import 'widgets/dashboard_parts.dart';
 import 'widgets/guide_parts.dart';
 import 'widgets/slot4_colors.dart';
+import 'widgets/slot4_page.dart';
 
 /// Figma 4.5–4.12 Reporting Guide (Final Paper 2.3.4.2 and 5.3): choose an
 /// incident type, then four steps. The guide's Back goes to the previous
@@ -63,9 +64,12 @@ class _ReportingGuideViewState extends State<ReportingGuideView> {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) _controller.back();
           },
-          child: AuthPage(
+          child: Slot4Page(
             title: 'Reporting Guide',
             onBack: _controller.backFromTopBar,
+            railTab: ReportingTab.guide,
+            onRailTab: _controller.selectTab,
+            wideMaxWidth: 900,
             gap: AppSpacing.md,
             bottomNavigationBar: stage == GuideStage.start
                 ? ReportingBottomNav(
@@ -312,23 +316,33 @@ class _ReportingGuideViewState extends State<ReportingGuideView> {
           style: AppType.small.copyWith(color: AppColors.textMuted),
         ),
         const SizedBox(height: AppSpacing.md),
-        for (int i = 0; i < categories.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.xs),
-          IntrinsicHeight(
-            child: Row(
+        // Two per row on phones; three on wide windows.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final int perRow = constraints.maxWidth >= 680 ? 3 : 2;
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.sm - 2,
+              spacing: AppSpacing.xs,
               children: [
-                Expanded(child: _typeTile(categories[i])),
-                Expanded(
-                  child: i + 1 < categories.length
-                      ? _typeTile(categories[i + 1])
-                      : const SizedBox.shrink(),
-                ),
+                for (int i = 0; i < categories.length; i += perRow)
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.sm - 2,
+                      children: [
+                        for (int j = i; j < i + perRow; j++)
+                          Expanded(
+                            child: j < categories.length
+                                ? _typeTile(categories[j])
+                                : const SizedBox.shrink(),
+                          ),
+                      ],
+                    ),
+                  ),
               ],
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ],
     );
   }
