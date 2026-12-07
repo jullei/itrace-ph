@@ -50,7 +50,7 @@ class SubmitFailedStep extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.pureWhite,
             borderRadius: BorderRadius.circular(AppRadii.md),
-            border: Border.all(color: AppColors.softGrey),
+            border: Border.all(color: AppColors.paleBlush),
           ),
           child: Row(
             children: [
@@ -161,7 +161,7 @@ class ReportSubmittedView extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.pureWhite,
                     borderRadius: BorderRadius.circular(AppRadii.md),
-                    border: Border.all(color: AppColors.softGrey),
+                    border: Border.all(color: AppColors.paleBlush),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

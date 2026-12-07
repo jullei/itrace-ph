@@ -26,7 +26,7 @@ class StepHeader extends StatelessWidget {
                 child: Container(
                   height: 3,
                   decoration: BoxDecoration(
-                    color: i <= step ? AppColors.burgundy : AppColors.softGrey,
+                    color: i <= step ? AppColors.burgundy : AppColors.paleBlush,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -102,7 +102,7 @@ OutlineInputBorder _border(Color color) => OutlineInputBorder(
 );
 
 InputDecoration _decoration({String? hint, bool hasError = false, Widget? suffix, String? prefix}) {
-  final Color side = hasError ? AppColors.burgundy : AppColors.softGrey;
+  final Color side = hasError ? AppColors.burgundy : AppColors.paleBlush;
   return InputDecoration(
     hintText: hint,
     hintStyle: AppTextStyles.input.copyWith(color: AppColors.textMuted),
@@ -273,18 +273,18 @@ class NoticeBanner extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 1),
-            child: Icon(Icons.error_outline, size: 18, color: AppColors.burgundy),
+            child: Icon(Icons.error_outline, size: 18, color: AppColors.deepBurgundy),
           ),
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTextStyles.bodyStrong.copyWith(color: AppColors.burgundy)),
+                Text(title, style: AppTextStyles.bodyStrong.copyWith(color: AppColors.deepBurgundy)),
                 for (final String l in lines)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(l, style: AppTextStyles.small.copyWith(color: AppColors.burgundy)),
+                    child: Text(l, style: AppTextStyles.small.copyWith(color: AppColors.deepBurgundy)),
                   ),
               ],
             ),
@@ -309,8 +309,8 @@ class FileBadge extends StatelessWidget {
       height: 44,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.blushPink,
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.paleBlush,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Text(type, style: AppTextStyles.tag.copyWith(color: AppColors.deepBurgundy)),
     );
@@ -435,16 +435,21 @@ class DashedTile extends StatelessWidget {
       label: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
         child: CustomPaint(
           painter: _DashedBorderPainter(),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            decoration: BoxDecoration(
+              color: AppColors.pureWhite,
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+            ),
             child: Column(
               children: [
-                Icon(icon, color: AppColors.burgundy, size: 22),
-                const SizedBox(height: 4),
-                Text(label, style: AppTextStyles.bodyStrong.copyWith(color: AppColors.burgundy)),
+                Icon(icon, color: AppColors.burgundy, size: 18),
+                const SizedBox(height: 6),
+                Text(label, style: AppTextStyles.smallStrong.copyWith(color: AppColors.deepBurgundy)),
               ],
             ),
           ),
@@ -458,16 +463,16 @@ class _DashedBorderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final Paint paint = Paint()
-      ..color = AppColors.coralRed
+      ..color = AppColors.burgundy
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
+      ..strokeWidth = 1;
     final Path path = Path()
-      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(AppRadii.md)));
+      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(AppRadii.lg)));
     for (final PathMetric m in path.computeMetrics()) {
       double d = 0;
       while (d < m.length) {
-        canvas.drawPath(m.extractPath(d, d + 5), paint);
-        d += 9;
+        canvas.drawPath(m.extractPath(d, d + 3), paint);
+        d += 5;
       }
     }
   }

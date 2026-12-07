@@ -243,10 +243,7 @@ class _ReportFlowViewState extends State<ReportFlowView> {
     }
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xs, AppSpacing.page, AppSpacing.xs),
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(top: BorderSide(color: AppColors.softGrey)),
-      ),
+      decoration: const BoxDecoration(color: AppColors.background),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
