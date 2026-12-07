@@ -11,7 +11,11 @@ import 'widgets/flow_widgets.dart';
 
 /// "We couldn’t submit your report": the report stays a draft.
 class SubmitFailedStep extends StatelessWidget {
-  const SubmitFailedStep({super.key, required this.controller, required this.onSaveDraft});
+  const SubmitFailedStep({
+    super.key,
+    required this.controller,
+    required this.onSaveDraft,
+  });
 
   final ReportFlowController controller;
   final VoidCallback onSaveDraft;
@@ -29,9 +33,11 @@ class SubmitFailedStep extends StatelessWidget {
           child: Icon(Icons.wifi_off, size: 36, color: AppColors.burgundy),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text("We couldn’t submit your report",
-            textAlign: TextAlign.center,
-            style: AppTextStyles.heading.copyWith(color: AppColors.textDark)),
+        Text(
+          "We couldn’t submit your report",
+          textAlign: TextAlign.center,
+          style: AppTextStyles.heading.copyWith(color: AppColors.textDark),
+        ),
         const SizedBox(height: AppSpacing.xs),
         Text(
           'Something went wrong while sending it. Your answers and files are safe. Check your connection and try again.',
@@ -54,16 +60,26 @@ class SubmitFailedStep extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(c.categoryLabel,
-                        style: AppTextStyles.bodyStrong.copyWith(color: AppColors.textDark)),
+                    Text(
+                      c.categoryLabel,
+                      style: AppTextStyles.bodyStrong.copyWith(
+                        color: AppColors.textDark,
+                      ),
+                    ),
                     Text(
                       '${c.incidentAt == null ? '' : '${ReportDates.date(c.incidentAt!)} · '}$files ${files == 1 ? 'file' : 'files'} attached',
-                      style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+                      style: AppTextStyles.small.copyWith(
+                        color: AppColors.textMuted,
+                      ),
                     ),
                   ],
                 ),
               ),
-              const StatusChip('Not sent', background: AppColors.softGrey, color: AppColors.textMuted),
+              const StatusChip(
+                'Not sent',
+                background: AppColors.softGrey,
+                color: AppColors.textMuted,
+              ),
             ],
           ),
         ),
@@ -83,10 +99,14 @@ class ReportSubmittedView extends StatelessWidget {
   final SubmissionResult result;
 
   void _home(BuildContext context) {
-    // TODO(slot3/slot4): "Track my report" should open My Reports (Slot 3)
-    // once its route exists; until then both buttons return to the
-    // Reporting User's home.
-    Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.reportingUserDashboard, (r) => false);
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRoutes.reportingUserDashboard, (r) => false);
+  }
+  void _trackReport(BuildContext context) {
+    Navigator.of(
+      context,
+    ).pushNamedAndRemoveUntil(AppRoutes.myReports, (r) => false);
   }
 
   @override
@@ -97,7 +117,9 @@ class ReportSubmittedView extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: AppSpacing.maxContentWidth),
+            constraints: const BoxConstraints(
+              maxWidth: AppSpacing.maxContentWidth,
+            ),
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.page),
               children: [
@@ -109,19 +131,29 @@ class ReportSubmittedView extends StatelessWidget {
                     child: CircleAvatar(
                       radius: 28,
                       backgroundColor: AppColors.burgundy,
-                      child: Icon(Icons.check, color: AppColors.pureWhite, size: 30),
+                      child: Icon(
+                        Icons.check,
+                        color: AppColors.pureWhite,
+                        size: 30,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Text('Report submitted',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.heading.copyWith(color: AppColors.textDark)),
+                Text(
+                  'Report submitted',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.heading.copyWith(
+                    color: AppColors.textDark,
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Thank you for speaking up. Authorized personnel will review your report and update you here.',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textMuted,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 Container(
@@ -134,13 +166,22 @@ class ReportSubmittedView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('REFERENCE NUMBER',
-                          style: AppTextStyles.tag.copyWith(color: AppColors.textMuted, letterSpacing: 0.8)),
+                      Text(
+                        'REFERENCE NUMBER',
+                        style: AppTextStyles.tag.copyWith(
+                          color: AppColors.textMuted,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Semantics(
                         label: 'Reference number ${result.referenceNo}',
-                        child: SelectableText(result.referenceNo,
-                            style: AppTextStyles.heading.copyWith(color: AppColors.burgundy)),
+                        child: SelectableText(
+                          result.referenceNo,
+                          style: AppTextStyles.heading.copyWith(
+                            color: AppColors.burgundy,
+                          ),
+                        ),
                       ),
                       const Divider(height: AppSpacing.xl),
                       Row(
@@ -150,7 +191,12 @@ class ReportSubmittedView extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Status', style: AppTextStyles.small.copyWith(color: AppColors.textMuted)),
+                              Text(
+                                'Status',
+                                style: AppTextStyles.small.copyWith(
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
                               const SizedBox(height: 4),
                               const StatusChip('Submitted'),
                             ],
@@ -158,10 +204,19 @@ class ReportSubmittedView extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text('Submitted', style: AppTextStyles.small.copyWith(color: AppColors.textMuted)),
+                              Text(
+                                'Submitted',
+                                style: AppTextStyles.small.copyWith(
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
                               const SizedBox(height: 4),
-                              Text(ReportDates.dateTime(result.submittedAt),
-                                  style: AppTextStyles.bodyStrong.copyWith(color: AppColors.textDark)),
+                              Text(
+                                ReportDates.dateTime(result.submittedAt),
+                                style: AppTextStyles.bodyStrong.copyWith(
+                                  color: AppColors.textDark,
+                                ),
+                              ),
                             ],
                           ),
                         ],
@@ -173,12 +228,20 @@ class ReportSubmittedView extends StatelessWidget {
                 Text(
                   "Save this number. You’ll need it if you contact the authorities about this report.",
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+                  style: AppTextStyles.small.copyWith(
+                    color: AppColors.textMuted,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                AppButton(label: 'Track my report', onPressed: () => _home(context)),
+                AppButton(
+                  label: 'Track my report',
+                  onPressed: () => _trackReport(context),
+                ),
                 const SizedBox(height: AppSpacing.xs),
-                AppButton.outlined(label: 'Back to home', onPressed: () => _home(context)),
+                AppButton.outlined(
+                  label: 'Back to home',
+                  onPressed: () => _home(context),
+                ),
               ],
             ),
           ),

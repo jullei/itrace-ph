@@ -135,8 +135,8 @@ abstract final class AppRouter {
       // Slot 4 is not built yet: each role's dashboard is a placeholder.
 
       // TEMPORARY: only adds a "Report an incident" button for Slot 2.
-        case AppRoutes.reportingUserDashboard:
-          return _page(const TemporaryReportingHome(), settings);
+      case AppRoutes.reportingUserDashboard:
+        return _page(const TemporaryReportingHome(), settings);
 
       //RESTORE THIS:
       /*case AppRoutes.reportingUserDashboard:
@@ -227,16 +227,13 @@ abstract final class AppRouter {
         return _page(_evidenceList(settings.arguments), settings);
       case AppRoutes.reportOutcome:
         return _page(_reportOutcome(settings.arguments), settings);
-      // These destinations are referenced by Slot 3, but their actual
-      // Slot 2 report form and reporter profile screens are not in this project.
       case AppRoutes.reportForm:
-        return _page(
-          const RoutePlaceholder(title: 'Report Form is not available yet'),
-          settings,
-        );
+        return _page(const ReportFlowView(), settings);
       case AppRoutes.profileSettings:
         return _page(
-          const RoutePlaceholder(title: 'Profile Settings is not available yet'),
+          const RoutePlaceholder(
+            title: 'Profile Settings is not available yet',
+          ),
           settings,
         );
 
@@ -254,7 +251,9 @@ abstract final class AppRouter {
   static Widget _reportTimeline(Object? argument) {
     if (argument is! String || argument.isEmpty) {
       return const Scaffold(
-        body: ErrorView(message: 'A report ID is required to open its timeline.'),
+        body: ErrorView(
+          message: 'A report ID is required to open its timeline.',
+        ),
       );
     }
     return StatusTimelineView(reportId: argument);
@@ -290,7 +289,9 @@ abstract final class AppRouter {
   static Widget _reportOutcome(Object? argument) {
     if (argument is! String || argument.isEmpty) {
       return const Scaffold(
-        body: ErrorView(message: 'A report ID is required to view its outcome.'),
+        body: ErrorView(
+          message: 'A report ID is required to view its outcome.',
+        ),
       );
     }
     return ReportOutcomeView(reportId: argument);
