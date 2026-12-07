@@ -23,8 +23,9 @@ class CaseDetailsController extends ChangeNotifier {
     this._session,
     this._case, {
     DateTime Function()? clock,
-    this._cases = incidentCaseSource,
+    IncidentCaseSource? cases,
   }) : _navigator = navigator,
+       _cases = cases ?? incidentCaseSource,
        _pages = PageOpener(navigator),
        _tabs = PersonnelTabs(navigator),
        _clock = clock ?? DateTime.now {

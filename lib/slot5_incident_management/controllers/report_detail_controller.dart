@@ -90,7 +90,8 @@ class ReportDetailController extends BaseController {
       _pages.open(AppRoutes.evidenceAccess, arguments: details.reference);
 
   /// "Related Incidents" in the bottom row (6.1, Slot 6).
-  Future<void> openRelated() => _pages.open(AppRoutes.relatedIncidents);
+  Future<void> openRelated() =>
+      _pages.open(AppRoutes.relatedIncidents, arguments: details.reference);
 
   Future<void> requestInformation() =>
       _pages.open(AppRoutes.requestInformation);

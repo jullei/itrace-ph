@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../app/app_routes.dart';
+import '../../shared/utils/app_exception.dart';
 import '../../shared/utils/page_opener.dart';
 import '../../shared/utils/personnel_tabs.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
@@ -21,8 +22,9 @@ class RelatedIncidentsController extends ChangeNotifier {
   RelatedIncidentsController(
     NavigatorState navigator,
     this._session, {
-    this._source = relatedIncidentsSource,
+    RelatedIncidentsSource? source,
   }) : _navigator = navigator,
+       _source = source ?? relatedIncidentsSource,
        _pages = PageOpener(navigator),
        _tabs = PersonnelTabs(navigator) {
     _session.addListener(notifyListeners);
@@ -91,10 +93,19 @@ class RelatedIncidentsController extends ChangeNotifier {
     }
   }
 
-  /// Brings the dismissed suggestion back and hides the banner.
-  void undo() {
+  /// Brings the dismissed suggestion back and hides the banner. With live
+  /// data the dismissal is taken back on the server first; if that fails the
+  /// suggestion stays dismissed and [onError] gets the message.
+  Future<void> undo({void Function(String message)? onError}) async {
     final String? reference = _recentlyDismissed;
     if (reference == null) return;
+    try {
+      await _source.undo(reference);
+    } on AppException catch (e) {
+      if (!_isDisposed) onError?.call(e.message);
+      return;
+    }
+    if (_isDisposed) return;
     _hideBanner();
     _session.restore(reference);
   }
