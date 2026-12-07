@@ -133,11 +133,15 @@ class _GuideViewState extends State<GuideView> {
           for (final (index, step) in _controller.steps.indexed)
             SizedBox(
               width: cardWidth,
-              height: cardHeight,
-              child: GuideStepCard(
-                number: index + 1,
-                title: step.title,
-                description: step.description,
+              // At least the tallest step, so the cards match; never less
+              // than a card's own text, so large text cannot overflow.
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: cardHeight),
+                child: GuideStepCard(
+                  number: index + 1,
+                  title: step.title,
+                  description: step.description,
+                ),
               ),
             ),
         ];
@@ -163,7 +167,14 @@ class _GuideViewState extends State<GuideView> {
     List<GuideStep> steps,
     double cardWidth,
   ) {
-    final double textWidth = cardWidth - 2 * AppSpacing.md - 36 - AppSpacing.sm;
+    // The card's padding and border on both sides, the number box and the
+    // gap beside it.
+    final double textWidth =
+        cardWidth -
+        2 * AppSpacing.md -
+        2 * AppStroke.thin -
+        36 -
+        AppSpacing.sm;
     final TextScaler textScaler = MediaQuery.textScalerOf(context);
     final TextDirection textDirection = Directionality.of(context);
     double tallestText = 0;

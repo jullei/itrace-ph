@@ -105,7 +105,7 @@ void main() {
     tester,
   ) async {
     await openDashboard(tester, size: const Size(600, 900));
-    expect(find.byType(PublicNavigationRail), findsOneWidget);
+    expect(find.byType(PublicRail), findsOneWidget);
     expect(find.byType(PublicBottomNav), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -114,7 +114,7 @@ void main() {
     tester,
   ) async {
     await openDashboard(tester, size: const Size(1280, 900));
-    expect(find.byType(PublicNavigationRail), findsOneWidget);
+    expect(find.byType(PublicRail), findsOneWidget);
     expect(
       tester.getSize(find.byType(ScamAlertCard).first).width,
       lessThan(600),
