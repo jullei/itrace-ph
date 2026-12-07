@@ -104,7 +104,7 @@ class DetailsStep extends StatelessWidget {
                 color: AppColors.pureWhite,
                 borderRadius: BorderRadius.circular(AppRadii.md),
                 border: Border.all(
-                  color: err.containsKey('incidentAt') ? AppColors.burgundy : AppColors.softGrey,
+                  color: err.containsKey('incidentAt') ? AppColors.burgundy : AppColors.paleBlush,
                   width: 1.266,
                 ),
               ),
@@ -259,7 +259,7 @@ class _TypeChip extends StatelessWidget {
             color: selected ? AppColors.paleBlush : AppColors.pureWhite,
             borderRadius: BorderRadius.circular(100),
             border: Border.all(
-              color: selected || hasError ? AppColors.burgundy : AppColors.softGrey,
+              color: selected || hasError ? AppColors.burgundy : AppColors.paleBlush,
               width: 1.266,
             ),
           ),

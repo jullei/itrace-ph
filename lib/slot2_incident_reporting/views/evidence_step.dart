@@ -85,18 +85,24 @@ class EvidenceStep extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
             color: AppColors.pureWhite,
-            borderRadius: BorderRadius.circular(AppRadii.md),
-            border: Border.all(color: AppColors.softGrey),
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+            border: Border.all(color: AppColors.paleBlush),
           ),
           child: Row(
             children: [
-              CircleAvatar(
-                backgroundColor: AppColors.paleBlush,
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.paleBlush,
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: Icon(icon, color: AppColors.burgundy, size: 20),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -134,18 +140,18 @@ class EvidenceStep extends StatelessWidget {
 
   Widget _attachedCard(ReportFlowController c) => Container(
     width: double.infinity,
-    padding: const EdgeInsets.all(AppSpacing.sm),
+    padding: const EdgeInsets.all(AppSpacing.md),
     decoration: BoxDecoration(
       color: AppColors.pureWhite,
-      borderRadius: BorderRadius.circular(AppRadii.md),
-      border: Border.all(color: AppColors.softGrey),
+      borderRadius: BorderRadius.circular(AppRadii.lg),
+      border: Border.all(color: AppColors.paleBlush),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('Attached (${c.evidence.length})',
             style: AppTextStyles.bodyStrong.copyWith(color: AppColors.textDark)),
-        const SizedBox(height: AppSpacing.xs),
+        const SizedBox(height: AppSpacing.sm),
         if (c.evidence.isEmpty)
           Text('No files yet.', style: AppTextStyles.small.copyWith(color: AppColors.textMuted)),
         for (final EvidenceItem item in c.evidence) _FileRow(item: item, controller: c),
@@ -223,12 +229,14 @@ class _FileRow extends StatelessWidget {
     };
     return Container(
       margin: const EdgeInsets.only(top: AppSpacing.xs),
-      padding: const EdgeInsets.all(AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: failed ? AppColors.cream : AppColors.mistWhite,
-        borderRadius: BorderRadius.circular(AppRadii.sm),
-        border: failed ? Border.all(color: AppColors.warningText) : null,
-      ),
+      padding: failed ? const EdgeInsets.all(AppSpacing.xs) : const EdgeInsets.symmetric(vertical: 2),
+      decoration: failed
+          ? BoxDecoration(
+              color: AppColors.cream,
+              borderRadius: BorderRadius.circular(AppRadii.md),
+              border: Border.all(color: AppColors.burgundy),
+            )
+          : null,
       child: Row(
         children: [
           FileBadge(item.type),
@@ -242,16 +250,20 @@ class _FileRow extends StatelessWidget {
                     style: AppTextStyles.bodyStrong.copyWith(color: AppColors.textDark)),
                 Text(status,
                     style: AppTextStyles.small.copyWith(
-                      color: failed ? AppColors.warningText : AppColors.textMuted,
+                      color: failed ? AppColors.deepBurgundy : AppColors.textMuted,
+                      fontWeight: failed ? FontWeight.w600 : FontWeight.w400,
                     )),
                 if (uploading)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: LinearProgressIndicator(
-                      value: item.progress,
-                      minHeight: 3,
-                      color: AppColors.burgundy,
-                      backgroundColor: AppColors.softGrey,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: item.progress,
+                        minHeight: 4,
+                        color: AppColors.burgundy,
+                        backgroundColor: AppColors.paleBlush,
+                      ),
                     ),
                   ),
               ],
@@ -259,20 +271,20 @@ class _FileRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.xs),
           if (item.state == EvidenceState.uploaded) ...[
-            const Icon(Icons.check, size: 16, color: AppColors.successGreen),
+            const Icon(Icons.check, size: 16, color: AppColors.deepBurgundy),
             TextButton(
               onPressed: () => controller.removeFile(item),
-              child: Text('Remove', style: AppTextStyles.small.copyWith(color: AppColors.burgundy, decoration: TextDecoration.underline)),
+              child: Text('Remove', style: AppTextStyles.small.copyWith(color: AppColors.deepBurgundy, decoration: TextDecoration.underline)),
             ),
           ] else if (uploading)
             TextButton(
               onPressed: () => controller.cancelUpload(item),
-              child: Text('Cancel', style: AppTextStyles.small.copyWith(color: AppColors.burgundy, decoration: TextDecoration.underline)),
+              child: Text('Cancel', style: AppTextStyles.small.copyWith(color: AppColors.deepBurgundy, decoration: TextDecoration.underline)),
             )
           else
             TextButton(
               onPressed: () => controller.retry(item),
-              child: Text('Retry', style: AppTextStyles.small.copyWith(color: AppColors.burgundy, decoration: TextDecoration.underline)),
+              child: Text('Retry', style: AppTextStyles.small.copyWith(color: AppColors.deepBurgundy, decoration: TextDecoration.underline)),
             ),
         ],
       ),
