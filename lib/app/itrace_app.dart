@@ -37,7 +37,7 @@ class _ITraceAppState extends State<ITraceApp> {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      initialRoute: AppRoutes.splash,
+      initialRoute: AppRoutes.splash, 
       onGenerateRoute: AppRouter.onGenerateRoute,
       // Above the navigator, so every page shares the same sessions.
       builder: (context, child) => PersonnelSessionScope(

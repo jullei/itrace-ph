@@ -40,21 +40,30 @@ class _AddMoreEvidenceViewState extends State<AddMoreEvidenceView> {
   /// shows "receipt.mp4 is not an accepted file type..." itself, so every
   /// file type can be picked here.
   Future<void> _pickFiles() async {
-    final FilePickerResult? result = await FilePicker.platform.pickFiles(
-      allowMultiple: true,
-      withData: kIsWeb,
-    );
-    if (result == null || !mounted) return;
-    c.addFiles([
-      for (final PlatformFile f in result.files)
+    // file_picker 12+ returns List<PlatformFile> directly. In v13, file
+    // contents and size are read through methods instead of .bytes/.size.
+    final List<PlatformFile> pickedFiles = await FilePicker.pickFiles();
+    if (!mounted || pickedFiles.isEmpty) return;
+
+    final List<EvidenceFile> evidenceFiles = [];
+    for (final PlatformFile file in pickedFiles) {
+      final int sizeBytes = file.lengthSync() ?? await file.length() ?? 0;
+      if (!mounted) return;
+
+      evidenceFiles.add(
         EvidenceFile(
-          name: f.name,
-          extension: (f.extension ?? '').toLowerCase(),
-          sizeBytes: f.size,
-          path: kIsWeb ? null : f.path,
-          bytes: f.bytes,
+          name: file.name,
+          extension: (file.extension ?? '').toLowerCase(),
+          sizeBytes: sizeBytes,
+          path: kIsWeb ? null : file.path,
+          // Browsers cannot use a local filesystem path, so keep the bytes
+          // for web uploads. Native platforms can upload from the path.
+          bytes: kIsWeb ? await file.readAsBytes() : null,
         ),
-    ]);
+      );
+    }
+
+    if (mounted) c.addFiles(evidenceFiles);
   }
 
   @override
