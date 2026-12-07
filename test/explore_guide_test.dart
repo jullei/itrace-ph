@@ -8,6 +8,7 @@ import 'package:itraceph/slot1_public_access/views/login_view.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
 import 'package:itraceph/slot1_public_access/views/register_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/alert_filter_chip.dart';
+import 'package:itraceph/slot1_public_access/views/widgets/auth_page.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/scam_alert_card.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/segmented_tabs.dart';
@@ -121,7 +122,11 @@ void main() {
       await openRoutes(tester, [
         AppRoutes.scamAlerts,
       ], size: const Size(1280, 900));
-      expect(tester.getTopLeft(find.text('Explore').first).dy, greaterThan(32));
+      final Finder heading = find.widgetWithText(AuthHeading, 'Explore');
+      expect(tester.getTopLeft(heading).dy, greaterThan(32));
+      // Wide windows: the guest tabs move to a side rail.
+      expect(find.byType(PublicRail), findsOneWidget);
+      expect(find.byType(PublicBottomNav), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

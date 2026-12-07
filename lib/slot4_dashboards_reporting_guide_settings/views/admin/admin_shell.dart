@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_type.dart';
-import '../../../slot1_public_access/views/widgets/itrace_logo.dart';
+import '../../../shared/widgets/app_rail.dart';
 import '../../controllers/admin_controllers.dart';
 import '../widgets/slot4_colors.dart';
 
@@ -12,19 +12,16 @@ import '../widgets/slot4_colors.dart';
 /// kind of device, so a narrow browser window gets the phone layout.
 abstract final class AdminBreakpoints {
   /// From here a side rail replaces the bottom bar.
-  static const double medium = 600;
+  static const double medium = AppBreakpoints.medium;
 
   /// From here the rail shows labels, and lists become tables.
-  static const double expanded = 1024;
+  static const double expanded = AppBreakpoints.expanded;
 
   /// Below this height the window is a phone turned sideways, which keeps
   /// the phone layout and its bottom bar.
-  static const double minWideHeight = 480;
+  static const double minWideHeight = AppBreakpoints.minWideHeight;
 
-  static bool isWide(BuildContext context) {
-    final Size size = MediaQuery.sizeOf(context);
-    return size.width >= medium && size.height >= minWideHeight;
-  }
+  static bool isWide(BuildContext context) => AppBreakpoints.isWide(context);
 
   static bool isExpanded(BuildContext context) =>
       isWide(context) && MediaQuery.sizeOf(context).width >= expanded;
@@ -130,17 +127,9 @@ class AdminShell extends StatelessWidget {
     }
     return Scaffold(
       backgroundColor: AppColors.mistWhite,
-      body: SafeArea(
-        // Stretch: the page fills the height and starts at the top, rather
-        // than sitting in the middle of the window.
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AdminRail(selectedTab: tab, onSelected: select),
-            const VerticalDivider(width: 1, color: Slot4Colors.line),
-            Expanded(child: content),
-          ],
-        ),
+      body: AppRailLayout(
+        rail: AdminRail(selectedTab: tab, onSelected: select),
+        body: SafeArea(left: false, child: content),
       ),
     );
   }
@@ -370,47 +359,16 @@ class AdminRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isExtended = AdminBreakpoints.isExpanded(context);
-    return NavigationRail(
-      extended: isExtended,
-      minExtendedWidth: 220,
-      backgroundColor: AppColors.pureWhite,
-      indicatorColor: AppColors.paleBlush,
-      labelType: isExtended
-          ? NavigationRailLabelType.none
-          : NavigationRailLabelType.all,
+    return AppRail(
+      role: 'Admin',
       selectedIndex: selectedTab.index,
-      onDestinationSelected: (i) => onSelected(AdminTab.values[i]),
-      selectedIconTheme: const IconThemeData(color: AppColors.burgundy),
-      unselectedIconTheme: const IconThemeData(color: AppColors.textMuted),
-      selectedLabelTextStyle: AppType.label.copyWith(
-        color: AppColors.burgundy,
-        fontWeight: FontWeight.w600,
-      ),
-      unselectedLabelTextStyle: AppType.label.copyWith(
-        color: AppColors.textMuted,
-      ),
-      leading: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Column(
-          children: [
-            const ITraceLogo(size: 40),
-            const SizedBox(height: 6),
-            Text(
-              isExtended ? 'iTracePH Admin' : 'Admin',
-              style: AppType.captionStrong.copyWith(
-                color: AppColors.deepBurgundy,
-              ),
-            ),
-          ],
-        ),
-      ),
-      destinations: [
+      onSelected: (i) => onSelected(AdminTab.values[i]),
+      items: [
         for (final AdminTab tab in AdminTab.values)
-          NavigationRailDestination(
+          AppRailItem(
             icon: Icon(_tabIcons[tab.index]),
             selectedIcon: Icon(_tabSelectedIcons[tab.index]),
-            label: Text(tab.label),
+            label: tab.label,
           ),
       ],
     );
