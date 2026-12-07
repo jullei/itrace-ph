@@ -12,9 +12,7 @@ class ResetPasswordController extends ChangeNotifier {
     this._navigator, {
     required this.email,
     AccountService? accounts,
-  }) : _accounts = accounts ?? accountService {
-    newPassword.addListener(notifyListeners);
-  }
+  }) : _accounts = accounts ?? accountService;
 
   final NavigatorState _navigator;
   final AccountService _accounts;
@@ -24,6 +22,8 @@ class ResetPasswordController extends ChangeNotifier {
 
   final TextEditingController newPassword = TextEditingController();
   final TextEditingController confirmPassword = TextEditingController();
+  final FocusNode newPasswordFocus = FocusNode();
+  final FocusNode confirmPasswordFocus = FocusNode();
 
   BannerMessage? _banner;
   String? _newError;
@@ -106,9 +106,10 @@ class ResetPasswordController extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
-    newPassword.removeListener(notifyListeners);
     newPassword.dispose();
     confirmPassword.dispose();
+    newPasswordFocus.dispose();
+    confirmPasswordFocus.dispose();
     super.dispose();
   }
 }

@@ -10,6 +10,7 @@ import 'widgets/notice_banner.dart';
 import 'widgets/public_bottom_nav.dart';
 import 'widgets/report_banner.dart';
 import 'widgets/scam_alert_card.dart';
+import 'widgets/scam_alert_feed_state.dart';
 
 /// Figma 1.1.3 Guest Home (Public Dashboard).
 class PublicDashboardView extends StatefulWidget {
@@ -31,54 +32,110 @@ class _PublicDashboardViewState extends State<PublicDashboardView> {
   }
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return AuthPage(
-      gap: AppSpacing.md,
-      bottomNavigationBar: PublicBottomNav(
-        selectedTab: PublicNavTab.home,
-        onExplore: _controller.openScamAlerts,
-        onGuide: _controller.openGuide,
-        onLogIn: _controller.logIn,
-      ),
-      children: [
-        DashboardHeader(onLogIn: _controller.logIn),
-        Entrance(child: ReportBanner(onReport: _controller.reportNow)),
-        Entrance(
-          delay: _step,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
-            children: [
-              const SectionTitle(title: 'Explore'),
-              _exploreTiles(),
-              InfoRow(
-                title: 'Track a report',
-                description:
-                    'Log in to follow each report from Submitted to '
-                    'Resolved.',
-                icon: Icons.schedule_rounded,
-                onTap: _controller.trackReport,
-              ),
-            ],
-          ),
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => AuthPage(
+        gap: AppSpacing.md,
+        maxContentWidth: AppSpacing.maxWideContentWidth,
+        bottomNavigationBar: PublicBottomNav(
+          selectedTab: PublicNavTab.home,
+          onExplore: _controller.openScamAlerts,
+          onGuide: _controller.openGuide,
+          onLogIn: _controller.logIn,
         ),
-        Entrance(
-          delay: _step * 2,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
-            children: [
-              SectionTitle(
-                title: 'Latest scam alerts',
-                onSeeAll: _controller.openScamAlerts,
-              ),
-              for (final alert in _controller.latestAlerts)
-                ScamAlertCard(alert: alert),
-              const NoticeBanner(
-                message: 'Log in to report an incident and track its status.',
-              ),
-            ],
+        wideNavigationRail: PublicNavigationRail(
+          selectedTab: PublicNavTab.home,
+          onExplore: _controller.openScamAlerts,
+          onGuide: _controller.openGuide,
+          onLogIn: _controller.logIn,
+        ),
+        children: [
+          DashboardHeader(onLogIn: _controller.logIn),
+          Entrance(child: ReportBanner(onReport: _controller.reportNow)),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final Widget explore = Entrance(
+                delay: _step,
+                child: _exploreSection(),
+              );
+              final Widget alerts = Entrance(
+                delay: _step * 2,
+                child: _latestAlertsSection(),
+              );
+              if (constraints.maxWidth < Slot1Breakpoints.twoColumns) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.md,
+                  children: [explore, alerts],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.xl,
+                children: [
+                  Expanded(child: explore),
+                  Expanded(child: alerts),
+                ],
+              );
+            },
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _exploreSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.sm,
+      children: [
+        const SectionTitle(title: 'Explore'),
+        _exploreTiles(),
+        InfoRow(
+          title: 'Track a report',
+          description:
+              'Log in to follow each report from Submitted to Resolved.',
+          icon: Icons.schedule_rounded,
+          onTap: _controller.trackReport,
+        ),
+      ],
+    );
+  }
+
+  Widget _latestAlertsSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.sm,
+      children: [
+        SectionTitle(
+          title: 'Latest scam alerts',
+          onSeeAll: _controller.openScamAlerts,
+        ),
+        if (_controller.isLoadingAlerts ||
+            _controller.alertError != null ||
+            !_controller.hasAlerts)
+          ScamAlertFeedState(
+            isLoading: _controller.isLoadingAlerts,
+            error: _controller.alertError,
+            isEmpty:
+                !_controller.isLoadingAlerts &&
+                _controller.alertError == null &&
+                !_controller.hasAlerts,
+            emptyMessage: 'There are no published scam alerts yet.',
+            onRetry: _controller.retryAlerts,
+          )
+        else
+          for (final alert in _controller.latestAlerts)
+            ScamAlertCard(alert: alert),
+        const NoticeBanner(
+          message: 'Log in to report an incident and track its status.',
         ),
       ],
     );

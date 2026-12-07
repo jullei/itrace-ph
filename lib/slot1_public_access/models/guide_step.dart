@@ -22,21 +22,30 @@ const List<GuideStep> getStartedSteps = [
   GuideStep(
     title: 'Create an account',
     description:
-        'Register as a Reporting User by providing your First Name, Surname, '
-        'Email Address, Contact Number, Birthdate, Sex, City/Municipality, '
-        'and Password.',
+        'Register as a Reporting User by providing your personal information, '
+        'including your name, email address, contact number, birthdate, sex, '
+        'city/municipality, and password.',
   ),
   GuideStep(
-    title: 'Verify with a one-time code',
+    title: 'Verify your email',
     description:
-        'Enter the 6-digit code sent to your registered email. It expires '
-        'in 5 minutes. You may request a new code after 1 minute.',
+        'Enter the 6-digit verification code sent to your registered email '
+        'address. The code expires in 5 minutes. You may request a new code '
+        'after 1 minute.',
   ),
   GuideStep(
-    title: 'Log in',
+    title: 'Secure your account',
     description:
-        'Log in with your email and password to access your personal '
-        'dashboard.',
+        'Create a strong password and keep your login credentials and '
+        'verification codes private. Never share your password or OTP with '
+        'anyone.',
+  ),
+  GuideStep(
+    title: 'Log in and track your reports',
+    description:
+        'Log in using your registered email address and password to access '
+        'your personal dashboard, submit incident reports, and monitor their '
+        'status and updates.',
   ),
 ];
 

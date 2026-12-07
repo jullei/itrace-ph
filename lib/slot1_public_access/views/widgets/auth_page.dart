@@ -6,21 +6,33 @@ import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_type.dart';
 import 'form_parts.dart';
 
+abstract final class Slot1Breakpoints {
+  static const double medium = 600;
+  static const double minWideHeight = 480;
+  static const double twoColumns = 700;
+
+  static bool isWide(Size size) =>
+      size.width >= medium && size.height >= minWideHeight;
+}
+
 /// Keeps content at most [AppSpacing.maxContentWidth] wide and centered, so
 /// forms and cards do not stretch on tablets or in landscape.
 class ContentWidth extends StatelessWidget {
-  const ContentWidth({super.key, required this.child});
+  const ContentWidth({
+    super.key,
+    required this.child,
+    this.maxWidth = AppSpacing.maxContentWidth,
+  });
 
   final Widget child;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: AppSpacing.maxContentWidth,
-        ),
+        constraints: BoxConstraints(maxWidth: maxWidth),
         child: child,
       ),
     );
@@ -59,7 +71,9 @@ class AuthPage extends StatelessWidget {
     ),
     this.scrollController,
     this.bottomNavigationBar,
+    this.wideNavigationRail,
     this.bottomBar,
+    this.maxContentWidth = AppSpacing.maxContentWidth,
   });
 
   final String? title;
@@ -79,19 +93,27 @@ class AuthPage extends StatelessWidget {
   final EdgeInsets padding;
   final ScrollController? scrollController;
   final Widget? bottomNavigationBar;
+  final Widget? wideNavigationRail;
   final Widget? bottomBar;
+  final double maxContentWidth;
 
   @override
   Widget build(BuildContext context) {
     final bool hasBar = title != null || onBack != null;
     final Widget? docked = bottomBar;
+    final Size screenSize = MediaQuery.sizeOf(context);
+    final bool useWideNavigation =
+        wideNavigationRail != null && Slot1Breakpoints.isWide(screenSize);
+    final Widget? visibleBottomNavigation = useWideNavigation
+        ? null
+        : bottomNavigationBar;
 
     final TargetPlatform platform = Theme.of(context).platform;
     final bool isPhone =
         platform == TargetPlatform.iOS || platform == TargetPlatform.android;
 
     final Widget page = SafeArea(
-      bottom: bottomNavigationBar == null && docked == null,
+      bottom: visibleBottomNavigation == null && docked == null,
       // Standard "fill the screen, scroll when longer" layout: the column is
       // at least as tall as the screen, and as tall as its content.
       child: LayoutBuilder(
@@ -111,6 +133,7 @@ class AuthPage extends StatelessWidget {
                 : const AlwaysScrollableScrollPhysics(),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: ContentWidth(
+              maxWidth: maxContentWidth,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: viewport.maxHeight),
                 child: Padding(
@@ -149,6 +172,32 @@ class AuthPage extends StatelessWidget {
       ),
     );
 
+    final Widget pageBody = docked == null
+        ? page
+        : Column(
+            children: [
+              Expanded(child: page),
+              _DockedBar(child: docked),
+            ],
+          );
+    final Widget body = useWideNavigation
+        ? Row(
+            children: [
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.md,
+                  ),
+                  child: wideNavigationRail!,
+                ),
+              ),
+              const VerticalDivider(width: 1, thickness: 1),
+              Expanded(child: pageBody),
+            ],
+          )
+        : pageBody;
+
     return Scaffold(
       appBar: hasBar
           ? AppBar(
@@ -163,25 +212,14 @@ class AuthPage extends StatelessWidget {
                     ),
               title: title == null
                   ? null
-                  : Text(
-                      title!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                  : Text(title!, maxLines: 1, overflow: TextOverflow.ellipsis),
             )
           : null,
-      bottomNavigationBar: bottomNavigationBar,
+      bottomNavigationBar: visibleBottomNavigation,
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-        child: docked == null
-            ? page
-            : Column(
-                children: [
-                  Expanded(child: page),
-                  _DockedBar(child: docked),
-                ],
-              ),
+        child: body,
       ),
     );
   }
@@ -469,7 +507,11 @@ class StatusPage extends StatelessWidget {
             const SizedBox(height: AppSpacing.xl),
             Entrance(
               delay: _step,
-              child: AuthHeader(title: title, subtitle: message, centered: true),
+              child: AuthHeader(
+                title: title,
+                subtitle: message,
+                centered: true,
+              ),
             ),
             for (final (index, item) in middle.indexed) ...[
               const SizedBox(height: AppSpacing.md),
@@ -528,18 +570,11 @@ class _FadeSwitcherState extends State<FadeSwitcher> {
   }
 }
 
-/// Slides tab pages fully in and out, clipping the outgoing page to the frame.
+/// Fades between tab pages without shifting or resizing their contents.
 class TabPageSwitcher extends StatefulWidget {
-  const TabPageSwitcher({
-    super.key,
-    required this.child,
-    required this.direction,
-  });
+  const TabPageSwitcher({super.key, required this.child});
 
   final Widget child;
-
-  /// Positive enters from the right; negative enters from the left.
-  final int direction;
 
   @override
   State<TabPageSwitcher> createState() => _TabPageSwitcherState();
@@ -557,42 +592,19 @@ class _TabPageSwitcherState extends State<TabPageSwitcher> {
   @override
   Widget build(BuildContext context) {
     return ClipRect(
-      child: AnimatedSize(
+      child: AnimatedSwitcher(
         duration: AppMotion.medium,
-        curve: AppMotion.curve,
-        alignment: Alignment.topCenter,
-        child: AnimatedSwitcher(
-          duration: AppMotion.medium,
-          switchInCurve: AppMotion.curve,
-          switchOutCurve: AppMotion.curve,
-          transitionBuilder: _transition,
-          layoutBuilder: (current, previous) => Stack(
-            fit: StackFit.passthrough,
-            alignment: Alignment.topCenter,
-            children: [...previous, ?current],
-          ),
-          child: KeyedSubtree(
-            key: _appearances.key,
-            child: widget.child,
-          ),
+        switchInCurve: AppMotion.curve,
+        switchOutCurve: AppMotion.curve,
+        transitionBuilder: (child, animation) =>
+            FadeTransition(opacity: animation, child: child),
+        layoutBuilder: (current, previous) => Stack(
+          fit: StackFit.passthrough,
+          alignment: Alignment.topCenter,
+          children: [...previous, ?current],
         ),
+        child: KeyedSubtree(key: _appearances.key, child: widget.child),
       ),
-    );
-  }
-
-  Widget _transition(Widget child, Animation<double> animation) {
-    return AnimatedBuilder(
-      animation: animation,
-      child: child,
-      builder: (context, child) {
-        final double direction = animation.status == AnimationStatus.reverse
-            ? -widget.direction.toDouble()
-            : widget.direction.toDouble();
-        return FractionalTranslation(
-          translation: Offset(direction * (1 - animation.value), 0),
-          child: child,
-        );
-      },
     );
   }
 }
@@ -630,9 +642,7 @@ class SectionTitle extends StatelessWidget {
                 ),
                 child: Text(
                   'See all',
-                  style: AppType.bodyStrong.copyWith(
-                    color: AppColors.burgundy,
-                  ),
+                  style: AppType.bodyStrong.copyWith(color: AppColors.burgundy),
                 ),
               ),
             ),

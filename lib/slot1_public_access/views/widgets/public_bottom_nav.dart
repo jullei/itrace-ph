@@ -92,3 +92,73 @@ class PublicBottomNav extends StatelessWidget {
     );
   }
 }
+
+class PublicNavigationRail extends StatelessWidget {
+  const PublicNavigationRail({
+    super.key,
+    required this.selectedTab,
+    this.onHome,
+    this.onExplore,
+    this.onGuide,
+    required this.onLogIn,
+  });
+
+  final PublicNavTab selectedTab;
+  final VoidCallback? onHome;
+  final VoidCallback? onExplore;
+  final VoidCallback? onGuide;
+  final VoidCallback onLogIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<VoidCallback?> actions = [onHome, onExplore, onGuide, onLogIn];
+
+    return NavigationRailTheme(
+      data: NavigationRailThemeData(
+        backgroundColor: AppColors.pureWhite,
+        indicatorColor: AppColors.paleBlush,
+        selectedIconTheme: const IconThemeData(
+          color: AppColors.burgundy,
+          size: 22,
+        ),
+        unselectedIconTheme: const IconThemeData(
+          color: AppColors.textMuted,
+          size: 22,
+        ),
+        selectedLabelTextStyle: AppType.nav.copyWith(
+          color: AppColors.burgundy,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelTextStyle: AppType.nav.copyWith(
+          color: AppColors.textMuted,
+        ),
+      ),
+      child: NavigationRail(
+        selectedIndex: selectedTab.index,
+        labelType: NavigationRailLabelType.all,
+        onDestinationSelected: (index) => actions[index]?.call(),
+        destinations: const [
+          NavigationRailDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: Text('Home'),
+          ),
+          NavigationRailDestination(
+            icon: Icon(Icons.search_rounded),
+            selectedIcon: Icon(Icons.search_rounded),
+            label: Text('Explore'),
+          ),
+          NavigationRailDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book_rounded),
+            label: Text('Guide'),
+          ),
+          NavigationRailDestination(
+            icon: Icon(Icons.login_rounded),
+            label: Text('Log in'),
+          ),
+        ],
+      ),
+    );
+  }
+}
