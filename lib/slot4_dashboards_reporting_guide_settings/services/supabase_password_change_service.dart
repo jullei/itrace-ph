@@ -6,10 +6,11 @@ import 'password_change_service.dart';
 
 /// Change Password on Supabase (supabase/README.md, section 7).
 ///
-/// The code is sent and checked exactly as in Forgot Password, through the
-/// Slot 1 account service. The new password is first checked against the
-/// account's earlier passwords, then given to Supabase Auth. The user is
-/// not signed out afterwards.
+/// The code is the same kind as in Forgot Password and is checked through
+/// the Slot 1 account service. It is sent here, though, so the email can
+/// use the Change Password design (see [changePasswordEmail]). The new
+/// password is first checked against the account's earlier passwords, then
+/// given to Supabase Auth. The user is not signed out afterwards.
 class SupabasePasswordChangeService implements PasswordChangeService {
   SupabasePasswordChangeService(
     this._client, {
@@ -25,12 +26,56 @@ class SupabasePasswordChangeService implements PasswordChangeService {
       'Something went wrong on our side. Please try again.';
   static const String _codeExpired =
       'Your reset code has expired. Request a new code and try again.';
+  static const String _tooMany =
+      'Too many requests. Wait a moment and try again.';
+
+  /// Supabase Auth has one Reset Password email for Forgot Password, Change
+  /// Password and new officers. The app names Change Password with this
+  /// redirect address, and the template shows the "Confirm your password
+  /// change" design when it sees it (supabase/README.md, section 2). The
+  /// address opens nothing: the code is typed into the app. Until it is in
+  /// the Redirect URLs list, Supabase Auth replaces it and the email keeps
+  /// the Reset Password design.
+  static const String changePasswordEmail = 'itraceph://change-password';
 
   AccountService get _service => _accounts ?? accountService;
 
+  /// Answers as the Slot 1 account service does for Forgot Password.
   @override
-  Future<CodeRequest> sendCode(String email) =>
-      _service.sendPasswordResetCode(email);
+  Future<CodeRequest> sendCode(String email) async {
+    try {
+      await _client.auth
+          .resetPasswordForEmail(
+            email.trim().toLowerCase(),
+            redirectTo: changePasswordEmail,
+          )
+          .timeout(_timeout);
+      return const CodeSent();
+    } on AuthRetryableFetchException catch (error) {
+      _report('Send code', error);
+      if (error.statusCode != null) {
+        throw const AccountServiceFailure(_serverError);
+      }
+      throw const AccountServiceOffline();
+    } on AuthApiException catch (error) {
+      // Resend within the minute: "... only request this after 42 seconds".
+      final RegExpMatch? wait = RegExp(
+        r'after (\d+) second',
+      ).firstMatch(error.message);
+      if (wait != null) return CodeTooSoon(int.parse(wait.group(1)!));
+      _report('Send code', error);
+      if (error.statusCode == '429') {
+        throw const AccountServiceFailure(_tooMany);
+      }
+      throw const AccountServiceFailure(_serverError);
+    } on AuthException catch (error) {
+      _report('Send code', error);
+      throw const AccountServiceFailure(_serverError);
+    } catch (error) {
+      _report('Send code', error);
+      throw const AccountServiceOffline();
+    }
+  }
 
   @override
   Future<bool> verifyCode(String email, String code) =>
