@@ -40,7 +40,7 @@ dependencies:
 
   # Accounts and log in (Slot 1), see supabase/README.md.
   supabase_flutter: ^2.13.0
-  file_picker: ^8.3.7
+  file_picker: ^13.5.0
 
 dev_dependencies:
   flutter_test:

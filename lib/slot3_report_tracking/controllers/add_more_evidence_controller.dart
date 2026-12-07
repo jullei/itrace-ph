@@ -56,13 +56,12 @@ enum AddEvidenceStage {
 /// with PopScope), so unsaved changes ask "Discard changes?".
 class AddMoreEvidenceController extends TrackingController {
   AddMoreEvidenceController(
-    NavigatorState navigator,
+    super.navigator,
     this.reportId, {
     EvidenceResponseSource? source,
-    DateTime Function()? clock,
+    super.clock,
   }) : _source = source ?? evidenceResponseSource,
-       _tabs = ReporterTabs(navigator),
-       super(navigator, clock: clock) {
+       _tabs = ReporterTabs(navigator) {
     note.addListener(notifyIfAlive);
   }
 

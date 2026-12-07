@@ -61,14 +61,13 @@ enum WithdrawSheet {
 /// verification layer, related reports or case details.
 class StatusTimelineController extends TrackingController {
   StatusTimelineController(
-    NavigatorState navigator,
+    super.navigator,
     this.reportId, {
     ReportTimelineSource? source,
-    DateTime Function()? clock,
+    super.clock,
   }) : _source = source ?? reportTimelineSource,
        _pages = PageOpener(navigator),
-       _tabs = ReporterTabs(navigator),
-       super(navigator, clock: clock);
+       _tabs = ReporterTabs(navigator);
 
   /// The report's database ID.
   final String reportId;
