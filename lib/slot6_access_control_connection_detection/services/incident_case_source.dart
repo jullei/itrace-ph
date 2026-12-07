@@ -56,6 +56,10 @@ class HttpIncidentCaseSource implements IncidentCaseSource {
     _cases[caseNumber] = Slot6Json.incidentCase(json);
   }
 
+  /// Keeps a case the server returned, for example after Add Report.
+  void store(IncidentCase incidentCase) =>
+      _cases[incidentCase.caseNumber] = incidentCase;
+
   @override
   IncidentCase? find(String caseNumber) => _cases[caseNumber];
 

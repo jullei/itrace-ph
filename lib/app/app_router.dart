@@ -58,6 +58,8 @@ import '../slot6_access_control_connection_detection/models/evidence_access.dart
 import '../slot6_access_control_connection_detection/models/incident_case.dart';
 import '../slot6_access_control_connection_detection/models/report_access.dart';
 import '../slot6_access_control_connection_detection/models/report_comparison.dart';
+import '../slot6_access_control_connection_detection/services/slot6_live.dart';
+import '../slot6_access_control_connection_detection/views/add_report_view.dart';
 import '../slot6_access_control_connection_detection/views/case_details_view.dart';
 import '../slot6_access_control_connection_detection/views/compare_reports_view.dart';
 import '../slot6_access_control_connection_detection/services/evidence_access_source.dart';
@@ -269,8 +271,9 @@ abstract final class AppRouter {
       // has one case, CASE-021.
       case AppRoutes.caseDetails:
         return _page(_caseDetails(settings.arguments), settings);
+      // Live only: the sample has no reports to add.
       case AppRoutes.addReport:
-        return _page(_placeholder(PlaceholderPages.addReport), settings);
+        return _page(_addReport(settings.arguments), settings);
       case AppRoutes.reportAccess:
         return _page(_reportAccess(settings.arguments), settings);
       case AppRoutes.evidenceAccess:
@@ -487,6 +490,13 @@ abstract final class AppRouter {
     return comparison == null
         ? _placeholder(PlaceholderPages.compareReports)
         : CompareReportsView(comparison: comparison);
+  }
+
+  /// Add Report. It needs the backend, so the sample keeps the placeholder.
+  static Widget _addReport(Object? caseNumber) {
+    return slot6IsLive && caseNumber is String
+        ? AddReportView(caseNumber: caseNumber)
+        : _placeholder(PlaceholderPages.addReport);
   }
 
   /// Figma 6.7 or 6.8 for reports with details; others keep a placeholder.
