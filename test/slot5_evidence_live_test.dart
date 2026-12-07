@@ -5,6 +5,7 @@ import 'package:itraceph/slot5_incident_management/models/evidence_file.dart';
 import 'package:itraceph/slot5_incident_management/services/evidence_link_source.dart';
 import 'package:itraceph/slot5_incident_management/services/slot5_json.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/evidence_preview_sheet.dart';
+import 'package:itraceph/slot5_incident_management/views/widgets/evidence_zoom_view.dart';
 
 class _FakeLinks implements EvidenceLinkSource {
   _FakeLinks(this.result);
@@ -69,6 +70,46 @@ void main() {
     await tester.tap(find.text('Download'));
     await tester.pump();
     expect(opened, url);
+  });
+
+  testWidgets('tapping a photo opens the zoom view; a PDF has none', (
+    tester,
+  ) async {
+    evidenceLinkSource = _FakeLinks(Uri.parse('https://example.test/signed'));
+    await _pump(
+      tester,
+      const EvidenceFile(
+        name: 'r.jpg',
+        type: 'JPG',
+        uploadedLabel: 'x',
+        storageKey: 'u/1.jpg',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tap the photo to zoom'), findsOneWidget);
+
+    await tester.tap(find.text('Tap the photo to zoom'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EvidenceZoomView), findsOneWidget);
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+
+    // Close returns to the preview.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(EvidenceZoomView), findsNothing);
+    expect(find.text('Download'), findsOneWidget);
+
+    await _pump(
+      tester,
+      const EvidenceFile(
+        name: 'r.pdf',
+        type: 'PDF',
+        uploadedLabel: 'x',
+        storageKey: 'u/2.pdf',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Tap the photo to zoom'), findsNothing);
   });
 
   testWidgets('a file that cannot be opened says so', (tester) async {
