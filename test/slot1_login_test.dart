@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/shared/services/personnel_auth_service.dart';
@@ -67,10 +68,7 @@ void main() {
       bannerText(tester),
       'Some details are in the wrong format. Check them and try again.',
     );
-    expect(
-      errorOf(tester, 'Email address'),
-      'Enter a valid email address.',
-    );
+    expect(errorOf(tester, 'Email address'), 'Enter a valid email address.');
     expect(errorOf(tester, 'Password'), isNull);
   });
 
@@ -85,7 +83,10 @@ void main() {
       'Incorrect email or password. You have 2 attempts left before a '
       '15-minute lockout.',
     );
-    expect(errorOf(tester, 'Password'), 'Enter the correct email and password.');
+    expect(
+      errorOf(tester, 'Password'),
+      'Enter the correct email and password.',
+    );
 
     await logIn(tester, 'gabrielle.lim@gmail.com', 'wrong-pass2');
     expect(
@@ -148,7 +149,10 @@ void main() {
       await logIn(tester, '  ${email.toUpperCase()} ', demoPassword);
       final Finder title = home.$2;
       expect(title, findsWidgets);
-      expect(ModalRoute.of(tester.element(title.first))!.settings.name, home.$1);
+      expect(
+        ModalRoute.of(tester.element(title.first))!.settings.name,
+        home.$1,
+      );
     });
   });
 
@@ -200,9 +204,7 @@ void main() {
     );
   });
 
-  testWidgets('Done on the keyboard logs in, like the button', (
-    tester,
-  ) async {
+  testWidgets('Done on the keyboard logs in, like the button', (tester) async {
     await openLogin(tester);
     await tester.enterText(
       fieldLabelled('Email address'),
@@ -241,6 +243,35 @@ void main() {
     await tester.tap(find.text('Hide'));
     await tester.pump();
     expect(obscured(), isTrue);
+  });
+
+  testWidgets('Password editing keeps focus and selection through toggles', (
+    tester,
+  ) async {
+    await openLogin(tester);
+    final Finder passwordField = fieldLabelled('Password');
+    await tester.enterText(passwordField, 'secret');
+    final TextField field = tester.widget<TextField>(passwordField);
+    final TextEditingController controller = field.controller!;
+    final FocusNode focusNode = field.focusNode!;
+    controller.selection = const TextSelection.collapsed(offset: 3);
+
+    await tester.tap(find.text('Show'));
+    await tester.pump();
+    await tester.pump();
+    expect(focusNode.hasFocus, isTrue);
+    expect(controller.selection.baseOffset, 3);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    expect(controller.text, 'seret');
+
+    await tester.tap(find.text('Hide'));
+    await tester.pump();
+    await tester.pump();
+    expect(focusNode.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.pump();
+    expect(controller.text, 'sret');
   });
 
   const Map<String, (Size, double)> screens = {

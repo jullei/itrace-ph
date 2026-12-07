@@ -20,6 +20,9 @@ abstract final class AppSpacing {
   /// Content stops growing at this width on tablets and in landscape, and
   /// stays centered.
   static const double maxContentWidth = 560;
+
+  /// Wider pages can use two balanced columns without stretching cards.
+  static const double maxWideContentWidth = 1100;
 }
 
 /// Heights of controls. Buttons and fields are at least 48 tall so they are

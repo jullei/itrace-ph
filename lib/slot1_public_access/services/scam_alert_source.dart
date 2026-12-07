@@ -3,20 +3,27 @@ import '../models/scam_alert.dart';
 
 /// Where the public scam alerts come from.
 ///
-/// Controllers only see this interface; a backend version can replace
-/// [scamAlertSource] later.
+/// The live implementation reads only the database's sanitized public RPC.
 abstract interface class ScamAlertSource {
-  /// All alerts, newest first.
-  List<ScamAlert> get alerts;
+  /// Published alerts, newest first.
+  Future<List<ScamAlert>> loadAlerts();
 }
 
-/// Reads the static sample alerts. No network, no storage.
+/// Sample alerts are used only when the app is built without backend config
+/// and in tests.
 class SampleScamAlertSource implements ScamAlertSource {
   const SampleScamAlertSource();
 
   @override
-  List<ScamAlert> get alerts => sampleScamAlerts;
+  Future<List<ScamAlert>> loadAlerts() async => sampleScamAlerts;
 }
 
-/// The source the app uses. Replace this one line to use a backend.
-const ScamAlertSource scamAlertSource = SampleScamAlertSource();
+/// The source the app uses. [main] replaces this with Supabase in live builds.
+ScamAlertSource scamAlertSource = const SampleScamAlertSource();
+
+class ScamAlertLoadFailure implements Exception {
+  const ScamAlertLoadFailure();
+
+  String get message =>
+      'Unable to load published scam alerts. Check your connection and try again.';
+}

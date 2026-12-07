@@ -434,6 +434,10 @@ class PrivacyCheckbox extends StatelessWidget {
                     onChanged: (checked) => _set(checked ?? false),
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     visualDensity: VisualDensity.compact,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    splashRadius: 10,
                     side: error == null
                         ? null
                         : const BorderSide(

@@ -7,6 +7,7 @@ import '../models/banner_message.dart';
 import '../services/account_service.dart';
 import '../utils/form_rules.dart';
 import 'verification_controller.dart';
+
 /// The fields of the Create Account form.
 enum RegisterField {
   firstName,
@@ -33,8 +34,7 @@ class RegisterController extends ChangeNotifier {
   }) : _pages = PageOpener(_navigator),
        _accounts = accounts ?? accountService,
        _clock = clock ?? DateTime.now {
-    password.addListener(_onPasswordChanged);
-    confirmPassword.addListener(_onPasswordChanged);
+    email.addListener(_onEmailChanged);
   }
 
   final NavigatorState _navigator;
@@ -52,6 +52,8 @@ class RegisterController extends ChangeNotifier {
   final TextEditingController city = TextEditingController();
   final TextEditingController password = TextEditingController();
   final TextEditingController confirmPassword = TextEditingController();
+  final FocusNode passwordFocus = FocusNode();
+  final FocusNode confirmPasswordFocus = FocusNode();
 
   final Map<RegisterField, String> _errors = {};
   final Set<RegisterField> _highlighted = {};
@@ -65,7 +67,8 @@ class RegisterController extends ChangeNotifier {
   bool _isLeaving = false;
   bool _isBusy = false;
   bool _isDisposed = false;
-    int _codeAgeSeconds = 0;
+  bool _hasAttemptedCreate = false;
+  int _codeAgeSeconds = 0;
 
   BannerMessage? get banner => _banner;
   String? errorOf(RegisterField field) => _errors[field];
@@ -80,9 +83,6 @@ class RegisterController extends ChangeNotifier {
   /// True while the email is checked and the code is sent. The button shows
   /// a spinner and ignores taps (QA 1.3.23, 1.3.25).
   bool get isBusy => _isBusy;
-
-  /// The Show link appears in the confirm box once it has text (Figma 1.3.4).
-  bool get showConfirmToggle => confirmPassword.text.isNotEmpty;
 
   void togglePassword() {
     _isPasswordVisible = !_isPasswordVisible;
@@ -138,6 +138,7 @@ class RegisterController extends ChangeNotifier {
   /// Returns true when the banner changed, so the page can scroll up to it.
   Future<bool> createAccount() async {
     if (_isBusy) return false;
+    _hasAttemptedCreate = true;
     _errors.clear();
     _highlighted.clear();
     _banner = null;
@@ -174,8 +175,7 @@ class RegisterController extends ChangeNotifier {
     final bool canContinue;
     try {
       canContinue =
-          await _checkEligibility(details.email) &&
-          await _sendCode(details);
+          await _checkEligibility(details.email) && await _sendCode(details);
     } on AccountServiceOffline {
       // Everything typed stays; nothing is created (QA 1.3.24).
       _banner = const BannerMessage.danger(connectionProblemMessage);
@@ -359,13 +359,27 @@ class RegisterController extends ChangeNotifier {
     if (!_isDisposed) notifyListeners();
   }
 
-  void _onPasswordChanged() => notifyListeners();
+  void _onEmailChanged() {
+    final String value = email.text.trim();
+    if (value.isEmpty) {
+      if (_hasAttemptedCreate) {
+        _errors[RegisterField.email] = 'Enter your email address.';
+      } else {
+        _errors.remove(RegisterField.email);
+      }
+    } else if (FormRules.isEmail(value)) {
+      _errors.remove(RegisterField.email);
+    } else if (_hasAttemptedCreate || value.contains('@')) {
+      _errors[RegisterField.email] = 'Enter a valid email address.';
+    } else {
+      _errors.remove(RegisterField.email);
+    }
+  }
 
   @override
   void dispose() {
     _isDisposed = true;
-    password.removeListener(_onPasswordChanged);
-    confirmPassword.removeListener(_onPasswordChanged);
+    email.removeListener(_onEmailChanged);
     for (final field in [
       firstName,
       middleName,
@@ -380,6 +394,8 @@ class RegisterController extends ChangeNotifier {
     ]) {
       field.dispose();
     }
+    passwordFocus.dispose();
+    confirmPasswordFocus.dispose();
     super.dispose();
   }
 }

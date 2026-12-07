@@ -42,7 +42,7 @@ class ScamAlert {
     required this.recency,
   });
 
-  final String reference;
+  final String? reference;
   final ScamAlertCategory category;
   final ScamAlertStatus status;
   final String title;

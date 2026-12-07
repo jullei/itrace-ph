@@ -40,6 +40,7 @@ class LoginController extends ChangeNotifier {
 
   final TextEditingController email = TextEditingController();
   final TextEditingController password = TextEditingController();
+  final FocusNode passwordFocus = FocusNode();
 
   BannerMessage? _banner;
   String? _emailError;
@@ -165,7 +166,7 @@ class LoginController extends ChangeNotifier {
         await _pages.open(AppRoutes.adminDashboard);
       case AccountRole.authorizedOfficer:
         final String? personnelId = await _personnelAuth.signIn();
-                if (personnelId == null) {
+        if (personnelId == null) {
           // Do not leave a half-open session behind with no message.
           await _accounts.logOut();
           _showProblem(
@@ -192,6 +193,7 @@ class LoginController extends ChangeNotifier {
     _isDisposed = true;
     email.dispose();
     password.dispose();
+    passwordFocus.dispose();
     super.dispose();
   }
 }

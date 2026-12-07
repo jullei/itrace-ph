@@ -4,7 +4,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/itrace_app.dart';
 import 'shared/config/backend_config.dart';
 import 'slot1_public_access/services/account_service.dart';
+import 'slot1_public_access/services/scam_alert_source.dart';
 import 'slot1_public_access/services/supabase_account_service.dart';
+import 'slot1_public_access/services/supabase_scam_alert_source.dart';
 import 'slot4_dashboards_reporting_guide_settings/services/admin_source.dart';
 import 'slot4_dashboards_reporting_guide_settings/services/password_change_service.dart';
 import 'slot4_dashboards_reporting_guide_settings/services/reporting_dashboard_source.dart';
@@ -30,6 +32,7 @@ Future<void> main() async {
       ),
     );
     accountService = SupabaseAccountService(Supabase.instance.client);
+    scamAlertSource = SupabaseScamAlertSource(Supabase.instance.client);
     reportingDashboardSource = SupabaseReportingDashboardSource(
       Supabase.instance.client,
     );

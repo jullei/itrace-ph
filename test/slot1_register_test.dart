@@ -174,6 +174,19 @@ void main() {
         tester.widget<TextField>(fieldLabelled('Password')).controller!.text,
         editedPassword,
       );
+      final TextField passwordField = tester.widget<TextField>(
+        fieldLabelled('Password'),
+      );
+      expect(passwordField.focusNode!.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      expect(passwordField.controller!.text, editedPassword.substring(0, 10));
+      passwordField.controller!.selection = const TextSelection.collapsed(
+        offset: 4,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      expect(passwordField.controller!.text, 'Corect#20');
       await type(tester, 'Confirm Password', editedPassword);
       expect(
         tester
@@ -182,6 +195,56 @@ void main() {
             .text,
         editedPassword,
       );
+    });
+
+    testWidgets('Email format feedback updates while typing', (tester) async {
+      await openRegister(tester);
+      final Finder email = fieldLabelled('Personal Email Address');
+      await tester.enterText(email, 'ana@');
+      await tester.pump();
+      expect(find.text('Enter a valid email address.'), findsOneWidget);
+
+      await tester.enterText(email, 'ana@example.com');
+      await tester.pump();
+      expect(find.text('Enter a valid email address.'), findsNothing);
+      expect(find.byType(VerificationView), findsNothing);
+    });
+
+    testWidgets('Backspace works with the password shown or hidden', (
+      tester,
+    ) async {
+      await openRegister(tester);
+      final Finder password = fieldLabelled('Password');
+      await tester.enterText(password, 'Alpha#2026');
+      await tester.pump();
+
+      TextField field = tester.widget<TextField>(password);
+      final TextEditingController controller = field.controller!;
+      final FocusNode focusNode = field.focusNode!;
+      controller.selection = const TextSelection.collapsed(offset: 5);
+
+      await tester.ensureVisible(find.text('Show').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Show').first);
+      await tester.pump();
+      await tester.pump();
+      expect(tester.widget<TextField>(password).obscureText, isFalse);
+      expect(focusNode.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      expect(controller.text, 'Alph#2026');
+
+      await tester.ensureVisible(find.text('Hide').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hide').first);
+      await tester.pump();
+      await tester.pump();
+      field = tester.widget<TextField>(password);
+      expect(field.obscureText, isTrue);
+      expect(focusNode.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await tester.pump();
+      expect(controller.text, 'Alp#2026');
     });
 
     final DateTime now = DateTime.now();
