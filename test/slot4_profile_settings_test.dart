@@ -10,8 +10,6 @@ import 'package:itraceph/slot1_public_access/views/welcome_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/otp_code_input.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/models/reporting_profile.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/services/link_opener.dart';
-import 'package:itraceph/slot4_dashboards_reporting_guide_settings/services/password_change_service.dart';
-import 'package:itraceph/slot4_dashboards_reporting_guide_settings/services/reporting_dashboard_source.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/services/reporting_profile_source.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/services/signed_in_reporting_user.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/change_password_view.dart';
@@ -23,6 +21,7 @@ import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/session
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/widgets/profile_parts.dart';
 
 import 'slot1_test_helpers.dart';
+import 'slot4_fakes.dart';
 
 /// The demo Reporting User of Figma 4.13.
 const AccountProfile gabrielle = AccountProfile(
@@ -34,9 +33,10 @@ const AccountProfile gabrielle = AccountProfile(
 /// Links "opened" during a test.
 final List<Uri> openedLinks = [];
 
-/// The demo source, with failures switched on where a test needs them.
-/// It stays a demo source, so the demo dashboard shows the saved name.
-class TestProfileSource extends DemoReportingProfileSource {
+/// The test source, with failures switched on where a test needs them.
+/// It stays a [FakeReportingProfileSource], so the test dashboard shows the
+/// saved name.
+class TestProfileSource extends FakeReportingProfileSource {
   Exception? loadError;
   Exception? saveError;
   Exception? switchError;
@@ -138,10 +138,9 @@ Future<void> saveChanges(WidgetTester tester) => tapText(tester, 'Save changes')
 void main() {
   setUp(() {
     useFreshAccounts();
+    useSlot4Fakes();
     profiles = TestProfileSource();
     reportingProfileSource = profiles;
-    passwordChangeService = DemoPasswordChangeService();
-    reportingDashboardSource = DemoReportingDashboardSource();
     SignedInReportingUser.current = null;
     openedLinks.clear();
     linkOpener = (link) async {
@@ -150,8 +149,7 @@ void main() {
     };
   });
   tearDown(() {
-    reportingProfileSource = DemoReportingProfileSource();
-    passwordChangeService = DemoPasswordChangeService();
+    useSlot4Fakes();
     SignedInReportingUser.current = null;
   });
 
