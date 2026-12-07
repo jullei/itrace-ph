@@ -300,8 +300,9 @@ void main() {
     ) async {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pump610(tester);
+      expect(find.text('WHO CAN OPEN THIS EVIDENCE'), findsOneWidget);
       expect(
-        find.text('WHO CAN OPEN THIS EVIDENCE · DIMMED = FIXED'),
+        find.text('Dimmed switches are set by role and cannot be changed.'),
         findsOneWidget,
       );
 
