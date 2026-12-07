@@ -6,6 +6,7 @@ import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/constants/personnel_text_styles.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../controllers/related_incidents_controller.dart';
 import 'related_links_session_holder.dart';
@@ -84,11 +85,9 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.related,
-        onSelect: controller.openTab,
-      ),
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.related,
+      onSelect: controller.openTab,
       body: SafeArea(
         bottom: false,
         child: ListenableBuilder(
@@ -167,10 +166,7 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
               Builder(
                 builder: (context) {
                   _revealInlineBanner(controller.recentlyDismissed!);
-                  return UndoBanner(
-                    key: _inlineBannerKey,
-                    onUndo: _undo,
-                  );
+                  return UndoBanner(key: _inlineBannerKey, onUndo: _undo);
                 },
               ),
               const SizedBox(height: PersonnelSizes.space12),
