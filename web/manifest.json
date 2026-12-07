@@ -1,11 +1,11 @@
 {
-    "name": "itraceph",
-    "short_name": "itraceph",
+    "name": "iTracePH",
+    "short_name": "iTracePH",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#992623",
+    "theme_color": "#C03C3A",
+    "description": "Report scams safely. Trace incidents together.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
