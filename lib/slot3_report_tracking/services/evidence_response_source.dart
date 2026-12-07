@@ -10,7 +10,6 @@ abstract interface class EvidenceResponseSource {
   Future<EvidenceRequestContext> loadRequest(String id);
   Future<StagedEvidence> stageFile(
     EvidenceFile file, {
-    String? reportId,
     required void Function(double) onProgress,
   });
   Future<EvidenceSent> submit({
@@ -41,7 +40,6 @@ class SampleEvidenceResponseSource implements EvidenceResponseSource {
   @override
   Future<StagedEvidence> stageFile(
     EvidenceFile file, {
-    String? reportId,
     required void Function(double) onProgress,
   }) async {
     onProgress(.25);
@@ -53,7 +51,7 @@ class SampleEvidenceResponseSource implements EvidenceResponseSource {
       name: file.name,
       extension: file.extension,
       sizeBytes: file.sizeBytes,
-      uploadToken: 'sample-${file.name}',
+      storageKey: 'sample-${file.name}',
     );
   }
 
@@ -89,22 +87,18 @@ class HttpEvidenceResponseSource implements EvidenceResponseSource {
   @override
   Future<StagedEvidence> stageFile(
     EvidenceFile file, {
-    String? reportId,
     required void Function(double) onProgress,
   }) async {
     // The file goes to Supabase Storage now; the API gets its storage path
-    // as upload_token when the user presses Submit.
+    // as storage_key when the user presses Submit.
     onProgress(.1);
-    final String path = await EvidenceStorage.upload(
-      file,
-      reportId ?? 'unassigned',
-    );
+    final String path = await EvidenceStorage.upload(file);
     onProgress(1);
     return StagedEvidence(
       name: file.name,
       extension: file.extension,
       sizeBytes: file.sizeBytes,
-      uploadToken: path,
+      storageKey: path,
     );
   }
 
