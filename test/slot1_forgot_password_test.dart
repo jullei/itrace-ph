@@ -10,6 +10,7 @@ import 'package:itraceph/slot1_public_access/views/verification_view.dart';
 import 'package:itraceph/slot1_public_access/views/welcome_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/form_banner.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/otp_code_input.dart';
+import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 
 import 'slot1_test_helpers.dart';
 
@@ -202,7 +203,7 @@ void main() {
       );
 
       await logIn(tester, registered, newPassword);
-      expect(find.text('Reporting User Dashboard'), findsWidgets);
+      expect(find.byType(ReportingUserDashboardView), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
