@@ -110,6 +110,18 @@ test('Search across cities: full view for own city, limited for others; empty an
   assert.equal(other.title, null);
   const none = await call('GET', '/search?q=' + encodeURIComponent('0999 000 1111'), 's6-reyes');
   assert.equal(none.json.count, 0);
+
+  // A reference number finds the report, in All and in its own field, and says why.
+  for (const field of ['all', 'reference']) {
+    const byRef = await call('GET', `/search?field=${field}&q=` + encodeURIComponent(ref2), 's6-reyes');
+    assert.equal(byRef.status, 200);
+    const found = byRef.json.results.find((x) => x.reference_no === ref2);
+    assert.ok(found, `reference search (${field}) finds the report`);
+    assert.equal(found.matched, 'reference number');
+  }
+  // Another field does not look at the reference.
+  const wrongField = await call('GET', '/search?field=suspect&q=' + encodeURIComponent(ref2), 's6-reyes');
+  assert.equal(wrongField.json.count, 0);
 });
 
 test('Compare and Link: other city cannot be linked; already-linked pair says so', async () => {
