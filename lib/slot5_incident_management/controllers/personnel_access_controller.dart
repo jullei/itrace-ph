@@ -4,9 +4,11 @@ import '../../app/app_routes.dart';
 import '../../shared/services/personnel_auth_service.dart';
 import '../../shared/session/personnel_session.dart';
 import '../../shared/utils/personnel_tabs.dart';
+import '../../slot1_public_access/models/account.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../models/personnel_access_profile.dart';
 import '../models/role_permission.dart';
+import '../models/session_personnel_access.dart';
 import '../services/personnel_access_source.dart';
 
 /// Handles Figma 5.12 Personnel Access and its logout confirmation.
@@ -38,6 +40,10 @@ class PersonnelAccessController extends ChangeNotifier {
 
   PersonnelAccessProfile? _profile;
 
+  /// Set when the app runs with the backend (SLOT5_API_URL): the screen then
+  /// shows the person who really signed in, not the sample officer.
+  static const bool _isLive = bool.hasEnvironment('SLOT5_API_URL');
+
   /// The signed-in person's account and permissions, or null when no one
   /// is signed in or the source does not know them.
   ///
@@ -45,8 +51,13 @@ class PersonnelAccessController extends ChangeNotifier {
   /// after logout.
   PersonnelAccessProfile? get profile {
     if (_profile != null) return _profile;
-    final String? id = _session()?.personnelId;
-    return _profile = id == null ? null : _source.find(id);
+    final PersonnelSession? session = _session();
+    final String? id = session?.personnelId;
+    if (id == null) return _profile = null;
+    final AccountProfile? account = session?.profile;
+    return _profile = _isLive && account != null
+        ? sessionPersonnelAccess(id, account)
+        : _source.find(id);
   }
 
   List<RolePermission> get allowed =>
