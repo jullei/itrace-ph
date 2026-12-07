@@ -23,6 +23,18 @@ import '../slot3_report_tracking/views/notification_detail_view.dart';
 import '../slot3_report_tracking/views/report_outcome_view.dart';
 import '../slot3_report_tracking/views/reporter_notifications_view.dart';
 import '../slot3_report_tracking/views/status_timeline_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/models/admin_models.dart';
+import '../slot4_dashboards_reporting_guide_settings/models/reporting_profile.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/admin/admin_dashboard_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/admin/officer_and_account_views.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/admin/second_screening_views.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/admin/user_management_views.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/change_password_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/personal_information_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/profile_settings_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/reporting_guide_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
+import '../slot4_dashboards_reporting_guide_settings/views/session_expired_view.dart';
 import '../slot5_incident_management/models/incident_details.dart';
 import '../slot5_incident_management/models/progress_event.dart';
 import '../slot5_incident_management/models/report_details.dart';
@@ -127,14 +139,82 @@ abstract final class AppRouter {
           settings,
         );
 
-      // Slot 4 is not built yet: each role's dashboard is a placeholder.
-      case AppRoutes.reportingUserDashboard:
+      // Older Slot 3 route names, kept for links that still use them.
+      case AppRoutes.statusTimeline:
+        return _page(_placeholder(PlaceholderPages.statusTimeline), settings);
+      case AppRoutes.reportingNotifications:
         return _page(
-          _placeholder(PlaceholderPages.reportingUserDashboard),
+          _placeholder(PlaceholderPages.reportingNotifications),
           settings,
         );
+
+      // Slot 4, Reporting User.
+      case AppRoutes.reportingUserDashboard:
+        return _tabPage(
+          ReportingUserDashboardView(
+            profile: settings.arguments is AccountProfile
+                ? settings.arguments as AccountProfile
+                : null,
+          ),
+          settings,
+        );
+      case AppRoutes.profileSettings:
+        return _tabPage(const ProfileSettingsView(), settings);
+      case AppRoutes.personalInformation:
+        return _page(
+          PersonalInformationView(
+            profile: settings.arguments is ReportingProfile
+                ? settings.arguments as ReportingProfile
+                : null,
+          ),
+          settings,
+        );
+      case AppRoutes.changePassword:
+        return _page(
+          ChangePasswordView(email: _text(settings.arguments)),
+          settings,
+        );
+      case AppRoutes.sessionExpired:
+        return _page(const SessionExpiredView(), settings);
+      case AppRoutes.signedInExplore:
+        return _page(const ExploreView(signedIn: true), settings);
+
+      // Slot 4, Admin (Figma 4.23–4.43). The Admin functions check the
+      // signed-in Admin on the server; without one, the screens show
+      // Session expired.
       case AppRoutes.adminDashboard:
-        return _page(_placeholder(PlaceholderPages.adminDashboard), settings);
+        return _tabPage(const AdminDashboardView(), settings);
+      case AppRoutes.adminScreening:
+        return _tabPage(const SecondScreeningView(), settings);
+      case AppRoutes.adminScreeningDetails:
+        return _page(
+          ScreeningDetailsView(screeningId: _text(settings.arguments)),
+          settings,
+        );
+      case AppRoutes.adminReportVerified:
+        final Object? decision = settings.arguments;
+        return _page(
+          decision is ScreeningDecision
+              ? ReportVerifiedView(decision: decision)
+              : const SecondScreeningView(),
+          settings,
+        );
+      case AppRoutes.adminUsers:
+        return _tabPage(const UserManagementView(), settings);
+      case AppRoutes.adminUserDetails:
+        final Object? user = settings.arguments;
+        return _page(
+          user is ManagedUser
+              ? UserDetailsView(user: user)
+              : const UserManagementView(),
+          settings,
+        );
+      case AppRoutes.adminOfficers:
+        return _tabPage(const OfficerAccountsView(), settings);
+      case AppRoutes.adminAddOfficer:
+        return _page(const AddOfficerView(), settings);
+      case AppRoutes.adminAccount:
+        return _tabPage(const AdminAccountView(), settings);
 
       // TEMPORARY: these open without any login check. They must be protected
       // by real authentication before release.
@@ -215,22 +295,15 @@ abstract final class AppRouter {
         return _page(_evidenceList(settings.arguments), settings);
       case AppRoutes.reportOutcome:
         return _page(_reportOutcome(settings.arguments), settings);
-      // These destinations are referenced by Slot 3, but their actual
-      // Slot 2 report form and reporter profile screens are not in this project.
+      // Referenced by Slot 3; the Slot 2 report form is not in this project yet.
       case AppRoutes.reportForm:
         return _page(
-          const ReportFlowView(), 
-        settings);
-      case AppRoutes.profileSettings:
-        return _page(
-          const RoutePlaceholder(
-            title: 'Profile Settings is not available yet',
-          ),
+          const ReportFlowView(),
           settings,
         );
 
       case AppRoutes.reportingGuide:
-        return _page(_placeholder(PlaceholderPages.reportingGuide), settings);
+        return _tabPage(const ReportingGuideView(), settings);
 
       default:
         return _page(
