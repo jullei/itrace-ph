@@ -148,6 +148,18 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: tab);
       }
+      // The page starts at the top of the window, not in its middle.
+      expect(
+        tester
+            .getTopLeft(
+              find.descendant(
+                of: find.byType(SingleChildScrollView),
+                matching: find.text('Account'),
+              ).first,
+            )
+            .dy,
+        lessThan(120),
+      );
     });
   });
 }

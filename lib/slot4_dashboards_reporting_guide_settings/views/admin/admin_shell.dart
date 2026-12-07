@@ -77,7 +77,7 @@ class AdminShell extends StatelessWidget {
   /// A button at the end of the title row, such as Add officer.
   final Widget? trailing;
 
-  /// Buttons kept at the bottom on phones; shown after the content on
+  /// Buttons kept at the bottom on phones; centered after the content on
   /// wider windows.
   final Widget? bottomBar;
   final double maxWidth;
@@ -131,7 +131,10 @@ class AdminShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.mistWhite,
       body: SafeArea(
+        // Stretch: the page fills the height and starts at the top, rather
+        // than sitting in the middle of the window.
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AdminRail(selectedTab: tab, onSelected: select),
             const VerticalDivider(width: 1, color: Slot4Colors.line),
@@ -184,7 +187,7 @@ class _Content extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: Align(
-                    alignment: Alignment.centerRight,
+                    alignment: Alignment.center,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 420),
                       child: footer,
