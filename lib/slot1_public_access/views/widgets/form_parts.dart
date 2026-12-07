@@ -65,8 +65,7 @@ class FormButton extends StatelessWidget {
   }
 }
 
-/// The smaller Resend button. While waiting it looks disabled but can still
-/// be tapped, so it can say how long to wait.
+/// The smaller Resend button.
 class ResendButton extends StatelessWidget {
   const ResendButton({
     super.key,
@@ -77,14 +76,14 @@ class ResendButton extends StatelessWidget {
 
   final String label;
   final bool isWaiting;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final BorderRadius radius = BorderRadius.circular(AppRadii.md);
     return Semantics(
       button: true,
-      enabled: !isWaiting,
+      enabled: onTap != null,
       child: AnimatedContainer(
         duration: AppMotion.fast,
         constraints: const BoxConstraints(minHeight: AppSizes.buttonSmall),

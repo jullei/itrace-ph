@@ -104,9 +104,6 @@ class AccountServiceFailure implements Exception {
 /// tests and for builds without a backend. Every method may throw
 /// [AccountServiceOffline] or [AccountServiceFailure].
 abstract interface class AccountService {
-  /// Whether registration codes can be sent by SMS ("Use SMS instead").
-  bool get canSendSms;
-
   /// Checks the email and password (Final Paper 2.3.1 and 3.3.1). The lock
   /// is checked before the password, suspension after it.
   Future<LogInResult> logIn(String email, String password);
@@ -117,11 +114,10 @@ abstract interface class AccountService {
   /// For Create Account and Forgot Password.
   Future<EmailStatus> emailStatus(String email);
 
-  /// Sends the registration code to the email (or by SMS). With [resend],
-  /// sends a new code for the same registration.
+  /// Sends the registration code to the email. With [resend], sends a new
+  /// code for the same registration.
   Future<CodeRequest> sendRegistrationCode(
     RegistrationDetails details, {
-    CodeChannel channel = CodeChannel.email,
     bool resend = false,
   });
 
@@ -163,9 +159,6 @@ class DemoAccountService implements AccountService {
   final Map<String, DateTime> _locks = {};
 
   static String _key(String email) => email.trim().toLowerCase();
-
-  @override
-  bool get canSendSms => true;
 
   @override
   Future<LogInResult> logIn(String email, String password) async {
@@ -226,7 +219,6 @@ class DemoAccountService implements AccountService {
   @override
   Future<CodeRequest> sendRegistrationCode(
     RegistrationDetails details, {
-    CodeChannel channel = CodeChannel.email,
     bool resend = false,
   }) async => const CodeSent();
 

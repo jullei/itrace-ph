@@ -62,6 +62,7 @@ class _LoginViewState extends State<LoginView> {
       builder: (context, _) => AuthPage(
         title: 'Log in',
         onBack: _controller.goBack,
+        centerContent: true,
         footer: [
           FooterLink(
             prompt: "Don't have an account?",

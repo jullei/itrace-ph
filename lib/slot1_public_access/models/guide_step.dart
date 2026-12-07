@@ -29,8 +29,8 @@ const List<GuideStep> getStartedSteps = [
   GuideStep(
     title: 'Verify with a one-time code',
     description:
-        'Enter the 6-digit code sent to your email address. You can switch '
-        'to SMS if preferred.',
+        'Enter the 6-digit code sent to your registered email. It expires '
+        'in 5 minutes. You may request a new code after 1 minute.',
   ),
   GuideStep(
     title: 'Log in',

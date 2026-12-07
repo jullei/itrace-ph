@@ -27,7 +27,7 @@ class DemoAccount {
   final String? name;
   final AccountStatus status;
 
-  /// The registered mobile number, used for the SMS code.
+  /// The registered mobile number.
   final String? contactNumber;
 
   DemoAccount withPassword(String newPassword) => DemoAccount(
@@ -131,6 +131,3 @@ class RegistrationDetails {
     codeAgeSeconds: seconds,
   );
 }
-
-/// Where a registration code is sent.
-enum CodeChannel { email, sms }

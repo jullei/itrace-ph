@@ -69,7 +69,7 @@ void main() {
     );
     expect(
       errorOf(tester, 'Email address'),
-      'Enter a valid email address, like name@gmail.com.',
+      'Enter a valid email address.',
     );
     expect(errorOf(tester, 'Password'), isNull);
   });

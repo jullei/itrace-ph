@@ -6,7 +6,7 @@ import 'account.dart';
 /// Every demo account uses [demoPassword]. The README lists them.
 const String demoPassword = 'Demo@1234';
 
-/// The verification code every demo email or SMS "sends". Nothing is sent.
+/// The verification code every demo email "sends". Nothing is sent.
 const String demoVerificationCode = '123456';
 
 const List<DemoAccount> sampleAccounts = [

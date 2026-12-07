@@ -389,11 +389,9 @@ SELECT r.report_id, o.user_id, TRUE, TRUE, TRUE, TRUE, TRUE
 
 ## 9. Known limits (say these in the paper's Project Limitations)
 
-* **SMS codes** are not available: the project has no SMS provider. The app
-  hides the "send by SMS" option when the backend cannot send SMS.
-  `verification_codes` stays in the schema for that.
-* `verification_codes` is not used for email codes: Supabase Auth keeps
-  them in its own `auth` schema.
+* **Verification channel**: email is the only channel for registration and
+  password-reset codes (`verification_codes.channel = 'email'`). Supabase Auth
+  keeps those email codes in its own `auth` schema.
 * The lock count is kept by the app's log-in page. Someone calling Supabase
   Auth directly (not through the app) is limited by Supabase Auth's own
   rate limits instead. As with any lockout rule, entering wrong passwords
