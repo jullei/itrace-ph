@@ -16,6 +16,7 @@ import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporti
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 
 import 'slot1_test_helpers.dart';
+import 'slot4_fakes.dart';
 
 /// The demo Reporting User of Figma 4.1.
 const AccountProfile gabrielle = AccountProfile(
@@ -149,8 +150,10 @@ ReportingDashboard dashboard({
 );
 
 void main() {
-  setUp(useFreshAccounts);
-  tearDown(() => reportingDashboardSource = DemoReportingDashboardSource());
+  setUp(() {
+    useFreshAccounts();
+    useSlot4Fakes();
+  });
 
   group('Figma 4.1 returning user', () {
     testWidgets('Shows the greeting, counts, banner, draft and recent report', (

@@ -33,7 +33,10 @@ flutter build apk --release --dart-define-from-file=env/supabase.json
 ```
 
 Without the file the app runs on the built-in sample accounts
-(`DemoAccountService`), which is what `flutter test` uses.
+(`DemoAccountService`), which is what `flutter test` uses. Slot 4 has no
+sample data: without the file, the Reporting User Dashboard, Profile &
+Settings and the Admin screens show their connection error with Retry.
+Its tests use the test data in `test/slot4_fakes.dart`.
 
 ## 2. Supabase Auth settings (Dashboard, once)
 
