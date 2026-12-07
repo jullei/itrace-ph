@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="338" y1="31" x2="686" y2="993" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C03C3A"/><stop offset="0.55" stop-color="#992623"/><stop offset="1" stop-color="#5E1514"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="440" r="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D6504C" stop-opacity="0.6"/><stop offset="1" stop-color="#C03C3A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.30" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="620,150 750,105 870,195 890,335"/><polyline points="750,105 780,275 870,195"/>
+    <polyline points="135,690 235,630 300,770 215,890"/><polyline points="300,770 430,880"/>
+  </g>
+  <g fill="#FFFFFF" fill-opacity="0.55">
+    <circle cx="620" cy="150" r="17"/><circle cx="750" cy="105" r="17"/><circle cx="870" cy="195" r="17"/>
+    <circle cx="890" cy="335" r="17"/><circle cx="780" cy="275" r="17"/>
+    <circle cx="135" cy="690" r="17"/><circle cx="235" cy="630" r="17"/><circle cx="300" cy="770" r="17"/>
+    <circle cx="215" cy="890" r="17"/><circle cx="430" cy="880" r="17"/>
+  </g>
+  <circle cx="512" cy="512" r="285" fill="#FFFFFF"/>
+  <text x="512" y="512" dy="0.36em" text-anchor="middle" font-family="Inter" font-weight="800" font-size="228" letter-spacing="-5.2" fill="#C03C3A">iT</text>
+</svg>
