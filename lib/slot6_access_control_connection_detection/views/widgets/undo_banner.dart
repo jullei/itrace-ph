@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/personnel_sizes.dart';
 import '../../../shared/constants/personnel_text_styles.dart';
+import '../../services/slot6_live.dart';
 
 /// Figma 6.5's dark banner after a suggestion is dismissed, with Undo.
 ///
@@ -16,7 +17,8 @@ class UndoBanner extends StatelessWidget {
   final VoidCallback onUndo;
 
   static const String title = 'Suggestion dismissed';
-  static const String message = 'Demo only. The reason was not saved.';
+  static String get message =>
+      slot6IsLive ? 'Reason saved.' : 'Demo only. The reason was not saved.';
 
   static final TextStyle _titleStyle = PersonnelTextStyles.cardTitle.copyWith(
     color: AppColors.pureWhite,

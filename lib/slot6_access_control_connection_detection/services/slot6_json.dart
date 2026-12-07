@@ -1,6 +1,11 @@
+import '../models/access_log_entry.dart';
+import '../models/access_permission.dart';
 import '../models/case_report.dart';
 import '../models/comparison_field.dart';
 import '../models/comparison_verdict.dart';
+import '../models/evidence_access.dart';
+import '../models/evidence_item.dart';
+import '../models/evidence_record.dart';
 import '../models/incident_case.dart';
 import '../models/link_check.dart';
 import '../models/match_confidence.dart';
@@ -187,6 +192,83 @@ abstract final class Slot6Json {
       reporterName: reporter.isNotEmpty ? reporter : _hidden,
       isOriginal: isOriginal,
       confidence: isOriginal ? null : MatchConfidence.high,
+    );
+  }
+
+  /// Evidence list, the officers' switches and the access log of one report.
+  ///
+  /// [files] is GET /reports/:id/evidence, [access] is
+  /// GET /reports/:id/evidence-access and [log] is
+  /// GET /reports/:ref/access-log. The reporter and the Admins cannot be
+  /// switched off, so they are fixed rows.
+  static EvidenceAccess evidenceAccess({
+    required String reference,
+    required String title,
+    required Map<String, dynamic> files,
+    required Map<String, dynamic> access,
+    required Map<String, dynamic> log,
+  }) {
+    return EvidenceAccess(
+      reportReference: reference,
+      reportTitle: title,
+      files: [
+        for (final Object? e in (files['files'] as List? ?? const []))
+          if (e is Map<String, dynamic>)
+            EvidenceRecord(
+              fileName: _text(e['file_name']),
+              kind: _text(e['file_type']).toUpperCase() == 'PDF'
+                  ? EvidenceKind.document
+                  : EvidenceKind.image,
+              sizeBytes: e['file_size_bytes'] is num
+                  ? (e['file_size_bytes'] as num).toInt()
+                  : 0,
+              storageKey: _text(e['storage_key']).isEmpty
+                  ? null
+                  : _text(e['storage_key']),
+            ),
+      ],
+      permissions: [
+        const AccessPermission(
+          id: 'reporter',
+          role: AccessRole.reporter,
+          name: 'Reporter',
+          scope: 'Own report only',
+          canOpen: true,
+          isFixed: true,
+        ),
+        for (final Object? o in (access['officers'] as List? ?? const []))
+          if (o is Map<String, dynamic> && _text(o['officer_id']).isNotEmpty)
+            AccessPermission(
+              id: _text(o['officer_id']),
+              role: AccessRole.officer,
+              name: _text(o['name']).isEmpty ? 'Officer' : _text(o['name']),
+              scope: 'Officer · same city',
+              canOpen: o['can_open'] != false,
+              isFixed: false,
+            ),
+        const AccessPermission(
+          id: 'admins',
+          role: AccessRole.admin,
+          name: 'Admins',
+          scope: 'All reports',
+          canOpen: true,
+          isFixed: true,
+        ),
+      ],
+      log: [
+        for (final Object? e in (log['entries'] as List? ?? const []))
+          if (e is Map<String, dynamic>)
+            AccessLogEntry(
+              actor: _text(e['subtitle']),
+              action: switch (_text(e['kind'])) {
+                'opened' => AccessAction.openedFile,
+                'blocked' => AccessAction.blocked,
+                _ => AccessAction.viewedReport,
+              },
+              at: _date(e['created_at']),
+              text: _text(e['message']).isEmpty ? null : _text(e['message']),
+            ),
+      ],
     );
   }
 }

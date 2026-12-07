@@ -124,7 +124,7 @@ function evidence(officer, reportId) {
       return { blocked: true };
     }
     const { rows } = await db.query(
-      `SELECT evidence_id, file_name, file_type, file_size_bytes, uploaded_at
+      `SELECT evidence_id, file_name, file_type, file_size_bytes, storage_key, uploaded_at
          FROM evidence_files WHERE report_id = $1 ORDER BY uploaded_at, file_name`,
       [reportId]
     );
