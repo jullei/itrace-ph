@@ -61,6 +61,7 @@ import '../slot6_access_control_connection_detection/models/report_comparison.da
 import '../slot6_access_control_connection_detection/services/slot6_live.dart';
 import '../slot6_access_control_connection_detection/views/add_report_view.dart';
 import '../slot6_access_control_connection_detection/views/case_details_view.dart';
+import '../slot6_access_control_connection_detection/views/search_reports_view.dart';
 import '../slot6_access_control_connection_detection/views/compare_reports_view.dart';
 import '../slot6_access_control_connection_detection/services/evidence_access_source.dart';
 import '../slot6_access_control_connection_detection/services/incident_case_source.dart';
@@ -274,6 +275,9 @@ abstract final class AppRouter {
       // Live only: the sample has no reports to add.
       case AppRoutes.addReport:
         return _page(_addReport(settings.arguments), settings);
+      // Live only: searches the backend.
+      case AppRoutes.searchReports:
+        return _page(const SearchReportsView(), settings);
       case AppRoutes.reportAccess:
         return _page(_reportAccess(settings.arguments), settings);
       case AppRoutes.evidenceAccess:

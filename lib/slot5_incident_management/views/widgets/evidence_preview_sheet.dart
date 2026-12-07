@@ -9,6 +9,7 @@ import '../../services/evidence_link_source.dart';
 import 'action_button.dart';
 import 'evidence_row.dart';
 import 'evidence_tile.dart';
+import 'evidence_zoom_view.dart';
 import 'personnel_sheet.dart';
 
 /// Figma "Modal · Evidence preview".
@@ -59,17 +60,40 @@ class _EvidencePreviewSheetState extends State<EvidencePreviewSheet> {
     if (!widget.file.isImage) {
       return EvidenceTile(label: '${widget.file.type} file', minHeight: 200);
     }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: Image.network(
-        link.toString(),
-        fit: BoxFit.contain,
-        height: 320,
-        loadingBuilder: (_, child, progress) => progress == null
-            ? child
-            : const EvidenceTile(label: 'Loading file…', minHeight: 200),
-        errorBuilder: (_, _, _) =>
-            const EvidenceTile(label: "This file can't be opened.", minHeight: 200),
+    // Tap the picture to open it full screen and zoom, with no download.
+    return Semantics(
+      button: true,
+      label: 'Zoom ${widget.file.name}',
+      child: GestureDetector(
+        onTap: () => EvidenceZoomView.show(
+          context,
+          imageUrl: link.toString(),
+          name: widget.file.name,
+        ),
+        child: Column(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.network(
+                link.toString(),
+                fit: BoxFit.contain,
+                height: 320,
+                loadingBuilder: (_, child, progress) => progress == null
+                    ? child
+                    : const EvidenceTile(label: 'Loading file…', minHeight: 200),
+                errorBuilder: (_, _, _) => const EvidenceTile(
+                  label: "This file can't be opened.",
+                  minHeight: 200,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Tap the photo to zoom',
+              style: AppTextStyles.meta.copyWith(color: AppColors.textMuted),
+            ),
+          ],
+        ),
       ),
     );
   }
