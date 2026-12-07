@@ -9,6 +9,7 @@ import 'package:itraceph/shared/constants/app_colors.dart';
 import 'package:itraceph/shared/services/personnel_auth_service.dart';
 import 'package:itraceph/shared/session/personnel_session.dart';
 import 'package:itraceph/shared/session/personnel_session_scope.dart';
+import 'package:itraceph/shared/widgets/logout_controls.dart';
 import 'package:itraceph/shared/widgets/personnel_bottom_nav.dart';
 import 'package:itraceph/slot1_public_access/views/login_view.dart';
 import 'package:itraceph/slot1_public_access/views/welcome_view.dart';
@@ -16,7 +17,6 @@ import 'package:itraceph/slot5_incident_management/models/role_permission.dart';
 import 'package:itraceph/slot5_incident_management/services/personnel_access_source.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_access_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
-import 'package:itraceph/slot5_incident_management/views/widgets/action_button.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/logout_confirm_sheet.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/evidence_access_view.dart';
 
@@ -24,12 +24,12 @@ import 'slot1_test_helpers.dart' show logIn, useFreshAccounts;
 import 'slot6_test_helpers.dart';
 
 final Finder screen = find.byType(PersonnelAccessView);
-final Finder logOutButton = find.widgetWithText(ActionButton, 'Log out');
+final Finder logOutButton = find.widgetWithText(LogoutButton, 'Log out');
 final Finder confirmButton = find.widgetWithText(
-  ActionButton,
+  FilledButton,
   'Confirm Logout',
 );
-final Finder cancelButton = find.widgetWithText(ActionButton, 'Cancel');
+final Finder cancelButton = find.widgetWithText(OutlinedButton, 'Cancel');
 
 const List<String> allowedLabels = [
   'Review reports for Quezon City',
@@ -298,7 +298,7 @@ void main() {
       await openAccessTab(tester, signedIn());
       await openLogoutSheet(tester);
       expect(find.byType(LogoutConfirmSheet), findsOneWidget);
-      expect(find.text('Log out of iTrace PH?'), findsOneWidget);
+      expect(find.text('Log out of iTracePH?'), findsOneWidget);
       expect(
         find.text(
           'You’ll be signed out and taken to the personnel login screen.',

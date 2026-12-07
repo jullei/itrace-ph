@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_type.dart';
+import '../../../shared/widgets/app_rail.dart';
 
 /// The tabs that can be the current page.
 enum PublicNavTab { home, explore, guide }
@@ -89,6 +90,56 @@ class PublicBottomNav extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The same guest tabs (Home, Explore, Guide and Log in) as a side rail on
+/// wider windows, like every other role's rail.
+class PublicRail extends StatelessWidget {
+  const PublicRail({
+    super.key,
+    required this.selectedTab,
+    this.onHome,
+    this.onExplore,
+    this.onGuide,
+    required this.onLogIn,
+  });
+
+  final PublicNavTab selectedTab;
+  final VoidCallback? onHome;
+  final VoidCallback? onExplore;
+  final VoidCallback? onGuide;
+  final VoidCallback onLogIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<VoidCallback?> actions = [onHome, onExplore, onGuide, onLogIn];
+    return AppRail(
+      selectedIndex: selectedTab.index,
+      onSelected: (index) => actions[index]?.call(),
+      items: const [
+        AppRailItem(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home_rounded),
+          label: 'Home',
+        ),
+        AppRailItem(
+          icon: Icon(Icons.search_rounded),
+          selectedIcon: Icon(Icons.search_rounded),
+          label: 'Explore',
+        ),
+        AppRailItem(
+          icon: Icon(Icons.menu_book_outlined),
+          selectedIcon: Icon(Icons.menu_book_rounded),
+          label: 'Guide',
+        ),
+        AppRailItem(
+          icon: Icon(Icons.login_rounded),
+          selectedIcon: Icon(Icons.login_rounded),
+          label: 'Log in',
+        ),
+      ],
     );
   }
 }
