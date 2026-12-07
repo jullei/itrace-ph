@@ -41,8 +41,11 @@ class CaseDetailsController extends ChangeNotifier {
   /// Shared with other screens. This controller does not own it.
   final RelatedLinksSession _session;
 
-  /// The case before anything was linked.
-  final IncidentCase _case;
+  /// The case before anything was linked. Replaced after Add Report.
+  IncidentCase _case;
+
+  /// A report added with Add Report in this visit, for the green banner.
+  String? _addedReference;
 
   List<CaseLink> get _links => _session.linksInto(_case.caseNumber);
 
@@ -62,11 +65,12 @@ class CaseDetailsController extends ChangeNotifier {
   };
 
   /// Figma 6.6's green banner, after a link in this session.
-  bool get hasUpdate => _links.isNotEmpty;
+  bool get hasUpdate => _links.isNotEmpty || _addedReference != null;
 
   /// For example "Case updated · ITP-2026-0131 linked".
-  String get updateTitle =>
-      'Case updated · ${[for (final link in _links) link.addedReference].join(', ')} linked';
+  String get updateTitle => _links.isEmpty
+      ? 'Case updated · $_addedReference added'
+      : 'Case updated · ${[for (final link in _links) link.addedReference].join(', ')} linked';
 
   /// What happened in this session. Nothing else is shown: there is no
   /// saved audit trail, and no one was notified.
@@ -100,7 +104,18 @@ class CaseDetailsController extends ChangeNotifier {
 
   void openTab(PersonnelTab tab) => _tabs.open(tab);
 
-  Future<void> addReport() => _pages.open(AppRoutes.addReport);
+  /// Opens Add Report. It closes with the added reference, and the case is
+  /// then the one the server returned.
+  Future<void> addReport() async {
+    final Object? added = await _pages.openForResult(
+      AppRoutes.addReport,
+      arguments: _case.caseNumber,
+    );
+    if (added is! String) return;
+    _addedReference = added;
+    _case = _cases.find(_case.caseNumber) ?? _case;
+    notifyListeners();
+  }
 
   /// Figma 6.7 or 6.8 for reports with details; the router shows a
   /// placeholder for the others. A double tap opens one page.
