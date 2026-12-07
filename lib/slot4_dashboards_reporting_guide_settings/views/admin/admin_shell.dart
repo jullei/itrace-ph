@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_type.dart';
+import '../../../slot1_public_access/views/widgets/itrace_logo.dart';
 import '../../controllers/admin_controllers.dart';
 import '../widgets/slot4_colors.dart';
 
@@ -390,8 +391,8 @@ class AdminRail extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Column(
           children: [
-            const Icon(Icons.shield_rounded, color: AppColors.burgundy),
-            const SizedBox(height: 4),
+            const ITraceLogo(size: 40),
+            const SizedBox(height: 6),
             Text(
               isExtended ? 'iTracePH Admin' : 'Admin',
               style: AppType.captionStrong.copyWith(
