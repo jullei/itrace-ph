@@ -45,7 +45,7 @@ class ReviewStep extends StatelessWidget {
           onEdit: () => c.goTo(ReportStep.details),
           children: [
             for (final (String label, String value) in rows)
-              if (value.isNotEmpty) _Row(label: label, value: value),
+              if (value.isNotEmpty) _Row(label: label, value: value, bold: label != 'Description'),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -71,7 +71,7 @@ class ReviewStep extends StatelessWidget {
                   ],
                 ),
               ),
-            if (c.evidenceNote.text.trim().isNotEmpty) _Row(label: 'Note', value: c.evidenceNote.text.trim()),
+            if (c.evidenceNote.text.trim().isNotEmpty) _Row(label: 'Note', value: c.evidenceNote.text.trim(), bold: false),
           ],
         ),
       ],
@@ -109,7 +109,13 @@ class _Card extends StatelessWidget {
                   onTap: onEdit,
                   child: Padding(
                     padding: const EdgeInsets.all(4),
-                    child: Text('Edit', style: AppTextStyles.link.copyWith(color: AppColors.burgundy)),
+                    child: Text(
+                      'Edit',
+                      style: AppTextStyles.link.copyWith(
+                        color: AppColors.deepBurgundy,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -124,10 +130,11 @@ class _Card extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value});
+  const _Row({required this.label, required this.value, this.bold = true});
 
   final String label;
   final String value;
+  final bool bold;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +144,13 @@ class _Row extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: AppTextStyles.small.copyWith(color: AppColors.textMuted)),
-          Text(value, style: AppTextStyles.body.copyWith(color: AppColors.textDark)),
+          Text(
+            value,
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.textDark,
+              fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
         ],
       ),
     );

@@ -55,7 +55,7 @@ class EvidenceStep extends StatelessWidget {
       const SizedBox(width: AppSpacing.sm),
       Expanded(
         child: DashedTile(
-          icon: Icons.picture_as_pdf_outlined,
+          icon: Icons.insert_drive_file_outlined,
           label: 'PDF',
           onTap: controller.choosePdfs,
         ),
@@ -132,7 +132,7 @@ class EvidenceStep extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         option(Icons.image_outlined, 'Photo or screenshot', 'Chats, receipts, profiles', () => _choosePhotoSource(context)),
-        option(Icons.picture_as_pdf_outlined, 'File (PDF)', 'Statements, transaction records', controller.choosePdfs),
+        option(Icons.description_outlined, 'File (PDF)', 'Statements, transaction records', controller.choosePdfs),
         _lock(),
       ],
     );
@@ -204,6 +204,7 @@ class EvidenceStep extends StatelessWidget {
           hint: 'e.g. Payment was sent on Nov 21 at 8:15 PM.',
           maxLines: 3,
           maxLength: 500,
+          showCounter: false,
         ),
         const SizedBox(height: AppSpacing.sm),
         _lock(),
