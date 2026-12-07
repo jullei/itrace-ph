@@ -253,7 +253,7 @@ void main() {
   });
 
   group('Figma 4.22 Log out', () {
-    testWidgets('Cancel stays; Log Out opens Welcome and closes the account', (
+    testWidgets('Cancel stays; Confirm Logout opens Welcome and closes the account', (
       tester,
     ) async {
       await openProfile(tester);
@@ -263,7 +263,7 @@ void main() {
         'Log out?',
         'You will return to the Welcome screen. Your reports stay saved to '
             'your account.',
-        'Log Out',
+        'Confirm Logout',
         'Cancel',
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
@@ -273,7 +273,7 @@ void main() {
       expect(find.byType(ProfileSettingsView), findsOneWidget);
 
       await tapText(tester, 'Log out');
-      await tapText(tester, 'Log Out');
+      await tapText(tester, 'Confirm Logout');
       expect(find.byType(WelcomeView), findsOneWidget);
       expect(find.byType(ProfileSettingsView), findsNothing);
       expect(SignedInReportingUser.current, isNull);
