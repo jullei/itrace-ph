@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/shared/widgets/reporting_bottom_nav.dart';
 import 'package:itraceph/slot1_public_access/models/account.dart';
-import 'package:itraceph/slot4_dashboards_reporting_guide_settings/services/admin_source.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/admin/admin_shell.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/change_password_view.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/personal_information_view.dart';
@@ -13,6 +12,7 @@ import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/widgets
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/widgets/slot4_page.dart';
 
 import 'slot1_test_helpers.dart';
+import 'slot4_fakes.dart';
 
 const AccountProfile gabrielle = AccountProfile(
   name: 'Gabrielle Lim',
@@ -53,7 +53,7 @@ Future<void> tapText(WidgetTester tester, String text) async {
 void main() {
   setUp(() {
     useFreshAccounts();
-    adminSource = DemoAdminSource();
+    useSlot4Fakes();
   });
 
   testWidgets('phones keep the approved layout: bottom bar, no side rail', (

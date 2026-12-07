@@ -9,6 +9,7 @@ import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporti
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 
 import 'slot1_test_helpers.dart';
+import 'slot4_fakes.dart';
 
 /// Links "opened" during a test, and whether opening works.
 final List<Uri> openedLinks = [];
@@ -52,6 +53,7 @@ bool isEnabled(WidgetTester tester, String label) =>
 void main() {
   setUp(() {
     useFreshAccounts();
+    useSlot4Fakes();
     openedLinks.clear();
     linksOpen = true;
     linkOpener = (link) async {

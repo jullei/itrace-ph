@@ -14,9 +14,10 @@ import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/session
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/widgets/profile_parts.dart';
 
 import 'slot1_test_helpers.dart';
+import 'slot4_fakes.dart';
 
-/// The demo Admin data, with a failure switched on where a test needs it.
-class TestAdminSource extends DemoAdminSource {
+/// The test Admin data, with a failure switched on where a test needs it.
+class TestAdminSource extends FakeAdminSource {
   Exception? dashboardError;
 
   @override
@@ -64,6 +65,7 @@ Finder countTile(String label, int? value) => find.byWidgetPredicate(
 void main() {
   setUp(() {
     useFreshAccounts();
+    useSlot4Fakes();
     admin = TestAdminSource();
     adminSource = admin;
   });
