@@ -53,7 +53,9 @@ import '../slot5_incident_management/views/report_detail_view.dart';
 import '../slot5_incident_management/views/personnel_access_view.dart';
 import '../slot5_incident_management/views/personnel_notifications_view.dart';
 import '../slot5_incident_management/views/verify_report_view.dart';
+import '../slot5_incident_management/views/widgets/refresh_gate.dart';
 import '../slot6_access_control_connection_detection/models/evidence_access.dart';
+import '../slot6_access_control_connection_detection/models/incident_case.dart';
 import '../slot6_access_control_connection_detection/models/report_access.dart';
 import '../slot6_access_control_connection_detection/models/report_comparison.dart';
 import '../slot6_access_control_connection_detection/views/case_details_view.dart';
@@ -240,7 +242,7 @@ abstract final class AppRouter {
       case AppRoutes.progressMonitoring:
         return _page(_progressMonitoring(settings.arguments), settings);
       case AppRoutes.relatedIncidents:
-        return _tabPage(const RelatedIncidentsView(), settings);
+        return _tabPage(_relatedIncidents(settings.arguments), settings);
 
       // TODO: Replace these placeholders with the real screens.
       // Figma 5.11 — Personnel Notifications.
@@ -263,12 +265,10 @@ abstract final class AppRouter {
       // suggestions keep a placeholder.
       case AppRoutes.compareReports:
         return _page(_compareReports(settings.arguments), settings);
-      // The only sample case, opened after a link is confirmed.
+      // Opened after a link is confirmed, with the case's number. The sample
+      // has one case, CASE-021.
       case AppRoutes.caseDetails:
-        return _page(
-          CaseDetailsView(incidentCase: incidentCaseSource.find('CASE-021')!),
-          settings,
-        );
+        return _page(_caseDetails(settings.arguments), settings);
       case AppRoutes.addReport:
         return _page(_placeholder(PlaceholderPages.addReport), settings);
       case AppRoutes.reportAccess:
@@ -446,6 +446,40 @@ abstract final class AppRouter {
   }
 
   /// Only suggestions with sample comparison data get the real screen.
+  /// Figma 6.1. With live data it needs the report whose related incidents
+  /// are shown: Slot 5's report page passes its reference. Opened from a tab
+  /// with none, it says how to start.
+  static Widget _relatedIncidents(Object? reference) {
+    final RelatedIncidentsSource source = relatedIncidentsSource;
+    if (source is! HttpRelatedIncidentsSource) {
+      return const RelatedIncidentsView();
+    }
+    final String ref = reference is String ? reference : '';
+    source.reference = ref;
+    return RefreshGate(
+      sources: [source],
+      builder: (_) => RelatedIncidentsView(hasReport: ref.isNotEmpty),
+    );
+  }
+
+  /// Figma 6.6. With live data the case is loaded first.
+  static Widget _caseDetails(Object? arguments) {
+    final String caseNumber = arguments is String ? arguments : 'CASE-021';
+    final IncidentCaseSource source = incidentCaseSource;
+    Widget build() {
+      final IncidentCase? found = source.find(caseNumber);
+      return found == null
+          ? _placeholder(PlaceholderPages.addReport)
+          : CaseDetailsView(incidentCase: found);
+    }
+
+    if (source is! HttpIncidentCaseSource) return build();
+    return RefreshGate(
+      sources: [CaseLoader(source, caseNumber)],
+      builder: (_) => build(),
+    );
+  }
+
   static Widget _compareReports(Object? matchReference) {
     final ReportComparison? comparison = matchReference is String
         ? relatedIncidentsSource.findComparison(matchReference)

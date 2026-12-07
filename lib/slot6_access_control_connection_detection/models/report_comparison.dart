@@ -9,11 +9,16 @@ class ReportComparison {
     required this.confidence,
     required this.fields,
     this.caseNumber,
+    this.isLinkable = false,
   });
 
   /// The case the suggested match is already in, if any. Confirming the
   /// link adds this report to it.
   final String? caseNumber;
+
+  /// True when the backend says the link can be confirmed: into the match's
+  /// existing case, or by starting a new case.
+  final bool isLinkable;
 
   /// The report being checked, for example "ITP-2026-0131".
   final String thisReference;

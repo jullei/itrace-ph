@@ -19,7 +19,11 @@ import 'widgets/undo_banner.dart';
 /// Right after a dismissal it shows Figma 6.5's banner with Undo. After
 /// every suggestion is dismissed it shows Figma's empty state.
 class RelatedIncidentsView extends StatefulWidget {
-  const RelatedIncidentsView({super.key});
+  const RelatedIncidentsView({super.key, this.hasReport = true});
+
+  /// False when the tab is opened without a report (live data only): there
+  /// is nothing to check, so the page says how to start.
+  final bool hasReport;
 
   @override
   State<RelatedIncidentsView> createState() => _RelatedIncidentsViewState();
@@ -36,6 +40,15 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
   String? _revealedFor;
 
   RelatedIncidentsController get controller => _controller!;
+
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _undo() => controller.undo(onError: _showError);
 
   /// The page may still be scrolled to where Compare was tapped, so an
   /// inline banner at the top would be out of sight. Scroll to it once.
@@ -118,7 +131,7 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
                         PersonnelSizes.space12,
                       ),
                       child: PersonnelContentWidth(
-                        child: UndoBanner(onUndo: controller.undo),
+                        child: UndoBanner(onUndo: _undo),
                       ),
                     ),
                 ],
@@ -156,18 +169,32 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
                   _revealInlineBanner(controller.recentlyDismissed!);
                   return UndoBanner(
                     key: _inlineBannerKey,
-                    onUndo: controller.undo,
+                    onUndo: _undo,
                   );
                 },
               ),
               const SizedBox(height: PersonnelSizes.space12),
             ],
-            LinkSummaryCard(
-              headline: controller.headline,
-              check: controller.check,
-            ),
-            const _SuggestionsHeading(),
-            _buildSuggestions(),
+            if (!widget.hasReport)
+              Padding(
+                padding: const EdgeInsets.all(PersonnelSizes.space16),
+                child: Text(
+                  'Open a report and tap Related Incidents to see reports '
+                  'that may be linked to it.',
+                  textAlign: TextAlign.center,
+                  style: PersonnelTextStyles.meta.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              )
+            else ...[
+              LinkSummaryCard(
+                headline: controller.headline,
+                check: controller.check,
+              ),
+              const _SuggestionsHeading(),
+              _buildSuggestions(),
+            ],
           ],
         ),
       ),
