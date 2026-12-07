@@ -6,9 +6,11 @@ import '../../shared/constants/app_text_styles.dart';
 import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../slot6_access_control_connection_detection/services/slot6_live.dart';
 import '../controllers/incident_records_controller.dart';
 import '../models/incident_record.dart';
 import '../services/incident_record_source.dart';
+import 'widgets/action_button.dart';
 import 'widgets/back_to_home_title.dart';
 import 'widgets/refresh_gate.dart';
 import 'widgets/report_list_card.dart';
@@ -79,6 +81,14 @@ class _IncidentRecordsBodyState extends State<_IncidentRecordsBody> {
                   hint: 'Search INC-, ITP- or title',
                   onChanged: _controller.search,
                 ),
+                if (slot6IsLive) ...[
+                  const SizedBox(height: PersonnelSizes.space8),
+                  ActionButton(
+                    label: 'Search reports in all cities',
+                    kind: ActionKind.quiet,
+                    onTap: _controller.openSearchAllCities,
+                  ),
+                ],
                 const SizedBox(height: PersonnelSizes.belowSearch),
                 // Rebuilds when the search changes.
                 ListenableBuilder(
