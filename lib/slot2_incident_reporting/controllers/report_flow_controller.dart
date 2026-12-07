@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../shared/models/report_form_request.dart';
 import '../../shared/utils/app_exception.dart';
 import '../models/report_form_models.dart';
 import '../services/evidence_picker.dart';
@@ -23,10 +24,16 @@ class EvidenceNotice {
 /// friendly messages. Nothing here keeps passwords or OTPs: the description
 /// field warns the user not to type them.
 class ReportFlowController extends ChangeNotifier {
-  ReportFlowController({EvidencePicker? picker})
+  ReportFlowController({EvidencePicker? picker, this.request})
     : picker = picker ?? DeviceEvidencePicker();
 
   final EvidencePicker picker;
+
+  /// What opened the form: a saved draft to continue (Continue Your Draft,
+  /// My Reports > Drafts) or the incident type chosen in the Reporting
+  /// Guide (Final Paper 2.3.3.1, 2.3.4.1, 2.3.4.2.5). Null for a new report.
+  final ReportFormRequest? request;
+  bool _requestApplied = false;
 
   static const int descriptionMin = 20;
   static const int descriptionMax = 1000;
@@ -118,17 +125,90 @@ class ReportFlowController extends ChangeNotifier {
 
   // ---- loading -----------------------------------------------------------
 
+  /// Loads the choices and, the first time, the draft or the chosen type.
+  /// The form shows only after both, so it never flashes empty.
   Future<void> load() async {
     loadError = null;
     _notify();
     try {
-      meta = await Slot2Api.meta();
+      final ReportFormMeta loaded = meta ?? await Slot2Api.meta();
+      if (!_requestApplied) {
+        await _applyRequest(loaded);
+        _requestApplied = true;
+      }
+      meta = loaded;
     } on AppException catch (e) {
       loadError = e.message;
     } catch (_) {
       loadError = 'Something went wrong. Please try again.';
     }
     _notify();
+  }
+
+  Future<void> _applyRequest(ReportFormMeta choices) async {
+    final String? id = request?.draftId;
+    if (id != null && id.isNotEmpty) {
+      _fillFromDraft(await Slot2Api.getDraft(id), choices);
+      return;
+    }
+    // The user can still change the type the guide chose.
+    final String wanted = request?.category?.trim().toLowerCase() ?? '';
+    if (wanted.isEmpty) return;
+    for (final IncidentCategory c in choices.categories) {
+      if (c.name.trim().toLowerCase() == wanted) {
+        categoryId = c.id;
+        return;
+      }
+    }
+  }
+
+  static int? _int(Object? value) =>
+      value is num ? value.toInt() : int.tryParse('${value ?? ''}');
+
+  static String _text(Object? value) => value == null ? '' : '$value';
+
+  /// Puts a saved draft (GET /api/slot2/drafts/:id) back into the form,
+  /// with its files already uploaded.
+  void _fillFromDraft(Map<String, dynamic> json, ReportFormMeta choices) {
+    final Map<String, dynamic> r =
+        (json['report'] as Map?)?.cast<String, dynamic>() ?? const {};
+    draftId = r['report_id'] as String?;
+    categoryId = _int(r['category_id']);
+    categoryOther.text = _text(r['category_other_text']);
+    incidentAt = DateTime.tryParse(_text(r['incident_at']))?.toLocal();
+    description.text = _text(r['description']);
+    cityId = _int(r['city_id']);
+    platform = r['incident_platform'] as String?;
+    platformOther.text = _text(r['platform_other_text']);
+    contact.text = _text(r['suspect_contact_number']);
+    final String wallet = _text(r['ewallet_provider']);
+    if (wallet.isNotEmpty) {
+      if (choices.ewallets.contains(wallet)) {
+        ewallet = wallet;
+      } else {
+        ewallet = 'Other (please specify)';
+        ewalletOther.text = wallet;
+      }
+    }
+    suspectName.text = _text(r['suspect_name']);
+    suspectLink.text = _text(r['suspect_link']);
+    amount.text = _text(r['amount_lost']);
+    evidenceNote.text = _text(r['evidence_note']);
+    for (final Object? file in (json['evidence'] as List?) ?? const []) {
+      final Map<String, dynamic> f = (file! as Map).cast<String, dynamic>();
+      evidence.add(
+        EvidenceItem(
+          localId: _nextLocalId++,
+          name: _text(f['file_name']),
+          type: _text(f['file_type']),
+          sizeBytes: _int(f['file_size_bytes']) ?? 0,
+          state: EvidenceState.uploaded,
+          progress: 1,
+          serverId: f['evidence_id'] as String?,
+        ),
+      );
+    }
+    evidenceStarted = evidence.isNotEmpty;
   }
 
   // ---- step 1 ------------------------------------------------------------

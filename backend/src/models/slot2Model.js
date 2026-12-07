@@ -1,13 +1,11 @@
 // Slot 2 model: all SQL for drafts, evidence and submit. The database triggers own the rules
 // (reference number, title from description, evidence only while draft); we map their errors.
-const fs = require('fs/promises');
-const path = require('path');
+// Files are kept by ../evidenceStorage (Supabase Storage on the hosted backend).
 const crypto = require('crypto');
 const { query, withUser } = require('../config/db');
 const { HttpError } = require('../errors');
 const rules = require('../slot2Rules');
-
-const STORAGE_DIR = process.env.SLOT2_STORAGE_DIR || path.join(__dirname, '..', '..', 'storage');
+const storage = require('../evidenceStorage');
 
 const REPORT_COLS = `r.report_id, r.reference_no, r.status, r.title, r.category_id, cat.name AS category,
   r.category_other_text, r.incident_at, r.description, r.city_id, ci.name AS city, r.incident_platform,
@@ -99,7 +97,7 @@ async function deleteDraft(reporter, id) {
     await db.query('DELETE FROM reports WHERE report_id = $1 AND reporter_id = $2 AND status = $3', [id, reporter.id, 'draft']);
     return files.rows.map((r) => r.storage_key);
   });
-  await Promise.all(keys.map((k) => fs.rm(path.join(STORAGE_DIR, k), { force: true })));
+  await storage.remove(keys);
 }
 
 // Stores one uploaded file (raw bytes) for a draft.
@@ -109,14 +107,14 @@ async function addEvidence(reporter, id, fileName, buf) {
   const kind = rules.sniffType(buf);
   if (!kind) throw new HttpError(415, 'unsupported_file', { message: 'Only PNG, JPG/JPEG and PDF files are accepted.' });
   const name = rules.safeName(fileName);
-  const key = `${id}/${crypto.randomUUID()}.${kind.ext}`;
+  // In the reporter's own folder of the evidence bucket, as the bucket's access rules expect.
+  const key = `${reporter.id}/${id}/${crypto.randomUUID()}.${kind.ext}`;
   return withUser(reporter.id, async (db) => {
     await ownDraft(db, reporter, id);
     const dup = await db.query(
       'SELECT 1 FROM evidence_files WHERE report_id = $1 AND file_name = $2 AND file_size_bytes = $3', [id, name, buf.length]);
     if (dup.rows.length) throw new HttpError(409, 'duplicate_file', { message: 'This file is already in your list, so it was not added again.' });
-    await fs.mkdir(path.join(STORAGE_DIR, id), { recursive: true });
-    await fs.writeFile(path.join(STORAGE_DIR, key), buf);
+    await storage.save(key, buf, kind.type);
     try {
       const { rows } = await db.query(
         `INSERT INTO evidence_files (report_id, file_name, file_type, file_size_bytes, storage_key, uploaded_by)
@@ -124,7 +122,7 @@ async function addEvidence(reporter, id, fileName, buf) {
         [id, name, kind.type, buf.length, key, reporter.id]);
       return rows[0];
     } catch (err) {
-      await fs.rm(path.join(STORAGE_DIR, key), { force: true });
+      await storage.remove([key]);
       throw err;
     }
   });
@@ -138,7 +136,7 @@ async function removeEvidence(reporter, id, evidenceId) {
     if (rows.length === 0) throw new HttpError(404, 'not_found');
     return rows[0].storage_key;
   });
-  await fs.rm(path.join(STORAGE_DIR, key), { force: true });
+  await storage.remove([key]);
 }
 
 // Re-checks every required field on the server, then turns the draft into a Submitted report.

@@ -61,6 +61,9 @@ class HttpNotificationSource
   }
 }
 
-/// The source the app uses. Replace this one line to use a backend
-/// (HttpNotificationSource).
-const NotificationSource notificationSource = SampleNotificationSource();
+/// The source the app uses: the backend when the app is run with
+/// SLOT5_API_URL (env/supabase.json), the sample otherwise (tests).
+const NotificationSource notificationSource =
+    bool.hasEnvironment('SLOT5_API_URL')
+    ? HttpNotificationSource()
+    : SampleNotificationSource();
