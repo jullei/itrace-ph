@@ -93,8 +93,8 @@ void main() {
     expect(find.byType(EvidenceZoomView), findsOneWidget);
     expect(find.byType(InteractiveViewer), findsOneWidget);
 
-    // Close returns to the preview.
-    await tester.pageBack();
+    // The X returns to the preview (a full-screen page shows a close button).
+    await tester.tap(find.byType(CloseButton));
     await tester.pumpAndSettle();
     expect(find.byType(EvidenceZoomView), findsNothing);
     expect(find.text('Download'), findsOneWidget);
