@@ -12,8 +12,8 @@ import '../services/incident_case_source.dart';
 class AddReportController extends ChangeNotifier {
   AddReportController(
     this.caseNumber, {
-    AddReportSource source = const AddReportSource(),
-  }) : _source = source;
+    this._source = const AddReportSource(),
+  });
 
   final String caseNumber;
   final AddReportSource _source;
