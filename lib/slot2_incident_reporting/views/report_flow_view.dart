@@ -6,6 +6,7 @@ import '../../shared/constants/app_spacing.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
+import '../../shared/models/report_form_request.dart';
 import '../../shared/models/reporter_tab.dart';
 import '../../shared/utils/reporter_tabs.dart';
 import '../../shared/widgets/page_top_bar.dart';
@@ -21,19 +22,26 @@ import 'widgets/flow_widgets.dart';
 /// Slot 2: Report an Incident. One screen that moves through the three
 /// steps (Incident details, Evidence, Review), then Report submitted or
 /// "We couldn't submit your report". Open it with
-/// `Navigator.pushNamed(context, AppRoutes.reportIncident)`.
+/// `Navigator.pushNamed(context, AppRoutes.reportForm)`, with a
+/// [ReportFormRequest] to continue a draft or to pre-select a type.
 class ReportFlowView extends StatefulWidget {
-  const ReportFlowView({super.key, this.picker});
+  const ReportFlowView({super.key, this.picker, this.request});
 
   /// Replaceable in tests.
   final EvidencePicker? picker;
+
+  /// The draft to continue or the type to pre-select; null for a new report.
+  final ReportFormRequest? request;
 
   @override
   State<ReportFlowView> createState() => _ReportFlowViewState();
 }
 
 class _ReportFlowViewState extends State<ReportFlowView> {
-  late final ReportFlowController _c = ReportFlowController(picker: widget.picker);
+  late final ReportFlowController _c = ReportFlowController(
+    picker: widget.picker,
+    request: widget.request,
+  );
   bool _sheetOpen = false;
 
   @override
