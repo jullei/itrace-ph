@@ -55,10 +55,8 @@ class _ReporterNotificationsViewState extends State<ReporterNotificationsView> {
               ),
             )
           : null,
-      bottomNavigationBar: ReporterBottomNav(
-        selected: ReporterTab.home,
-        onSelect: c.openTab,
-      ),
+      navSelected: ReporterTab.home,
+      onNavSelect: c.openTab,
       child: _body(),
     ),
   );
@@ -94,11 +92,11 @@ class _ReporterNotificationsViewState extends State<ReporterNotificationsView> {
                 message: ReporterNotificationsController.unableToMarkReadMessage,
               ),
             ),
-          for (final ReporterNotification n in c.notifications)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _card(n),
-            ),
+          // One column on phones, two from 700 px up.
+          TrackingResponsiveColumns(
+            spacing: 10,
+            children: [for (final ReporterNotification n in c.notifications) _card(n)],
+          ),
         ],
       ),
     );

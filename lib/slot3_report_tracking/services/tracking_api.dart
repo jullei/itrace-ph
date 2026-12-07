@@ -10,6 +10,10 @@ class TrackingApi {
     'SLOT5_API_URL',
     defaultValue: 'http://localhost:3000',
   );
+  /// True when the app was started with --dart-define-from-file=env/supabase.json
+  /// (it carries SLOT5_API_URL). Then Slot 3 reads and writes live data;
+  /// otherwise the Sample sources keep the screens working offline.
+  static const bool isLive = bool.hasEnvironment('SLOT5_API_URL');
   static http.Client client = http.Client();
   static Future<Map<String, dynamic>> get(
     String path, {
