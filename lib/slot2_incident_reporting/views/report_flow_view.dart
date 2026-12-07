@@ -310,13 +310,8 @@ class _ReportFlowViewState extends State<ReportFlowView> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.4),
         child: SingleChildScrollView(
-          // Buttons stay at button width, on the right, on wide windows.
-          child: wide
-              ? Align(
-                  alignment: Alignment.centerRight,
-                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 360), child: column),
-                )
-              : column,
+          // Full width of the form column on every screen size.
+          child: column,
         ),
       ),
     );
