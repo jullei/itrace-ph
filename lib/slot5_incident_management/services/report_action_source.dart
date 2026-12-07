@@ -226,7 +226,11 @@ class HttpReportActionSource implements ReportActionSource {
   }
 }
 
-/// The source the app uses. Replace this one line to use the backend
-/// (HttpReportActionSource). With the Sample source the Verify screen stays
-/// a demonstration and the other action screens stay placeholders.
-const ReportActionSource reportActionSource = SampleReportActionSource();
+/// The source the app uses: the backend when the app is run with
+/// SLOT5_API_URL (env/supabase.json), the sample otherwise (tests). With the
+/// Sample source the Verify screen stays a demonstration and the other
+/// action screens stay placeholders.
+const ReportActionSource reportActionSource =
+    bool.hasEnvironment('SLOT5_API_URL')
+    ? HttpReportActionSource()
+    : SampleReportActionSource();

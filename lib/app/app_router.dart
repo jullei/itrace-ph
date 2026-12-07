@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../shared/constants/app_motion.dart';
+import '../shared/models/report_form_request.dart';
 import '../shared/widgets/error_view.dart';
 import '../shared/widgets/route_placeholder.dart';
 import '../slot1_public_access/models/account.dart';
@@ -295,10 +296,11 @@ abstract final class AppRouter {
         return _page(_evidenceList(settings.arguments), settings);
       case AppRoutes.reportOutcome:
         return _page(_reportOutcome(settings.arguments), settings);
-      // Referenced by Slot 3; the Slot 2 report form is not in this project yet.
+      // Slot 2's form. The dashboard and the guide send a ReportFormRequest;
+      // My Reports sends a draft's id.
       case AppRoutes.reportForm:
         return _page(
-          const ReportFlowView(),
+          ReportFlowView(request: _reportFormRequest(settings.arguments)),
           settings,
         );
 
@@ -312,6 +314,15 @@ abstract final class AppRouter {
         );
     }
   }
+
+  static ReportFormRequest? _reportFormRequest(Object? argument) =>
+      switch (argument) {
+        ReportFormRequest request => request,
+        String draftId when draftId.isNotEmpty => ReportFormRequest(
+          draftId: draftId,
+        ),
+        _ => null,
+      };
 
   static Widget _reportTimeline(Object? argument) {
     if (argument is! String || argument.isEmpty) {

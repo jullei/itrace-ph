@@ -59,6 +59,8 @@ class HttpDashboardSource implements DashboardSource, Refreshable {
   }
 }
 
-/// The source the app uses. Replace this one line to use a backend
-/// (HttpDashboardSource).
-const DashboardSource dashboardSource = SampleDashboardSource();
+/// The source the app uses: the backend when the app is run with
+/// SLOT5_API_URL (env/supabase.json), the sample otherwise (tests).
+const DashboardSource dashboardSource = bool.hasEnvironment('SLOT5_API_URL')
+    ? HttpDashboardSource()
+    : SampleDashboardSource();

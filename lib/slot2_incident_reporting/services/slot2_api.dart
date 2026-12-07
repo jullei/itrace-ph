@@ -61,6 +61,12 @@ class Slot2Api {
     return (json['report']! as Map<String, dynamic>)['report_id']! as String;
   }
 
+  /// One of the user's own drafts: `report` (the saved fields) and
+  /// `evidence` (its files). 404 when it is not theirs; 409 when it was
+  /// submitted in the meantime.
+  static Future<Map<String, dynamic>> getDraft(String id) =>
+      _json('GET', '/drafts/$id');
+
   static Future<void> deleteDraft(String id) =>
       _json('DELETE', '/drafts/$id');
 
