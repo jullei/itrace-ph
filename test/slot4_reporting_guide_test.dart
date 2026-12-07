@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_routes.dart';
 import 'package:itraceph/shared/models/report_form_request.dart';
 import 'package:itraceph/shared/widgets/reporting_bottom_nav.dart';
-import 'package:itraceph/shared/widgets/route_placeholder.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/models/guide_content.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/services/link_opener.dart';
 import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_guide_view.dart';
@@ -263,9 +262,14 @@ void main() {
     }
 
     await tapText(tester, 'Start a Report');
-    final RouteSettings form = ModalRoute.of(
-      tester.element(find.byType(RoutePlaceholder)),
-    )!.settings;
+    Route<dynamic>? top;
+    tester.state<NavigatorState>(find.byType(Navigator).first).popUntil((
+      route,
+    ) {
+      top = route;
+      return true;
+    });
+    final RouteSettings form = top!.settings;
     expect(form.name, AppRoutes.reportForm);
     expect(
       form.arguments,

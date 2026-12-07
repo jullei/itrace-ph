@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:itraceph/app/app_router.dart';
 import 'package:itraceph/app/app_routes.dart';
+import 'package:itraceph/app/app_theme.dart';
 import 'package:itraceph/shared/models/report_form_request.dart';
 import 'package:itraceph/shared/models/report_status.dart';
 import 'package:itraceph/shared/widgets/reporting_bottom_nav.dart';
-import 'package:itraceph/shared/widgets/route_placeholder.dart';
 import 'package:itraceph/slot1_public_access/models/account.dart';
 import 'package:itraceph/slot1_public_access/views/explore_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
@@ -60,12 +61,58 @@ Future<void> openDashboard(
   textScale: textScale,
 );
 
-/// The name of the page on top and what it was opened with.
+/// The dashboard as in [openDashboard], with a stand-in page in place of
+/// Slot 3's Status Timeline. The stand-in keeps the route's name and
+/// arguments, so [topRoute] still shows which report Slot 4 opened.
+///
+/// Slot 3's own header ("ITP-2026-0118" next to "Needs More Information")
+/// is wider than the test font allows at any window size. That screen
+/// belongs to Slot 3 and is reported to its owner.
+Future<void> openDashboardWithStandInTimeline(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  Route<dynamic> route(RouteSettings settings) =>
+      settings.name == AppRoutes.reportTimeline
+      ? MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const Scaffold(body: Text('Status Timeline')),
+        )
+      : AppRouter.onGenerateRoute(settings);
+
+  const List<String> routes = [
+    AppRoutes.welcome,
+    AppRoutes.login,
+    AppRoutes.reportingUserDashboard,
+  ];
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      onGenerateRoute: route,
+      onGenerateInitialRoutes: (_) => [
+        for (int i = 0; i < routes.length; i++)
+          route(
+            RouteSettings(
+              name: routes[i],
+              arguments: i == routes.length - 1 ? gabrielle : null,
+            ),
+          ),
+      ],
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// The name of the page on top and what it was opened with, whichever
+/// screen it shows (another slot's screen or a placeholder).
 (String?, Object?) topRoute(WidgetTester tester) {
-  final RouteSettings settings = ModalRoute.of(
-    tester.element(find.byType(RoutePlaceholder)),
-  )!.settings;
-  return (settings.name, settings.arguments);
+  Route<dynamic>? top;
+  tester.state<NavigatorState>(find.byType(Navigator).first).popUntil((route) {
+    top = route;
+    return true;
+  });
+  return (top?.settings.name, top?.settings.arguments);
 }
 
 Future<void> tapText(WidgetTester tester, String text) async {
@@ -239,17 +286,17 @@ void main() {
     testWidgets('Action needed and Recent activity open the Status Timeline', (
       tester,
     ) async {
-      await openDashboard(tester);
+      await openDashboardWithStandInTimeline(tester);
       await tapText(tester, 'Action needed');
       expect(topRoute(tester), (
-        AppRoutes.statusTimeline,
+        AppRoutes.reportTimeline,
         'sample-report-0118',
       ));
       await back(tester);
 
       await tapText(tester, 'GCash phishing link');
       expect(topRoute(tester), (
-        AppRoutes.statusTimeline,
+        AppRoutes.reportTimeline,
         'sample-report-0118',
       ));
     });
@@ -279,7 +326,7 @@ void main() {
       expect(find.text('99+'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Notifications, 99+ unread'));
       await tester.pumpAndSettle();
-      expect(topRoute(tester).$1, AppRoutes.reportingNotifications);
+      expect(topRoute(tester).$1, AppRoutes.reporterNotifications);
     });
 
     testWidgets('Shortcuts and See all open their screens', (tester) async {
