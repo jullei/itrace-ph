@@ -7,12 +7,16 @@ class EvidenceRecord {
     required this.fileName,
     required this.kind,
     required this.sizeBytes,
+    this.storageKey,
   });
 
   /// For example "screenshot-1.png".
   final String fileName;
   final EvidenceKind kind;
   final int sizeBytes;
+
+  /// Where the real file is kept in Storage. Null for sample files.
+  final String? storageKey;
 
   /// For example "1.2 MB" or "980 KB", in decimal units as Figma shows.
   String get sizeLabel {
