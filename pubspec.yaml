@@ -41,6 +41,8 @@ dependencies:
   # Accounts and log in (Slot 1), see supabase/README.md.
   supabase_flutter: ^2.13.0
   file_picker: ^13.5.0
+  image_picker: ^1.2.4
+  app_settings: ^9.1.0
 
 dev_dependencies:
   flutter_test:

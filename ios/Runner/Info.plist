@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>iTrace PH uses the camera so you can take a photo as evidence for your report.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>iTrace PH needs your photos so you can attach screenshots or receipts as evidence.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
