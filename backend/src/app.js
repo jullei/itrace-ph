@@ -1,6 +1,7 @@
 const express = require('express');
 const routes = require('./routes');
 const reporterRoutes = require('./routes/reporter');
+const slot6Routes = require('./routes/slot6Routes');
 const { HttpError, mapDbError } = require('./errors');
 
 const app = express();
@@ -27,6 +28,7 @@ app.use(express.json());
 app.get('/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/slot5', routes);
 app.use('/api/reporter', reporterRoutes);
+app.use('/api/slot6', slot6Routes);
 
 app.use((err, _req, res, _next) => {
   if (err instanceof HttpError) return res.status(err.status).json({ error: err.code, ...err.extra });
