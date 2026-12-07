@@ -84,7 +84,7 @@ Add Officer page (Slot 4) is built, it replaces this for officers.
 | Account created only after the code is verified | `trg_auth_user_sync` on `auth.users` |
 | Registration fields checked on the server (names, 18+, 11-digit mobile, city, privacy terms) | `fn_registration_city`, run at sign-up |
 | "Already registered" / "restricted" email | `account_email_status` |
-| 3 wrong passwords → 15-minute lock; checked before the password | `account_sign_in_check`, `account_record_failed_sign_in`, `account_record_sign_in` |
+| 3 wrong tries (wrong password, or an email with no account) → 15-minute lock; checked before the password | `account_sign_in_check`, `account_record_failed_sign_in`, `account_record_sign_in`, table `unregistered_login_attempts` |
 | Suspended accounts refused | `account_record_sign_in`, and `fn_account_usable()` in every access rule |
 | Role decides the dashboard | `users.role`, returned by `account_record_sign_in`. Set when the account is created (Create Account → Reporting User; the Admin → officers), never read from the email's text |
 | The signed-in person's own name, initials and email on their screens | `account_record_sign_in` also returns the name (first name + surname, or the full name the Admin entered), email and city; the app makes the initials (Abby Chu → AC) |
@@ -396,6 +396,9 @@ SELECT r.report_id, o.user_id, TRUE, TRUE, TRUE, TRUE, TRUE
   Auth directly (not through the app) is limited by Supabase Auth's own
   rate limits instead. As with any lockout rule, entering wrong passwords
   for someone else's email locks that account for 15 minutes.
+* An email with no account locks the same way after 3 failed tries
+  (`unregistered_login_attempts`), so the Log In answers alone do not show
+  which emails are registered.
 * The email check tells the Create Account and Forgot Password pages
   whether an email is registered or restricted, as the paper requires;
   this also lets anyone learn whether an email has an account.
