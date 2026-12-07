@@ -5,10 +5,15 @@ import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
 import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/constants/personnel_text_styles.dart';
+import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
+import '../../shared/widgets/responsive_grid.dart';
 import '../../slot5_incident_management/views/widgets/action_button.dart';
 import '../../slot5_incident_management/views/widgets/action_error_banner.dart';
+import '../../slot5_incident_management/views/widgets/report_filter_chip.dart';
+import '../../slot5_incident_management/views/widgets/report_search_field.dart';
 import '../../slot5_incident_management/views/widgets/shadow_card.dart';
 import '../controllers/search_reports_controller.dart';
 import '../models/search_result.dart';
@@ -30,7 +35,6 @@ class SearchReportsView extends StatefulWidget {
 
 class _SearchReportsViewState extends State<SearchReportsView> {
   SearchReportsController? _controller;
-  final TextEditingController _text = TextEditingController();
 
   SearchReportsController get controller => _controller!;
 
@@ -43,27 +47,29 @@ class _SearchReportsViewState extends State<SearchReportsView> {
 
   @override
   void dispose() {
-    _text.dispose();
     if (widget.controller == null) _controller?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final OutlineInputBorder border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(PersonnelSizes.controlRadius),
-      borderSide: const BorderSide(color: AppColors.textMuted, width: 1.2),
-    );
-    return Scaffold(
+    // Part of Records: the rail (wider windows) or the bottom bar (phones)
+    // shows Records, which returns to the list.
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.records,
+      isSelectedTappable: true,
+      onSelect: controller.openTab,
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            8,
+            PersonnelContentWidth.topPaddingOf(context, phone: 8),
             AppConstants.personnelPadding,
             16,
           ),
           child: PersonnelContentWidth(
+            wide: true,
             child: ListenableBuilder(
               listenable: controller,
               builder: (context, _) => Column(
@@ -81,49 +87,27 @@ class _SearchReportsViewState extends State<SearchReportsView> {
                       color: AppColors.textMuted,
                     ),
                   ),
+                  // The same search box and chips as Incident Reports.
                   Semantics(
                     label: 'Search reports',
-                    child: TextField(
-                      controller: _text,
+                    child: ReportSearchField(
+                      hint: controller.field.hint,
                       onChanged: controller.search,
-                      textInputAction: TextInputAction.search,
-                      style: AppTextStyles.description.copyWith(
-                        color: AppColors.textDark,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: controller.field.hint,
-                        hintStyle: PersonnelTextStyles.meta.copyWith(
-                          color: AppColors.textMuted,
-                        ),
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        filled: true,
-                        fillColor: AppColors.pureWhite,
-                        border: border,
-                        enabledBorder: border,
-                        focusedBorder: border.copyWith(
-                          borderSide: const BorderSide(
-                            color: AppColors.burgundy,
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
                     ),
                   ),
-                  // No check mark, so the selected chip is not wider than
-                  // the others. Equal gaps in both directions keep the rows
-                  // lined up on the left edge.
+                  // The Incident Reports chips. They wrap onto a second
+                  // line when the page is narrow, so every choice stays in
+                  // view; each chip is only as wide as its label.
                   Wrap(
-                    spacing: PersonnelSizes.space8,
-                    runSpacing: PersonnelSizes.space8,
+                    spacing: 6,
                     children: [
                       for (final SearchField f in SearchField.values)
-                        ChoiceChip(
-                          label: Text(f.label),
-                          selected: controller.field == f,
-                          showCheckmark: false,
-                          materialTapTargetSize:
-                              MaterialTapTargetSize.shrinkWrap,
-                          onSelected: (_) => controller.setField(f),
+                        IntrinsicWidth(
+                          child: ReportFilterChip(
+                            label: f.label,
+                            isSelected: controller.field == f,
+                            onTap: () => controller.setField(f),
+                          ),
                         ),
                     ],
                   ),
@@ -147,12 +131,18 @@ class _SearchReportsViewState extends State<SearchReportsView> {
                         color: AppColors.textMuted,
                       ),
                     ),
-                  if (!controller.isLoading)
-                    for (final SearchResult r in controller.results)
-                      _ResultCard(
-                        result: r,
-                        onOpen: () => controller.openReport(r),
-                      ),
+                  if (!controller.isLoading && controller.results.isNotEmpty)
+                    ResponsiveGrid(
+                      spacing: PersonnelSizes.space12,
+                      minItemWidth: 360,
+                      children: [
+                        for (final SearchResult r in controller.results)
+                          _ResultCard(
+                            result: r,
+                            onOpen: () => controller.openReport(r),
+                          ),
+                      ],
+                    ),
                 ],
               ),
             ),

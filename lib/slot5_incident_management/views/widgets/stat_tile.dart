@@ -21,11 +21,21 @@ class StatGrid extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double twoPerRow = (constraints.maxWidth - _gap) / 2;
-        final bool fitsTwo = counts.every(
-          (count) => StatTile.fitsStacked(count, twoPerRow, scaler),
-        );
-        final int perRow = fitsTwo ? 2 : 1;
+        // Three per row on a wider page (tablets, browsers), two on
+        // phones, one when even two would not fit the text.
+        bool fits(int perRow) {
+          final double width =
+              (constraints.maxWidth - _gap * (perRow - 1)) / perRow;
+          return counts.every(
+            (count) => StatTile.fitsStacked(count, width, scaler),
+          );
+        }
+
+        final int perRow = constraints.maxWidth >= 720 && fits(3)
+            ? 3
+            : fits(2)
+            ? 2
+            : 1;
 
         return Column(
           spacing: _gap,

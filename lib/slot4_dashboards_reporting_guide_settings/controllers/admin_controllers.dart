@@ -51,12 +51,23 @@ class AdminTabs {
 /// Ends the Admin's session: Log out (Figma 4.42) and an expired session
 /// (Figma 4.43). Either way the Admin screens close, so Back cannot
 /// reopen them.
+///
+/// Every Admin screen has its own [AdminSessionEnd], but a session ends only
+/// once. Log out closes the Admin Dashboard underneath too, and the
+/// Dashboard reloads as the tab above it closes; signed out by then, it was
+/// told "not signed in" and opened Session expired over the Log In page.
 class AdminSessionEnd {
-  AdminSessionEnd(this._navigator, {this._accounts});
+  AdminSessionEnd(this._navigator, {this._accounts}) : _session = _ended;
 
   final NavigatorState _navigator;
   final AccountService? _accounts;
-  bool _isEnding = false;
+
+  /// How many Admin sessions have ended in this app run.
+  static int _ended = 0;
+
+  /// The value of [_ended] when this screen opened: when it has changed,
+  /// this screen's session has already ended.
+  final int _session;
 
   /// Confirm Logout: ends the session and opens the Log In Page.
   Future<void> logOut() async {
@@ -74,9 +85,11 @@ class AdminSessionEnd {
       ..pushNamed(AppRoutes.sessionExpired);
   }
 
+  /// Signs out. False when this session has already ended (a second tap,
+  /// or another Admin screen ended it).
   Future<bool> _end() async {
-    if (_isEnding) return false;
-    _isEnding = true;
+    if (_session != _ended) return false;
+    _ended++;
     try {
       await (_accounts ?? accountService).logOut();
     } catch (_) {
