@@ -215,6 +215,7 @@ class AddMoreEvidenceController extends TrackingController {
     try {
       final staged = await _source.stageFile(
         attached.file,
+        reportId: reportId,
         onProgress: (double value) => _update(
           attached.id,
           (f) => f.copyWith(progress: value.clamp(0.0, 1.0).toDouble()),

@@ -87,7 +87,9 @@ class HttpReportListSource implements ReportListSource {
   }
 }
 
-final ReportListSource reportListSource = SampleReportListSource();
+final ReportListSource reportListSource = TrackingApi.isLive
+    ? HttpReportListSource()
+    : SampleReportListSource();
 final List<TrackedReport> _sampleReports = [
   TrackedReport(
     id: 'sample-r1',
