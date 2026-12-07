@@ -6,6 +6,8 @@ import '../../shared/constants/app_spacing.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/error_view.dart';
 import '../../shared/widgets/loading_view.dart';
+import '../../shared/models/reporter_tab.dart';
+import '../../shared/utils/reporter_tabs.dart';
 import '../../shared/widgets/page_top_bar.dart';
 import '../controllers/report_flow_controller.dart';
 import '../services/evidence_picker.dart';
@@ -99,7 +101,29 @@ class _ReportFlowViewState extends State<ReportFlowView> {
     await _leave();
   }
 
-  /// Home tab: leave the flow, offering to keep the draft.
+  /// Bottom tabs: same switching as Slot 3 (ReporterTabs). If something was
+  /// typed, ask first whether to keep it as a draft.
+  Future<void> _openTab(ReporterTab tab) async {
+    final NavigatorState nav = Navigator.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    if (!_c.isEmptyForm) {
+      final bool? save = await confirmLeave(context);
+      if (save == null) return;
+      if (save) {
+        if (!await _c.saveAsDraft()) {
+          if (_c.submitError != null) messenger.showSnackBar(SnackBar(content: Text(_c.submitError!)));
+          return;
+        }
+        messenger.showSnackBar(const SnackBar(content: Text('Draft saved.')));
+      } else {
+        await _c.discard();
+      }
+    }
+    if (!mounted) return;
+    ReporterTabs(nav).open(tab);
+  }
+
+  /// Leave the flow, offering to keep the draft.
   Future<void> _leave() async {
     final NavigatorState nav = Navigator.of(context);
     if (_c.isEmptyForm) {
@@ -130,7 +154,7 @@ class _ReportFlowViewState extends State<ReportFlowView> {
           },
           child: Scaffold(
             backgroundColor: AppColors.background,
-            bottomNavigationBar: ReportBottomNav(onHome: _leave),
+            bottomNavigationBar: ReportBottomNav(onSelect: _openTab),
             body: SafeArea(
               child: Center(
                 child: ConstrainedBox(
@@ -248,7 +272,9 @@ class _ReportFlowViewState extends State<ReportFlowView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           ...buttons,
-          LinkButton(label: 'Save as draft', onPressed: _c.isBusy ? null : _saveDraftAndClose),
+          // The wireframe shows "Save as draft" only on Details and Review.
+          if (_c.step == ReportStep.details || _c.step == ReportStep.review)
+            LinkButton(label: 'Save as draft', onPressed: _c.isBusy ? null : _saveDraftAndClose),
         ],
       ),
     );

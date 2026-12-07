@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_text_styles.dart';
+import '../../../shared/models/reporter_tab.dart';
 
 /// "Step 1 of 3 · Incident details" with the three-segment progress bar.
 class StepHeader extends StatelessWidget {
@@ -129,6 +130,7 @@ class FormInput extends StatelessWidget {
     this.optional = false,
     this.maxLines = 1,
     this.maxLength,
+    this.showCounter = true,
     this.keyboardType,
     this.prefix,
     this.helper,
@@ -144,6 +146,7 @@ class FormInput extends StatelessWidget {
   final bool optional;
   final int maxLines;
   final int? maxLength;
+  final bool showCounter;
   final TextInputType? keyboardType;
   final String? prefix;
   final String? helper;
@@ -172,7 +175,7 @@ class FormInput extends StatelessWidget {
             decoration: _decoration(hint: hint, hasError: error != null, prefix: prefix),
           ),
         ),
-        if (maxLength != null)
+        if (maxLength != null && showCounter)
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Align(
@@ -318,22 +321,23 @@ class FileBadge extends StatelessWidget {
 }
 
 /// The bottom tab bar shown on every screen of the wireframe (Home is active).
-/// Only Home is wired up; My Reports, Guide and Profile belong to other slots.
+/// Tapping a tab calls [onSelect]; the caller switches tabs (see ReporterTabs).
 class ReportBottomNav extends StatelessWidget {
-  const ReportBottomNav({super.key, required this.onHome});
+  const ReportBottomNav({super.key, required this.onSelect});
 
-  final VoidCallback onHome;
+  final ValueChanged<ReporterTab> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    Widget item(IconData icon, String label, {bool active = false, VoidCallback? onTap}) {
+    Widget item(IconData icon, ReporterTab tab, {bool active = false}) {
+      final String label = tab.label;
       return Expanded(
         child: Semantics(
           button: true,
           selected: active,
           label: label,
           child: InkWell(
-            onTap: onTap,
+            onTap: () => onSelect(tab),
             borderRadius: BorderRadius.circular(14),
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 6),
@@ -370,10 +374,10 @@ class ReportBottomNav extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
           child: Row(
             children: [
-              item(Icons.home_outlined, 'Home', active: true, onTap: onHome),
-              item(Icons.format_list_bulleted, 'My Reports'),
-              item(Icons.menu_book_outlined, 'Guide'),
-              item(Icons.person_outline, 'Profile'),
+              item(Icons.home_outlined, ReporterTab.home, active: true),
+              item(Icons.format_list_bulleted, ReporterTab.myReports),
+              item(Icons.import_contacts_outlined, ReporterTab.guide),
+              item(Icons.person_outline, ReporterTab.profile),
             ],
           ),
         ),

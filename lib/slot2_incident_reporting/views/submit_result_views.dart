@@ -4,6 +4,7 @@ import '../../app/app_routes.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_text_styles.dart';
+import '../../shared/utils/reporter_tabs.dart';
 import '../../shared/widgets/app_button.dart';
 import '../controllers/report_flow_controller.dart';
 import '../models/report_form_models.dart';
@@ -113,7 +114,9 @@ class ReportSubmittedView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      bottomNavigationBar: ReportBottomNav(onHome: () => _home(context)),
+      bottomNavigationBar: ReportBottomNav(
+        onSelect: (tab) => ReporterTabs(Navigator.of(context)).open(tab),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
