@@ -5,6 +5,7 @@ import '../../../shared/constants/app_spacing.dart';
 import '../../../shared/constants/app_type.dart';
 import '../../../shared/widgets/reporting_bottom_nav.dart';
 import '../../../slot1_public_access/views/widgets/auth_page.dart';
+import '../../../slot1_public_access/views/widgets/itrace_logo.dart';
 import 'slot4_colors.dart';
 
 /// Window widths where the Slot 4 screens change layout (Flutter's adaptive
@@ -240,10 +241,15 @@ class ReportingRail extends StatelessWidget {
     super.key,
     required this.selectedTab,
     required this.onSelected,
+    this.isSelectedTappable = false,
   });
 
   final ReportingTab? selectedTab;
   final ValueChanged<ReportingTab> onSelected;
+
+  /// Tapping the highlighted tab still calls [onSelected] (the report form
+  /// uses this so Home can ask about saving a draft).
+  final bool isSelectedTappable;
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +265,7 @@ class ReportingRail extends StatelessWidget {
       selectedIndex: selectedTab?.index,
       onDestinationSelected: (i) {
         final ReportingTab tab = ReportingTab.values[i];
-        if (tab != selectedTab) onSelected(tab);
+        if (isSelectedTappable || tab != selectedTab) onSelected(tab);
       },
       selectedIconTheme: const IconThemeData(color: AppColors.burgundy),
       unselectedIconTheme: const IconThemeData(color: AppColors.textMuted),
@@ -274,8 +280,8 @@ class ReportingRail extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Column(
           children: [
-            const Icon(Icons.shield_rounded, color: AppColors.burgundy),
-            const SizedBox(height: 4),
+            const ITraceLogo(size: 40),
+            const SizedBox(height: 6),
             Text(
               'iTracePH',
               style: AppType.captionStrong.copyWith(
