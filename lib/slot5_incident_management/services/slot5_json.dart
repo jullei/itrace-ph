@@ -110,6 +110,10 @@ class Slot5Json {
             type: (e['file_type'] as String?) ?? '',
             uploadedLabel: dateLabel(e['uploaded_at']),
             addedAfterRequest: e['added_after_request'] == true,
+            storageKey: e['storage_key'] is String &&
+                    (e['storage_key'] as String).isNotEmpty
+                ? e['storage_key'] as String
+                : null,
           ),
     ];
     final String platform =

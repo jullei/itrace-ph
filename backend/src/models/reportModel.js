@@ -57,11 +57,11 @@ async function details(officer, reportId) {
     );
     if (rows.length === 0) return null;
     if (rows[0].city_id !== officer.cityId) return { forbidden: true };
-    // Evidence descriptions (no files). Empty when this officer's evidence switch is off.
+    // Evidence descriptions with the storage key (the app opens the file with the officer's own session). Empty when this officer's evidence switch is off.
     const ok = (await db.query('SELECT fn_can_open_evidence($1, $2) AS ok', [officer.id, reportId])).rows[0].ok;
     const evidence = ok
       ? (await db.query(
-          `SELECT evidence_id, file_name, file_type, uploaded_at,
+          `SELECT evidence_id, file_name, file_type, uploaded_at, storage_key,
                   (request_id IS NOT NULL) AS added_after_request
              FROM evidence_files
             WHERE report_id = $1 ORDER BY uploaded_at, file_name`, [reportId])).rows
