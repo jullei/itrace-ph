@@ -10,6 +10,7 @@ import '../controllers/profile_settings_controller.dart';
 import '../models/reporting_profile.dart';
 import '../services/reporting_profile_source.dart';
 import 'widgets/profile_parts.dart';
+import 'widgets/slot4_page.dart';
 
 /// Figma 4.13 Profile & Settings, 4.17 saved confirmation and 4.22 Log out
 /// confirmation (Final Paper 2.3.4.3).
@@ -69,8 +70,32 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
       listenable: _controller,
       builder: (context, _) {
         final ReportingProfile? profile = _controller.profile;
-        return AuthPage(
+        final List<Widget>? content = _controller.state == ProfileLoad.loaded
+            ? _content(profile!)
+            : null;
+        return Slot4Page(
           gap: AppSpacing.lg,
+          railTab: ReportingTab.profile,
+          onRailTab: _controller.selectTab,
+          wideTitle: 'Profile & Settings',
+          wideMaxWidth: 1000,
+          // Wide windows: the profile card across the top, then Account and
+          // Help beside Notification preferences and Log out.
+          wideBody: content == null
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.xl,
+                  children: [
+                    content[0],
+                    Slot4Columns(
+                      left: [content[1], content[3]],
+                      right: [content[2], content[4]],
+                      leftFlex: 1,
+                      rightFlex: 1,
+                    ),
+                  ],
+                ),
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.xl,
             AppSpacing.md,
@@ -82,6 +107,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
             onSelected: _controller.selectTab,
           ),
           children: [
+            if (!Slot4Breakpoints.isWide(context))
             Semantics(
               header: true,
               child: Text(
@@ -102,7 +128,7 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
               ProfileLoad.failed => [
                 ProfileLoadError(onRetry: _controller.retry),
               ],
-              ProfileLoad.loaded => _content(profile!),
+              ProfileLoad.loaded => content!,
             },
           ],
         );
