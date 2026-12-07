@@ -70,7 +70,7 @@ COMMENT ON COLUMN authorities.authority_id IS 'Unique ID of the authority.';
 COMMENT ON COLUMN authorities.name IS 'Full name, e.g. PNP Anti-Cybercrime Group.';
 COMMENT ON COLUMN authorities.short_name IS 'Short label used in the guide summary, e.g. PNP-ACG, BSP.';
 COMMENT ON COLUMN authorities.description IS 'One-line description, e.g. Online scams and cybercrime.';
-COMMENT ON COLUMN authorities.contact_details IS 'Official contact details shown in the app. Empty until the team supplies the official values.';
+COMMENT ON COLUMN authorities.contact_details IS 'Official contact details shown in the app (phone, email or website), taken from each agency''s official website.';
 COMMENT ON COLUMN authorities.sort_order IS 'Default display order (recommended ones are listed first by the app).';
 
 CREATE TABLE category_authorities (

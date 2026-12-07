@@ -1030,7 +1030,7 @@ COMMENT ON COLUMN public.authorities.description IS 'One-line description, e.g. 
 -- Name: COLUMN authorities.contact_details; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON COLUMN public.authorities.contact_details IS 'Official contact details shown in the app. Empty until the team supplies the official values.';
+COMMENT ON COLUMN public.authorities.contact_details IS 'Official contact details shown in the app (phone, email or website), taken from each agency''s official website.';
 
 
 --
@@ -3513,10 +3513,10 @@ COPY public.audit_logs (log_id, actor_id, action, report_id, evidence_id, detail
 --
 
 COPY public.authorities (authority_id, name, short_name, description, contact_details, sort_order) FROM stdin;
-1	PNP Anti-Cybercrime Group	PNP-ACG	Online scams and cybercrime	\N	1
-2	Bangko Sentral ng Pilipinas	BSP	Complaints about banks and e-wallets	\N	2
-3	NBI Cybercrime Division	NBI	Investigation of online fraud	\N	3
-4	CICC Hotline 1326	CICC	Scam reports and coordination	Hotline 1326	4
+1	PNP Anti-Cybercrime Group	PNP-ACG	Online scams and cybercrime	0998-598-8116 · acg.pnp.gov.ph	1
+2	Bangko Sentral ng Pilipinas	BSP	Complaints about banks and e-wallets	(02) 8708-7087 · consumeraffairs@bsp.gov.ph	2
+3	NBI Cybercrime Division	NBI	Investigation of online fraud	(02) 8523-8231 · nbi.gov.ph/report-to-nbi	3
+4	CICC Hotline 1326	CICC	Scam reports and coordination	Call 1326 · report@cicc.gov.ph	4
 \.
 
 

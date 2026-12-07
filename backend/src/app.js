@@ -1,5 +1,6 @@
 const express = require('express');
 const routes = require('./routes');
+const reporterRoutes = require('./routes/reporter');
 const { HttpError, mapDbError } = require('./errors');
 
 const app = express();
@@ -17,6 +18,7 @@ app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-File-Name');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   }
+  
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
@@ -25,6 +27,7 @@ app.use(express.json());
 app.get('/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/slot5', routes);
 app.use('/api/slot2', require('./routes/slot2Routes'));
+app.use('/api/reporter', reporterRoutes);
 
 app.use((err, _req, res, _next) => {
   if (err instanceof HttpError) return res.status(err.status).json({ error: err.code, ...err.extra });

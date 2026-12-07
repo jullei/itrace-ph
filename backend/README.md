@@ -42,6 +42,15 @@ Action calls change real rows, and history tables are append-only: try them on a
 | GET | /notifications | |
 | POST | /notifications/read-all | |
 
+## Slot 2 route (Reporting User, all under /api/reporter, Bearer token of a Reporting User)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /options | categories and cities for the form's dropdowns |
+| POST | /reports | files a report; body: `category` (name) or `category_id`, `category_other_text`, `incident_at`, `description` (20-1000), `city` or `city_id`, `incident_platform`, `platform_other_text`, `suspect_name`, `suspect_contact_number`, `ewallet_provider`, `suspect_link`, `amount_lost`, `evidence_note`, `evidence: [{file_name,file_type,file_size_bytes}]` (max 5, PNG/JPG/PDF, up to 10 MB). Returns 201 with reference_no and title; the city's officers see it right away |
+
+Dev token: `psql -p 5433 -d itraceph -f backend/dev/create_reporter_session.sql` (token `dev-reporter-token`, paolo.santos@example.com).
+Files are not uploaded: only the file details are saved, with a `pending-upload/...` storage key, until the DB owner sets up storage.
+
 Not done here: file storage (the API lists evidence metadata only), the Admin's second screening (Slot 1/Admin side).
 
 ## Demo data
