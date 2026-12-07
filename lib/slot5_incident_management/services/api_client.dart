@@ -96,6 +96,9 @@ class Slot5Api {
       // Not JSON; handled by the status code below.
     }
     if (response.statusCode >= 200 && response.statusCode < 300) return json;
+    if (response.statusCode == 403 && json['error'] == 'access_blocked') {
+      throw AccessBlockedException(_messageFor(response.statusCode, json));
+    }
     throw AppException(_messageFor(response.statusCode, json));
   }
 
