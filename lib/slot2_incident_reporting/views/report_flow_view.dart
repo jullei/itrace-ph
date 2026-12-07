@@ -18,6 +18,7 @@ import 'report_confirm_sheets.dart';
 import 'review_step.dart';
 import 'submit_result_views.dart';
 import 'widgets/flow_widgets.dart';
+import 'widgets/slot2_frame.dart';
 
 /// Slot 2: Report an Incident. One screen that moves through the three
 /// steps (Incident details, Evidence, Review), then Report submitted or
@@ -160,18 +161,7 @@ class _ReportFlowViewState extends State<ReportFlowView> {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) _onBack();
           },
-          child: Scaffold(
-            backgroundColor: AppColors.background,
-            bottomNavigationBar: ReportBottomNav(onSelect: _openTab),
-            body: SafeArea(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: AppSpacing.maxContentWidth),
-                  child: _body(),
-                ),
-              ),
-            ),
-          ),
+          child: Slot2Frame(onTab: _openTab, body: _body()),
         );
       },
     );
@@ -191,6 +181,8 @@ class _ReportFlowViewState extends State<ReportFlowView> {
       ]);
     }
 
+    final bool wide = Slot2Frame.isWide(context);
+    final double pad = wide ? AppSpacing.xl : AppSpacing.page;
     final bool failed = _c.step == ReportStep.failed;
     final (int, String) header = switch (_c.step) {
       ReportStep.details => (1, 'Incident details'),
@@ -205,23 +197,26 @@ class _ReportFlowViewState extends State<ReportFlowView> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+          padding: EdgeInsets.symmetric(horizontal: pad),
           child: PageTopBar(title: title, onBack: _onBack),
         ),
         if (!failed)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            padding: EdgeInsets.symmetric(horizontal: pad),
             child: StepHeader(step: header.$1, label: header.$2),
           ),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.md, AppSpacing.page, AppSpacing.md),
-            child: switch (_c.step) {
-              ReportStep.details => DetailsStep(controller: _c),
-              ReportStep.evidence => EvidenceStep(controller: _c),
-              ReportStep.review => ReviewStep(controller: _c),
-              _ => SubmitFailedStep(controller: _c, onSaveDraft: _saveDraftAndClose),
-            },
+            padding: EdgeInsets.fromLTRB(pad, AppSpacing.md, pad, AppSpacing.md),
+            child: _card(
+              wide,
+              switch (_c.step) {
+                ReportStep.details => DetailsStep(controller: _c),
+                ReportStep.evidence => EvidenceStep(controller: _c),
+                ReportStep.review => ReviewStep(controller: _c),
+                _ => SubmitFailedStep(controller: _c, onSaveDraft: _saveDraftAndClose),
+              },
+            ),
           ),
         ),
         if (!failed) _actions(),
@@ -229,7 +224,27 @@ class _ReportFlowViewState extends State<ReportFlowView> {
     );
   }
 
+  /// On wide windows the step sits in a white card so the form does not
+  /// float on the page background. The same widgets are used on phones (with
+  /// no decoration), so resizing the window does not rebuild the form.
+  Widget _card(bool wide, Widget child) {
+    return DecoratedBox(
+      decoration: wide
+          ? BoxDecoration(
+              color: AppColors.pureWhite,
+              borderRadius: BorderRadius.circular(AppRadii.xl),
+              border: Border.all(color: AppColors.softGrey),
+            )
+          : const BoxDecoration(),
+      child: Padding(
+        padding: wide ? const EdgeInsets.all(AppSpacing.xl) : EdgeInsets.zero,
+        child: child,
+      ),
+    );
+  }
+
   Widget _actions() {
+    final bool wide = Slot2Frame.isWide(context);
     final List<Widget> buttons;
     switch (_c.step) {
       case ReportStep.details:
@@ -273,17 +288,31 @@ class _ReportFlowViewState extends State<ReportFlowView> {
       default:
         buttons = const [];
     }
+    final Widget column = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ...buttons,
+        // The wireframe shows "Save as draft" only on Details and Review.
+        if (_c.step == ReportStep.details || _c.step == ReportStep.review)
+          LinkButton(label: 'Save as draft', onPressed: _c.isBusy ? null : _saveDraftAndClose),
+      ],
+    );
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.page, AppSpacing.xs, AppSpacing.page, AppSpacing.xs),
+      padding: EdgeInsets.fromLTRB(
+        wide ? AppSpacing.xl : AppSpacing.page,
+        AppSpacing.xs,
+        wide ? AppSpacing.xl : AppSpacing.page,
+        AppSpacing.xs,
+      ),
       decoration: const BoxDecoration(color: AppColors.background),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ...buttons,
-          // The wireframe shows "Save as draft" only on Details and Review.
-          if (_c.step == ReportStep.details || _c.step == ReportStep.review)
-            LinkButton(label: 'Save as draft', onPressed: _c.isBusy ? null : _saveDraftAndClose),
-        ],
+      // Large text or a short window must not push the form off screen: the
+      // buttons get at most 40% of the height and scroll if they need more.
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.4),
+        child: SingleChildScrollView(
+          // Full width of the form column on every screen size.
+          child: column,
+        ),
       ),
     );
   }

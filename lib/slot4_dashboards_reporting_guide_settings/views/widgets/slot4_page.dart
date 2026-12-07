@@ -241,10 +241,15 @@ class ReportingRail extends StatelessWidget {
     super.key,
     required this.selectedTab,
     required this.onSelected,
+    this.isSelectedTappable = false,
   });
 
   final ReportingTab? selectedTab;
   final ValueChanged<ReportingTab> onSelected;
+
+  /// Tapping the highlighted tab still calls [onSelected] (the report form
+  /// uses this so Home can ask about saving a draft).
+  final bool isSelectedTappable;
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +265,7 @@ class ReportingRail extends StatelessWidget {
       selectedIndex: selectedTab?.index,
       onDestinationSelected: (i) {
         final ReportingTab tab = ReportingTab.values[i];
-        if (tab != selectedTab) onSelected(tab);
+        if (isSelectedTappable || tab != selectedTab) onSelected(tab);
       },
       selectedIconTheme: const IconThemeData(color: AppColors.burgundy),
       unselectedIconTheme: const IconThemeData(color: AppColors.textMuted),
