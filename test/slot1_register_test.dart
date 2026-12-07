@@ -11,6 +11,7 @@ import 'package:itraceph/slot1_public_access/views/welcome_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/form_banner.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/form_parts.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/otp_code_input.dart';
+import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 
 import 'slot1_test_helpers.dart';
 
@@ -394,7 +395,7 @@ void main() {
       );
       expect(find.byType(LoginView), findsOneWidget);
       await logIn(tester, newEmail, newPassword);
-      expect(find.text('Reporting User Dashboard'), findsWidgets);
+      expect(find.byType(ReportingUserDashboardView), findsOneWidget);
 
       // Back from the new account's home reaches Log In, then Welcome.
       await tester.binding.handlePopRoute();

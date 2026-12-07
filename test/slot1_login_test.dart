@@ -12,6 +12,8 @@ import 'package:itraceph/slot1_public_access/views/login_view.dart';
 import 'package:itraceph/slot1_public_access/views/register_view.dart';
 import 'package:itraceph/slot1_public_access/views/welcome_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/form_banner.dart';
+import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/admin/admin_dashboard_view.dart';
+import 'package:itraceph/slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 
 import 'slot1_test_helpers.dart';
@@ -129,19 +131,22 @@ void main() {
     expect(find.byType(AccountSuspendedView), findsOneWidget);
   });
 
-  final Map<String, (String, String)> placeholders = {
+  final Map<String, (String, Finder)> homes = {
     'gabrielle.lim@gmail.com': (
       AppRoutes.reportingUserDashboard,
-      'Reporting User Dashboard',
+      find.byType(ReportingUserDashboardView),
     ),
-    'm.santos@itraceph.gov.ph': (AppRoutes.adminDashboard, 'Admin Dashboard'),
+    'm.santos@itraceph.gov.ph': (
+      AppRoutes.adminDashboard,
+      find.byType(AdminDashboardView),
+    ),
   };
-  placeholders.forEach((email, home) {
+  homes.forEach((email, home) {
     testWidgets('$email opens its Slot 4 home', (tester) async {
       await openLogin(tester);
       // Email case and spaces do not matter.
       await logIn(tester, '  ${email.toUpperCase()} ', demoPassword);
-      final Finder title = find.text(home.$2);
+      final Finder title = home.$2;
       expect(title, findsWidgets);
       expect(ModalRoute.of(tester.element(title.first))!.settings.name, home.$1);
     });
@@ -206,7 +211,7 @@ void main() {
     await tester.enterText(fieldLabelled('Password'), demoPassword);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    expect(find.text('Reporting User Dashboard'), findsWidgets);
+    expect(find.byType(ReportingUserDashboardView), findsOneWidget);
   });
 
   testWidgets('The error banner slides away once the form is fixed', (
