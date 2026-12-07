@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 
 import '../../app/app_routes.dart';
 import '../../shared/utils/page_opener.dart';
@@ -16,14 +15,13 @@ import 'tracking_controller.dart';
 /// names. It is reached from the Status Timeline's View Outcome button.
 class ReportOutcomeController extends TrackingController {
   ReportOutcomeController(
-    NavigatorState navigator,
+    super.navigator,
     this.reportId, {
     ReportTimelineSource? source,
-    DateTime Function()? clock,
+    super.clock,
   }) : _source = source ?? reportTimelineSource,
        _pages = PageOpener(navigator),
-       _tabs = ReporterTabs(navigator),
-       super(navigator, clock: clock);
+       _tabs = ReporterTabs(navigator);
 
   final String reportId;
   final ReportTimelineSource _source;

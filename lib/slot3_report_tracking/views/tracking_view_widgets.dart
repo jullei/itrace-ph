@@ -61,7 +61,7 @@ class TrackingPage extends StatelessWidget {
             children: [
               if (showHeader) _header(context),
               Expanded(child: child),
-              if (footer != null) footer!,
+              ?footer,
             ],
           ),
         ),
@@ -123,7 +123,7 @@ class TrackingPage extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: text),
-              if (action != null) action!,
+              ?action,
             ],
           ),
         );
@@ -134,7 +134,7 @@ class TrackingPage extends StatelessWidget {
             children: [
               back,
               Expanded(child: text),
-              if (action != null) action!,
+              ?action,
             ],
           ),
         );

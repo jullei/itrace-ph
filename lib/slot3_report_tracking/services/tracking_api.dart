@@ -28,11 +28,12 @@ class TrackingApi {
     Map<String, dynamic>? body,
   }) async {
     final token = BackendSession.token;
-    if (token == null)
+    if (token == null) {
       throw const TrackingException(
         TrackingFailure.sessionExpired,
         'Your session has ended. Please sign in again.',
       );
+    }
     final uri = Uri.parse(
       '$baseUrl/api/reporter$path',
     ).replace(queryParameters: query);

@@ -45,13 +45,12 @@ enum MyReportsViewState {
 /// backend never returns another user's reports.
 class MyReportsController extends TrackingController {
   MyReportsController(
-    NavigatorState navigator, {
+    super.navigator, {
     ReportListSource? source,
-    DateTime Function()? clock,
+    super.clock,
   }) : _source = source ?? reportListSource,
        _pages = PageOpener(navigator),
-       _tabs = ReporterTabs(navigator),
-       super(navigator, clock: clock);
+       _tabs = ReporterTabs(navigator);
 
   final ReportListSource _source;
   final PageOpener _pages;

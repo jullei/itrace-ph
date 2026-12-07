@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 
 import '../../app/app_routes.dart';
 import '../../shared/models/reporter_tab.dart';
@@ -18,14 +17,13 @@ import 'tracking_controller.dart';
 /// title, posted date and text, with Back to Notifications.
 class NotificationDetailController extends TrackingController {
   NotificationDetailController(
-    NavigatorState navigator,
+    super.navigator,
     this.notificationId, {
     ReporterNotificationSource? source,
-    DateTime Function()? clock,
+    super.clock,
   }) : _source = source ?? reporterNotificationSource,
        _pages = PageOpener(navigator),
-       _tabs = ReporterTabs(navigator),
-       super(navigator, clock: clock);
+       _tabs = ReporterTabs(navigator);
 
   final String notificationId;
   final ReporterNotificationSource _source;

@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 
 import '../../shared/models/reporter_tab.dart';
 import '../../shared/utils/reporter_tabs.dart';
@@ -16,13 +15,12 @@ import 'tracking_controller.dart';
 /// open only the evidence of their own report, and viewing changes nothing.
 class EvidenceListController extends TrackingController {
   EvidenceListController(
-    NavigatorState navigator,
+    super.navigator,
     this.reportId, {
     ReportTimelineSource? source,
-    DateTime Function()? clock,
+    super.clock,
   }) : _source = source ?? reportTimelineSource,
-       _tabs = ReporterTabs(navigator),
-       super(navigator, clock: clock);
+       _tabs = ReporterTabs(navigator);
 
   final String reportId;
   final ReportTimelineSource _source;

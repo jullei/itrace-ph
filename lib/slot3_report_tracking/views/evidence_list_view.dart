@@ -40,7 +40,7 @@ class _EvidenceListViewState extends State<EvidenceListView> {
     ),
   );
   Widget _body() {
-    if (c.data == null)
+    if (c.data == null) {
       return c.hasLoadError
           ? TrackingStatePanel(
               title: 'Unable to load this report',
@@ -63,6 +63,7 @@ class _EvidenceListViewState extends State<EvidenceListView> {
               onPressed: c.backToMyReports,
             )
           : const Center(child: CircularProgressIndicator());
+    }
     return TrackingBody(
       children: [
         Text(
