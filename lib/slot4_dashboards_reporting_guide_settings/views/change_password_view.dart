@@ -34,6 +34,8 @@ class ChangePasswordView extends StatefulWidget {
 class _ChangePasswordViewState extends State<ChangePasswordView> {
   late final ChangePasswordController _controller;
   final FocusNode _codeFocus = FocusNode();
+  final FocusNode _newFocus = FocusNode();
+  final FocusNode _confirmFocus = FocusNode();
 
   @override
   void initState() {
@@ -50,6 +52,8 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
   void dispose() {
     _controller.dispose();
     _codeFocus.dispose();
+    _newFocus.dispose();
+    _confirmFocus.dispose();
     super.dispose();
   }
 
@@ -199,17 +203,24 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
               AuthTextField(
                 label: 'New password',
                 controller: c.newPassword,
+                focusNode: _newFocus,
                 hint: 'Create a password',
                 error: c.newError,
                 obscureText: !c.isNewVisible,
                 enableSuggestions: false,
                 textInputAction: TextInputAction.next,
                 autofillHints: const [AutofillHints.newPassword],
-                trailing: _eye(c.isNewVisible, c.toggleNew),
+                trailing: _eye(
+                  c.isNewVisible,
+                  c.toggleNew,
+                  c.newPassword,
+                  _newFocus,
+                ),
               ),
               AuthTextField(
                 label: 'Confirm new password',
                 controller: c.confirmPassword,
+                focusNode: _confirmFocus,
                 hint: 'Re-enter your password',
                 error: c.confirmError,
                 obscureText: !c.isConfirmVisible,
@@ -217,7 +228,12 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.newPassword],
                 onSubmitted: (_) => c.update(),
-                trailing: _eye(c.isConfirmVisible, c.toggleConfirm),
+                trailing: _eye(
+                  c.isConfirmVisible,
+                  c.toggleConfirm,
+                  c.confirmPassword,
+                  _confirmFocus,
+                ),
               ),
               PasswordRuleList(password: c.newPassword.text),
             ],
@@ -227,11 +243,19 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     );
   }
 
-  /// The eye at the end of a password box (Figma 4.20).
-  Widget _eye(bool isVisible, VoidCallback onTap) => FieldIcon(
-    isVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-    label: isVisible ? 'Hide password' : 'Show password',
-    onTap: onTap,
+  /// The eye at the end of a password box (Figma 4.20). The cursor stays in
+  /// the box, so Backspace and Delete keep working after it is tapped.
+  Widget _eye(
+    bool isVisible,
+    VoidCallback onTap,
+    TextEditingController controller,
+    FocusNode focusNode,
+  ) => ShowPasswordToggle(
+    asIcon: true,
+    isVisible: isVisible,
+    onToggle: onTap,
+    controller: controller,
+    inputFocusNode: focusNode,
   );
 
   /// Figma 4.21.

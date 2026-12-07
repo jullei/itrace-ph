@@ -6,7 +6,9 @@ import '../../../shared/constants/app_type.dart';
 import 'app_card.dart';
 import 'form_parts.dart';
 
-/// A card with an icon tile and a label, such as "Scam Alerts".
+/// A card with an icon tile and a label, such as "Scam Alerts". The icon and
+/// label sit in the middle of the card, at the same icon size and title style
+/// as the "Track a report" card under the tiles.
 class ExploreTile extends StatelessWidget {
   const ExploreTile({
     super.key,
@@ -23,13 +25,21 @@ class ExploreTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.md,
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        // Centered, also when a longer label makes the row taller.
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          IconTile(icon, size: 36),
+          IconTile(icon),
           const SizedBox(height: AppSpacing.xs),
-          Text(label, style: AppType.label.copyWith(color: AppColors.textDark)),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: AppType.bodyStrong.copyWith(color: AppColors.textDark),
+          ),
         ],
       ),
     );

@@ -142,11 +142,12 @@ class _PublicDashboardViewState extends State<PublicDashboardView> {
   }
 
   Widget _exploreTiles() {
-    // Equal heights even if a label wraps with large text.
+    // Equal heights even if a label wraps with large text. The gap matches
+    // the one above "Track a report".
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.xs,
+        spacing: AppSpacing.sm,
         children: [
           Expanded(
             child: ExploreTile(

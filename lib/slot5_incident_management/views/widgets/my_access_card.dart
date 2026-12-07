@@ -9,39 +9,62 @@ import 'shadow_card.dart';
 ///
 /// Read-only. Which permissions appear, and in which group, comes from the
 /// data: nothing here decides it.
+///
+/// [isSideBySide], for wide pages: allowed on the left, restricted on the
+/// right.
 class MyAccessCard extends StatelessWidget {
   const MyAccessCard({
     super.key,
     required this.allowed,
     required this.restricted,
+    this.isSideBySide = false,
   });
 
   final List<RolePermission> allowed;
   final List<RolePermission> restricted;
+  final bool isSideBySide;
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> allowedGroup = [
+      const _GroupLabel('Allowed for your role', AppColors.allowedText),
+      for (final permission in allowed) _PermissionRow(permission: permission),
+    ];
+    final List<Widget> restrictedGroup = [
+      const _GroupLabel('Restricted for your role', AppColors.restrictedText),
+      for (final permission in restricted)
+        _PermissionRow(permission: permission),
+    ];
+    Widget group(List<Widget> children) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: children,
+    );
+
+    if (isSideBySide && allowed.isNotEmpty && restricted.isNotEmpty) {
+      return ShadowCard(
+        padding: 16,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 24,
+          children: [
+            Expanded(child: group(allowedGroup)),
+            Expanded(child: group(restrictedGroup)),
+          ],
+        ),
+      );
+    }
+
     return ShadowCard(
       padding: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          if (allowed.isNotEmpty) ...[
-            const _GroupLabel('Allowed for your role', AppColors.allowedText),
-            for (final permission in allowed)
-              _PermissionRow(permission: permission),
-          ],
+          if (allowed.isNotEmpty) ...allowedGroup,
           if (allowed.isNotEmpty && restricted.isNotEmpty)
             const SizedBox(height: 8),
-          if (restricted.isNotEmpty) ...[
-            const _GroupLabel(
-              'Restricted for your role',
-              AppColors.restrictedText,
-            ),
-            for (final permission in restricted)
-              _PermissionRow(permission: permission),
-          ],
+          if (restricted.isNotEmpty) ...restrictedGroup,
         ],
       ),
     );

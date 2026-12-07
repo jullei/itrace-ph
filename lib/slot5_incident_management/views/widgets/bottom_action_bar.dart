@@ -17,6 +17,7 @@ class BottomActionBar extends StatelessWidget {
     required this.semanticLabel,
     required this.actions,
     this.footer,
+    this.wide = false,
   }) : _isInline = false;
 
   /// At the end of the scrolling page, for short screens.
@@ -25,6 +26,7 @@ class BottomActionBar extends StatelessWidget {
     required this.semanticLabel,
     required this.actions,
     this.footer,
+    this.wide = false,
   }) : _isInline = true;
 
   static const double _padding = PersonnelSizes.space12;
@@ -37,6 +39,10 @@ class BottomActionBar extends StatelessWidget {
 
   /// Small text under the buttons, for example a helper line.
   final Widget? footer;
+
+  /// For a page that uses the wide layout: the bar is as wide as the page,
+  /// and the buttons sit side by side once there is room.
+  final bool wide;
   final bool _isInline;
 
   /// Whether the fixed bar leaves the page at least half of [height].
@@ -84,11 +90,43 @@ class BottomActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget buttons = Column(
+    final Widget stacked = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: _gap,
       children: [...actions, ?footer],
     );
+    final Widget buttons = !wide
+        ? stacked
+        : LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 720) return stacked;
+              // One action: centered, as wide as the Admin's buttons.
+              if (actions.length < 2) {
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: stacked,
+                  ),
+                );
+              }
+              // Wide pages: one row, the main action first, as when stacked.
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: _gap,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: _gap,
+                    children: [
+                      for (final ActionButton action in actions)
+                        Expanded(child: action),
+                    ],
+                  ),
+                  ?footer,
+                ],
+              );
+            },
+          );
 
     return Semantics(
       container: true,
@@ -113,7 +151,7 @@ class BottomActionBar extends StatelessWidget {
                   _padding,
                 ),
                 // Lines up with the page content in landscape.
-                child: PersonnelContentWidth(child: buttons),
+                child: PersonnelContentWidth(wide: wide, child: buttons),
               ),
             ),
     );

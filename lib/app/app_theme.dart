@@ -4,6 +4,7 @@ import '../shared/constants/app_colors.dart';
 import '../shared/constants/app_spacing.dart';
 import '../shared/constants/app_text_styles.dart';
 import '../shared/constants/app_type.dart';
+import 'app_page_transitions.dart';
 
 /// Combines colors and typography into one theme for the whole app.
 abstract final class AppTheme {
@@ -15,6 +16,7 @@ abstract final class AppTheme {
   static final ThemeData light = ThemeData(
     fontFamily: AppTextStyles.fontFamily,
     scaffoldBackgroundColor: AppColors.background,
+    pageTransitionsTheme: AppPageTransitions.theme,
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       primary: AppColors.primary,

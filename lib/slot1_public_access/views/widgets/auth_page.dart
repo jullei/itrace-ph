@@ -560,7 +560,9 @@ class _FadeSwitcherState extends State<FadeSwitcher> {
   }
 }
 
-/// Fades between tab pages without shifting or resizing their contents.
+/// Fades between tab pages without shifting or resizing their contents. The
+/// old tab fades out first and the new one fades in after it, so the two
+/// tabs' text never shows on top of each other.
 class TabPageSwitcher extends StatefulWidget {
   const TabPageSwitcher({super.key, required this.child});
 
@@ -583,9 +585,13 @@ class _TabPageSwitcherState extends State<TabPageSwitcher> {
   Widget build(BuildContext context) {
     return ClipRect(
       child: AnimatedSwitcher(
-        duration: AppMotion.medium,
-        switchInCurve: AppMotion.curve,
-        switchOutCurve: AppMotion.curve,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : AppMotion.medium,
+        // The new tab starts once the old one is gone (the first third).
+        switchInCurve: const Interval(0.35, 1, curve: AppMotion.curve),
+        // The old tab runs backwards, from 1 to 0: it is gone at 0.65.
+        switchOutCurve: const Interval(0.65, 1, curve: Curves.easeOut),
         transitionBuilder: (child, animation) =>
             FadeTransition(opacity: animation, child: child),
         layoutBuilder: (current, previous) => Stack(

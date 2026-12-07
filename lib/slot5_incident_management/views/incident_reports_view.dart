@@ -6,6 +6,7 @@ import '../../shared/constants/app_text_styles.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_scaffold.dart';
+import '../../shared/widgets/responsive_grid.dart';
 import '../controllers/incident_reports_controller.dart';
 import '../models/incident_report.dart';
 import '../models/report_filter.dart';
@@ -59,13 +60,14 @@ class _IncidentReportsBodyState extends State<_IncidentReportsBody> {
         bottom: false,
         child: SingleChildScrollView(
           // Figma: the Back to Home arrow is 4 px from the top.
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            4,
+            PersonnelContentWidth.topPaddingOf(context, phone: 4),
             AppConstants.personnelPadding,
             16,
           ),
           child: PersonnelContentWidth(
+            wide: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -128,9 +130,9 @@ class _IncidentReportsBodyState extends State<_IncidentReportsBody> {
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ResponsiveGrid(
       spacing: ReportListCard.listGap,
+      minItemWidth: 360,
       children: [
         for (final report in reports)
           ReportListCard(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/app_text_styles.dart';
+import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/models/report_status.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
@@ -86,6 +87,7 @@ class _ReportDetailViewState extends State<ReportDetailView> {
                     BottomActionBar(
                       semanticLabel: _actionsLabel,
                       actions: _actions,
+                      wide: true,
                     ),
                 ],
               );
@@ -98,14 +100,41 @@ class _ReportDetailViewState extends State<ReportDetailView> {
 
   /// Report details and evidence. On short screens the actions follow them.
   Widget _buildContent({required bool isBarFixed}) {
+    final Widget summary = LayoutBuilder(
+      builder: (context, constraints) => ReportSummaryCard(
+        report: _controller.report,
+        details: _controller.details,
+        // In the left column of a wide page.
+        isWide:
+            constraints.maxWidth >= 480 &&
+            PersonnelBreakpoints.isWide(context),
+      ),
+    );
+    final List<Widget> sideCards = [
+      ReporterCard(
+        name: _controller.report.reporterName,
+        details: _controller.details,
+        officerCity: dashboardSource.officer.city,
+      ),
+      const SizedBox(height: 12),
+      EvidenceCard(
+        count: _controller.report.fileCount,
+        files: _controller.details.evidenceFiles,
+        onManageAccess: _controller.manageAccess,
+        onReviewAll: _controller.reviewEvidence,
+      ),
+      // Bottom row of links (hi-fi 5.3 and 5.3b).
+      _buildLinks(),
+    ];
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppConstants.personnelPadding,
-        8,
+        PersonnelContentWidth.topPaddingOf(context, phone: 8),
         AppConstants.personnelPadding,
         16,
       ),
       child: PersonnelContentWidth(
+        wide: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -123,29 +152,41 @@ class _ReportDetailViewState extends State<ReportDetailView> {
               ),
             if (_controller.errorMessage != null)
               ActionErrorBanner(message: _controller.errorMessage!),
-            ReportSummaryCard(
-              report: _controller.report,
-              details: _controller.details,
+            // Phones: one column, as in Figma. Wider pages: the report on
+            // the left; the Reporting User, evidence and links beside it.
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < 840) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      summary,
+                      const SizedBox(height: 12),
+                      ...sideCards,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: PersonnelSizes.space24,
+                  children: [
+                    Expanded(flex: 3, child: summary),
+                    Expanded(
+                      flex: 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: sideCards,
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
-            const SizedBox(height: 12),
-            ReporterCard(
-              name: _controller.report.reporterName,
-              details: _controller.details,
-              officerCity: dashboardSource.officer.city,
-            ),
-            const SizedBox(height: 12),
-            EvidenceCard(
-              count: _controller.report.fileCount,
-              files: _controller.details.evidenceFiles,
-              onManageAccess: _controller.manageAccess,
-              onReviewAll: _controller.reviewEvidence,
-            ),
-            // Bottom row of links (hi-fi 5.3 and 5.3b).
-            _buildLinks(),
             if (!isBarFixed && _actions.isNotEmpty)
               BottomActionBar.inline(
                 semanticLabel: _actionsLabel,
                 actions: _actions,
+                wide: true,
               ),
           ],
         ),

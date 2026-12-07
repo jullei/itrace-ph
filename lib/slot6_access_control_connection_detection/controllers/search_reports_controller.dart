@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import '../../app/app_routes.dart';
 import '../../shared/utils/app_exception.dart';
 import '../../shared/utils/page_opener.dart';
+import '../../shared/utils/personnel_tabs.dart';
+import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../models/search_result.dart';
 import '../services/search_source.dart';
 
@@ -13,11 +15,13 @@ class SearchReportsController extends ChangeNotifier {
     NavigatorState navigator, {
     this._source = const SearchSource(),
   }) : _navigator = navigator,
-       _pages = PageOpener(navigator);
+       _pages = PageOpener(navigator),
+       _tabs = PersonnelTabs(navigator);
 
   final SearchSource _source;
   final NavigatorState _navigator;
   final PageOpener _pages;
+  final PersonnelTabs _tabs;
 
   String _query = '';
   SearchField _field = SearchField.all;
@@ -76,6 +80,9 @@ class SearchReportsController extends ChangeNotifier {
       _pages.open(AppRoutes.reportAccess, arguments: result.reference);
 
   void goBack() => _navigator.maybePop();
+
+  /// A tab of the bottom bar or side rail.
+  void openTab(PersonnelTab tab) => _tabs.open(tab);
 
   @override
   void dispose() {
