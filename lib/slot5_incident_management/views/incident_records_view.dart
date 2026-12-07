@@ -6,6 +6,7 @@ import '../../shared/constants/app_text_styles.dart';
 import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../slot6_access_control_connection_detection/services/slot6_live.dart';
 import '../controllers/incident_records_controller.dart';
 import '../models/incident_record.dart';
@@ -52,11 +53,9 @@ class _IncidentRecordsBodyState extends State<_IncidentRecordsBody> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.records,
-        onSelect: _controller.openTab,
-      ),
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.records,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(

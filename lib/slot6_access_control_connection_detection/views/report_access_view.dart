@@ -5,6 +5,7 @@ import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/demo_note.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../../slot5_incident_management/models/evidence_file.dart';
 import '../../slot5_incident_management/views/widgets/evidence_preview_sheet.dart';
@@ -75,12 +76,10 @@ class _ReportAccessViewState extends State<ReportAccessView> {
   Widget build(BuildContext context) {
     final ReportAccess report = widget.report;
 
-    return Scaffold(
+    return PersonnelScaffold(
       // Figma 6.7 and 6.8 select Reports, as 5.3 Report Detail does.
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.reports,
-        onSelect: _controller.openTab,
-      ),
+      selectedTab: PersonnelTab.reports,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(

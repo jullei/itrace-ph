@@ -6,6 +6,7 @@ import '../../shared/constants/app_text_styles.dart';
 import '../../shared/models/report_status.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../controllers/report_detail_controller.dart';
 import '../services/dashboard_source.dart';
@@ -59,11 +60,9 @@ class _ReportDetailViewState extends State<ReportDetailView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.reports,
-        onSelect: _controller.openTab,
-      ),
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.reports,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         // Rebuilds while an action runs and when it fails.

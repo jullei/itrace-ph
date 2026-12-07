@@ -7,6 +7,7 @@ import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/demo_note.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../../shared/widgets/section_heading.dart';
 import '../../shared/widgets/status_pill.dart';
@@ -49,11 +50,9 @@ class _ProgressMonitoringViewState extends State<ProgressMonitoringView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.records,
-        onSelect: _controller.openTab,
-      ),
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.records,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(

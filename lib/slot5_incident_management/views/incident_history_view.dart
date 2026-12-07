@@ -6,6 +6,7 @@ import '../../shared/constants/app_text_styles.dart';
 import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../controllers/incident_history_controller.dart';
 import '../models/progress_event.dart';
@@ -46,11 +47,9 @@ class _IncidentHistoryViewState extends State<IncidentHistoryView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.records,
-        onSelect: _controller.openTab,
-      ),
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.records,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(

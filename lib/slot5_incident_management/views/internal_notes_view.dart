@@ -6,6 +6,7 @@ import '../../shared/constants/app_text_styles.dart';
 import '../../shared/widgets/demo_note.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
 import '../controllers/internal_notes_controller.dart';
 import 'widgets/action_button.dart';
@@ -33,11 +34,9 @@ class _InternalNotesViewState extends State<InternalNotesView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.records,
-        onSelect: _controller.openTab,
-      ),
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.records,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(

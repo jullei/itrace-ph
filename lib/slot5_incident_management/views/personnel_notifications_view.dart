@@ -4,6 +4,7 @@ import '../../shared/constants/app_constants.dart';
 import '../../shared/widgets/demo_note.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../controllers/personnel_notifications_controller.dart';
 import '../services/incident_report_source.dart';
 import '../services/notification_source.dart';
@@ -64,13 +65,11 @@ class _PersonnelNotificationsBodyState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PersonnelScaffold(
       // Figma: Home stays highlighted, and tapping it returns there.
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.home,
-        isSelectedTappable: true,
-        onSelect: _controller.openTab,
-      ),
+      selectedTab: PersonnelTab.home,
+      isSelectedTappable: true,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
