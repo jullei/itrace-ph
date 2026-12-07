@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="338" y1="31" x2="686" y2="993" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C03C3A"/><stop offset="0.55" stop-color="#992623"/><stop offset="1" stop-color="#5E1514"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="440" r="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D6504C" stop-opacity="0.6"/><stop offset="1" stop-color="#C03C3A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <circle cx="512" cy="512" r="400" fill="#FFFFFF"/>
+  <text x="512" y="512" dy="0.36em" text-anchor="middle" font-family="Inter" font-weight="800" font-size="320" letter-spacing="-7.3" fill="#C03C3A">iT</text>
+</svg>
