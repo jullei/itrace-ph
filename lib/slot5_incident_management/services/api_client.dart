@@ -61,8 +61,11 @@ class Slot5Api {
     if (token == null) {
       throw const AppException('Please sign in again.');
     }
+    // A path that starts with /api/ is a full route, for data that Slot 6's
+    // API serves (Incident Records). Any other path is a Slot 5 route.
+    final String route = path.startsWith('/api/') ? path : '/api/slot5$path';
     final Uri uri = Uri.parse(
-      '$baseUrl/api/slot5$path',
+      '$baseUrl$route',
     ).replace(queryParameters: query == null || query.isEmpty ? null : query);
     final Map<String, String> headers = {
       'Authorization': 'Bearer $token',
