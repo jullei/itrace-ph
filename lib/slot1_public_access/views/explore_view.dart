@@ -4,6 +4,7 @@ import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_type.dart';
 import '../controllers/explore_controller.dart';
+import '../models/scam_alert.dart';
 import '../models/explore_tab.dart';
 import '../models/scam_alert_filter.dart';
 import 'widgets/about_intro_card.dart';
@@ -14,6 +15,7 @@ import 'widgets/notice_banner.dart';
 import 'widgets/public_bottom_nav.dart';
 import 'widgets/safety_tip_row.dart';
 import 'widgets/scam_alert_card.dart';
+import 'widgets/scam_alert_feed_state.dart';
 import 'widgets/segmented_tabs.dart';
 
 /// Figma 1.6 Explore: Scam Alerts and Updates, Safety Tips and About
@@ -38,7 +40,6 @@ class ExploreView extends StatefulWidget {
 
 class _ExploreViewState extends State<ExploreView> {
   late final ExploreController _controller;
-  int _slideDirection = 1;
 
   @override
   void initState() {
@@ -55,17 +56,13 @@ class _ExploreViewState extends State<ExploreView> {
     super.dispose();
   }
 
-  void _selectTab(ExploreTab tab) {
-    _slideDirection = tab.index > _controller.tab.index ? 1 : -1;
-    _controller.selectTab(tab);
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) => AuthPage(
         gap: AppSpacing.md,
+        maxContentWidth: AppSpacing.maxWideContentWidth,
         onBack: widget.signedIn ? () => Navigator.of(context).maybePop() : null,
         bottomNavigationBar: widget.signedIn
             ? null
@@ -89,10 +86,9 @@ class _ExploreViewState extends State<ExploreView> {
             values: ExploreTab.values,
             labelOf: (tab) => tab.label,
             selected: _controller.tab,
-            onSelected: _selectTab,
+            onSelected: _controller.selectTab,
           ),
           TabPageSwitcher(
-            direction: _slideDirection,
             child: KeyedSubtree(
               key: ValueKey<ExploreTab>(_controller.tab),
               child: switch (_controller.tab) {
@@ -131,13 +127,76 @@ class _ExploreViewState extends State<ExploreView> {
             key: ValueKey<ScamAlertFilter>(_controller.filter),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppSpacing.sm,
-            children: [
-              for (final alert in _controller.visibleAlerts)
-                ScamAlertCard(alert: alert),
-            ],
+            children: _alertResults(),
           ),
         ),
       ],
+    );
+  }
+
+  List<Widget> _alertResults() {
+    if (_controller.isLoadingAlerts || _controller.alertError != null) {
+      return [
+        ScamAlertFeedState(
+          isLoading: _controller.isLoadingAlerts,
+          error: _controller.alertError,
+          isEmpty: false,
+          emptyMessage: '',
+          onRetry: _controller.retryAlerts,
+        ),
+      ];
+    }
+
+    if (!_controller.hasAlerts) {
+      return [
+        const ScamAlertFeedState(
+          isLoading: false,
+          error: null,
+          isEmpty: true,
+          emptyMessage: 'There are no published scam alerts yet.',
+        ),
+      ];
+    }
+
+    final List<ScamAlert> alerts = _controller.visibleAlerts;
+    if (alerts.isEmpty) {
+      return [
+        const ScamAlertFeedState(
+          isLoading: false,
+          error: null,
+          isEmpty: true,
+          emptyMessage: 'No alerts match this filter.',
+        ),
+      ];
+    }
+
+    return [
+      _responsiveCards([
+        for (final alert in alerts) ScamAlertCard(alert: alert),
+      ]),
+    ];
+  }
+
+  Widget _responsiveCards(List<Widget> children) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < Slot1Breakpoints.twoColumns) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.sm,
+            children: children,
+          );
+        }
+        final double cardWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
+        return Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final child in children)
+              SizedBox(width: cardWidth, child: child),
+          ],
+        );
+      },
     );
   }
 
@@ -151,7 +210,9 @@ class _ExploreViewState extends State<ExploreView> {
           'Simple habits that keep you and your money safe online.',
           style: AppType.body.copyWith(color: AppColors.textMuted),
         ),
-        for (final tip in _controller.tips) SafetyTipRow(tip: tip),
+        _responsiveCards([
+          for (final tip in _controller.tips) SafetyTipRow(tip: tip),
+        ]),
         const NoticeBanner(
           message: 'Think you were scammed? Stop replying and report it.',
         ),
@@ -166,12 +227,14 @@ class _ExploreViewState extends State<ExploreView> {
       spacing: AppSpacing.sm,
       children: [
         const AboutIntroCard(),
-        for (final feature in _controller.features)
-          InfoRow(
-            title: feature.title,
-            description: feature.description,
-            icon: feature.icon,
-          ),
+        _responsiveCards([
+          for (final feature in _controller.features)
+            InfoRow(
+              title: feature.title,
+              description: feature.description,
+              icon: feature.icon,
+            ),
+        ]),
       ],
     );
   }

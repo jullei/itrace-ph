@@ -59,7 +59,9 @@ class _RegisterViewState extends State<RegisterView> {
     FocusManager.instance.primaryFocus?.unfocus();
     final DateTime now = DateTime.now();
     final DateTime first = DateTime(1900);
-    final DateTime? typed = FormRules.parseBirthdate(_controller.birthdate.text);
+    final DateTime? typed = FormRules.parseBirthdate(
+      _controller.birthdate.text,
+    );
     // The picker only opens on a date inside its range.
     final bool typedFits =
         typed != null && !typed.isBefore(first) && !typed.isAfter(now);
@@ -89,9 +91,7 @@ class _RegisterViewState extends State<RegisterView> {
       context: context,
       backgroundColor: AppColors.pureWhite,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadii.xl),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
       ),
       builder: (context) => SafeArea(
         top: false,
@@ -156,9 +156,7 @@ class _RegisterViewState extends State<RegisterView> {
       useSafeArea: true,
       backgroundColor: AppColors.pureWhite,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppRadii.xl),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.xl)),
       ),
       builder: (context) =>
           _OptionSheet(title: title, options: options, current: current),
@@ -271,15 +269,18 @@ class _RegisterViewState extends State<RegisterView> {
           ),
           trailing: const FieldIcon(Icons.expand_more_rounded),
         ),
-        _field(
-          RegisterField.email,
-          label: 'Personal Email Address',
-          controller: _controller.email,
-          hint: 'name@gmail.com',
-          isRequired: true,
-          keyboardType: TextInputType.emailAddress,
-          enableSuggestions: false,
-          autofillHints: const [AutofillHints.email],
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _controller.email,
+          builder: (context, _, _) => _field(
+            RegisterField.email,
+            label: 'Personal Email Address',
+            controller: _controller.email,
+            hint: 'name@gmail.com',
+            isRequired: true,
+            keyboardType: TextInputType.emailAddress,
+            enableSuggestions: false,
+            autofillHints: const [AutofillHints.email],
+          ),
         ),
         _field(
           RegisterField.contactNumber,
@@ -316,6 +317,7 @@ class _RegisterViewState extends State<RegisterView> {
               RegisterField.password,
               label: 'Password',
               controller: _controller.password,
+              focusNode: _controller.passwordFocus,
               hint: 'Create a password',
               isRequired: true,
               obscureText: !_controller.isPasswordVisible,
@@ -324,27 +326,39 @@ class _RegisterViewState extends State<RegisterView> {
               trailing: ShowPasswordToggle(
                 isVisible: _controller.isPasswordVisible,
                 onToggle: _controller.togglePassword,
+                controller: _controller.password,
+                inputFocusNode: _controller.passwordFocus,
               ),
             ),
-            PasswordRuleList(password: _controller.password.text),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _controller.password,
+              builder: (context, value, _) =>
+                  PasswordRuleList(password: value.text),
+            ),
           ],
         ),
-        _field(
-          RegisterField.confirmPassword,
-          label: 'Confirm Password',
-          controller: _controller.confirmPassword,
-          hint: 'Re-enter password',
-          isRequired: true,
-          obscureText: !_controller.isConfirmVisible,
-          enableSuggestions: false,
-          autofillHints: const [AutofillHints.newPassword],
-          textInputAction: TextInputAction.done,
-          trailing: _controller.showConfirmToggle
-              ? ShowPasswordToggle(
-                  isVisible: _controller.isConfirmVisible,
-                  onToggle: _controller.toggleConfirm,
-                )
-              : null,
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _controller.confirmPassword,
+          builder: (context, value, _) => _field(
+            RegisterField.confirmPassword,
+            label: 'Confirm Password',
+            controller: _controller.confirmPassword,
+            focusNode: _controller.confirmPasswordFocus,
+            hint: 'Re-enter password',
+            isRequired: true,
+            obscureText: !_controller.isConfirmVisible,
+            enableSuggestions: false,
+            autofillHints: const [AutofillHints.newPassword],
+            textInputAction: TextInputAction.done,
+            trailing: value.text.isEmpty
+                ? null
+                : ShowPasswordToggle(
+                    isVisible: _controller.isConfirmVisible,
+                    onToggle: _controller.toggleConfirm,
+                    controller: _controller.confirmPassword,
+                    inputFocusNode: _controller.confirmPasswordFocus,
+                  ),
+          ),
         ),
       ],
     );
@@ -391,6 +405,7 @@ class _RegisterViewState extends State<RegisterView> {
     required String label,
     required TextEditingController controller,
     required String hint,
+    FocusNode? focusNode,
     bool isRequired = false,
     String? helper,
     bool isName = false,
@@ -407,6 +422,7 @@ class _RegisterViewState extends State<RegisterView> {
     return AuthTextField(
       label: label,
       controller: controller,
+      focusNode: focusNode,
       hint: hint,
       isRequired: isRequired,
       helper: helper,

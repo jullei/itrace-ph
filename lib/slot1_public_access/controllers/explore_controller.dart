@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../models/about_content.dart';
@@ -14,23 +16,51 @@ class ExploreController extends ChangeNotifier {
   ExploreController(
     NavigatorState navigator, {
     ExploreTab initialTab = ExploreTab.scamAlerts,
-    this._source = scamAlertSource,
+    ScamAlertSource? source,
   }) : _tab = initialTab,
-       _navigation = PublicNavigation(navigator);
+       _source = source ?? scamAlertSource,
+       _navigation = PublicNavigation(navigator) {
+    unawaited(loadAlerts());
+  }
 
   final ScamAlertSource _source;
   final PublicNavigation _navigation;
 
   ExploreTab _tab;
   ScamAlertFilter _filter = ScamAlertFilter.all;
+  List<ScamAlert> _alerts = [];
+  String? _alertError;
+  bool _isLoadingAlerts = false;
+  bool _isDisposed = false;
 
   ExploreTab get tab => _tab;
   ScamAlertFilter get filter => _filter;
+  String? get alertError => _alertError;
+  bool get isLoadingAlerts => _isLoadingAlerts;
 
-  /// The alerts that match the selected filter. Static sample data until the
-  /// backend exists.
-  List<ScamAlert> get visibleAlerts =>
-      _source.alerts.where(_filter.matches).toList();
+  /// The published alerts that match the selected filter.
+  List<ScamAlert> get visibleAlerts => _alerts.where(_filter.matches).toList();
+
+  bool get hasAlerts => _alerts.isNotEmpty;
+
+  Future<void> loadAlerts() async {
+    if (_isLoadingAlerts || _isDisposed) return;
+    _isLoadingAlerts = true;
+    _alertError = null;
+    notifyListeners();
+    try {
+      _alerts = await _source.loadAlerts();
+    } on ScamAlertLoadFailure catch (error) {
+      _alertError = error.message;
+    } finally {
+      if (!_isDisposed) {
+        _isLoadingAlerts = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  void retryAlerts() => unawaited(loadAlerts());
 
   List<SafetyTip> get tips => safetyTips;
 
@@ -53,4 +83,10 @@ class ExploreController extends ChangeNotifier {
   void openGuide() => _navigation.switchToGuide();
 
   Future<void> logIn() => _navigation.logIn();
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    super.dispose();
+  }
 }

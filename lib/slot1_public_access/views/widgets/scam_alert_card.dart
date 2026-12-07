@@ -48,8 +48,11 @@ class ScamAlertCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs - 2),
           Text(
-            '${alert.reference} · Updated ${alert.updatedLabel} · '
-            '${alert.reportCount} reports',
+            [
+              if (alert.reference case final String reference) reference,
+              'Updated ${alert.updatedLabel}',
+              '${alert.reportCount} reports',
+            ].join(' · '),
             style: AppType.caption.copyWith(color: AppColors.stoneGrey),
           ),
         ],
