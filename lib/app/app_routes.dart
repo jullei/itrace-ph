@@ -68,6 +68,15 @@ abstract final class AppRoutes {
   /// The public Explore content, opened from a dashboard while logged in.
   static const String signedInExplore = '/explore';
 
+  // Slot 3: Reporting User report tracking (My Reports, Profile Settings
+  // and the report form are declared above).
+  static const String reportTimeline = '/report-timeline';
+  static const String notificationDetail = '/notification-detail';
+  static const String addMoreEvidence = '/add-more-evidence';
+  static const String evidenceList = '/evidence-list';
+  static const String reportOutcome = '/report-outcome';
+  static const String reporterNotifications = '/reporter-notifications';
+
   // Slot 5.
   static const String personnelDashboard = '/personnel-dashboard';
   static const String personnelNotifications = '/personnel-notifications';
