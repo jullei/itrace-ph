@@ -136,7 +136,7 @@ class ReportingDashboardController extends ChangeNotifier {
   Future<void> reportNow() => _openThenRefresh(AppRoutes.reportForm);
 
   Future<void> openNotifications() =>
-      _openThenRefresh(AppRoutes.reportingNotifications);
+      _openThenRefresh(AppRoutes.reporterNotifications);
 
   /// One report: its Status Timeline. More than one: My Reports.
   Future<void> openActionNeeded() async {
@@ -147,7 +147,7 @@ class ReportingDashboardController extends ChangeNotifier {
       return;
     }
     await _openThenRefresh(
-      AppRoutes.statusTimeline,
+      AppRoutes.reportTimeline,
       arguments: reports.single.reportId,
     );
   }
@@ -166,7 +166,7 @@ class ReportingDashboardController extends ChangeNotifier {
   Future<void> openRecent() async {
     final RecentReport? recent = data?.recent;
     if (recent == null) return;
-    await _openThenRefresh(AppRoutes.statusTimeline, arguments: recent.reportId);
+    await _openThenRefresh(AppRoutes.reportTimeline, arguments: recent.reportId);
   }
 
   void openMyReports() => _tabs.open(ReportingTab.myReports);
