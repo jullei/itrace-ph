@@ -145,7 +145,7 @@ void main() {
       await openRoutes(tester, [
         AppRoutes.scamAlerts,
       ], size: const Size(1280, 900));
-      expect(find.byType(PublicNavigationRail), findsOneWidget);
+      expect(find.byType(PublicRail), findsOneWidget);
       expect(find.byType(PublicBottomNav), findsNothing);
       expect(
         tester.getSize(find.byType(ScamAlertCard).first).width,
@@ -210,7 +210,7 @@ void main() {
       await openRoutes(tester, [
         AppRoutes.publicGuide,
       ], size: const Size(1280, 900));
-      expect(find.byType(PublicNavigationRail), findsOneWidget);
+      expect(find.byType(PublicRail), findsOneWidget);
       expect(find.byType(PublicBottomNav), findsNothing);
       expect(
         tester.getSize(find.byType(GuideStepCard).first).width,
