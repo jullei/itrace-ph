@@ -15,6 +15,7 @@ import '../slot1_public_access/views/register_view.dart';
 import '../slot1_public_access/views/splash_view.dart';
 import '../slot1_public_access/views/verification_view.dart';
 import '../slot1_public_access/views/welcome_view.dart';
+import '../slot2_incident_reporting/views/report_flow_view.dart';
 import '../slot3_report_tracking/views/add_more_evidence_view.dart';
 import '../slot3_report_tracking/views/evidence_list_view.dart';
 import '../slot3_report_tracking/views/my_reports_view.dart';
@@ -218,12 +219,13 @@ abstract final class AppRouter {
       // Slot 2 report form and reporter profile screens are not in this project.
       case AppRoutes.reportForm:
         return _page(
-          const RoutePlaceholder(title: 'Report Form is not available yet'),
-          settings,
-        );
+          const ReportFlowView(), 
+        settings);
       case AppRoutes.profileSettings:
         return _page(
-          const RoutePlaceholder(title: 'Profile Settings is not available yet'),
+          const RoutePlaceholder(
+            title: 'Profile Settings is not available yet',
+          ),
           settings,
         );
 
@@ -241,7 +243,9 @@ abstract final class AppRouter {
   static Widget _reportTimeline(Object? argument) {
     if (argument is! String || argument.isEmpty) {
       return const Scaffold(
-        body: ErrorView(message: 'A report ID is required to open its timeline.'),
+        body: ErrorView(
+          message: 'A report ID is required to open its timeline.',
+        ),
       );
     }
     return StatusTimelineView(reportId: argument);
@@ -277,7 +281,9 @@ abstract final class AppRouter {
   static Widget _reportOutcome(Object? argument) {
     if (argument is! String || argument.isEmpty) {
       return const Scaffold(
-        body: ErrorView(message: 'A report ID is required to view its outcome.'),
+        body: ErrorView(
+          message: 'A report ID is required to view its outcome.',
+        ),
       );
     }
     return ReportOutcomeView(reportId: argument);
