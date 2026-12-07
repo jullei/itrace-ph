@@ -60,8 +60,9 @@ class _ProfileSettingsViewState extends State<ProfileSettingsView> {
     message:
         'You will return to the Welcome screen. Your reports stay saved to '
         'your account.',
-    confirmLabel: 'Log Out',
+    confirmLabel: 'Confirm Logout',
     cancelLabel: 'Cancel',
+    confirmColor: AppColors.burgundy,
   );
 
   @override

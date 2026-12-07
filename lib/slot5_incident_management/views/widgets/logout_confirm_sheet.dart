@@ -51,7 +51,7 @@ class LogoutConfirmSheet extends StatelessWidget {
         const SizedBox(height: 20),
         ActionButton(
           label: 'Confirm Logout',
-          kind: ActionKind.dark,
+          kind: ActionKind.primary,
           onTap: () => Navigator.of(context).pop(true),
         ),
         const SizedBox(height: 8),
