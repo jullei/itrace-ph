@@ -96,6 +96,11 @@ class AuthPage extends StatelessWidget {
       // at least as tall as the screen, and as tall as its content.
       child: LayoutBuilder(
         builder: (context, viewport) {
+          final double topInset = !hasBar && padding.top == AppSpacing.xs
+              ? viewport.maxHeight >= 720
+                    ? AppSpacing.xxxl
+                    : AppSpacing.lg
+              : padding.top;
           final Widget scroll = SingleChildScrollView(
             controller: scrollController,
             // Pages can be dragged; on iPhone they bounce like native apps,
@@ -109,7 +114,7 @@ class AuthPage extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: viewport.maxHeight),
                 child: Padding(
-                  padding: padding,
+                  padding: padding.copyWith(top: topInset),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -519,6 +524,75 @@ class _FadeSwitcherState extends State<FadeSwitcher> {
         children: [...previous, ?current],
       ),
       child: KeyedSubtree(key: _appearances.key, child: widget.child),
+    );
+  }
+}
+
+/// Slides tab pages fully in and out, clipping the outgoing page to the frame.
+class TabPageSwitcher extends StatefulWidget {
+  const TabPageSwitcher({
+    super.key,
+    required this.child,
+    required this.direction,
+  });
+
+  final Widget child;
+
+  /// Positive enters from the right; negative enters from the left.
+  final int direction;
+
+  @override
+  State<TabPageSwitcher> createState() => _TabPageSwitcherState();
+}
+
+class _TabPageSwitcherState extends State<TabPageSwitcher> {
+  final _Appearances _appearances = _Appearances();
+
+  @override
+  void didUpdateWidget(covariant TabPageSwitcher oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _appearances.update(oldWidget.child.key, widget.child.key);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: AnimatedSize(
+        duration: AppMotion.medium,
+        curve: AppMotion.curve,
+        alignment: Alignment.topCenter,
+        child: AnimatedSwitcher(
+          duration: AppMotion.medium,
+          switchInCurve: AppMotion.curve,
+          switchOutCurve: AppMotion.curve,
+          transitionBuilder: _transition,
+          layoutBuilder: (current, previous) => Stack(
+            fit: StackFit.passthrough,
+            alignment: Alignment.topCenter,
+            children: [...previous, ?current],
+          ),
+          child: KeyedSubtree(
+            key: _appearances.key,
+            child: widget.child,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _transition(Widget child, Animation<double> animation) {
+    return AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) {
+        final double direction = animation.status == AnimationStatus.reverse
+            ? -widget.direction.toDouble()
+            : widget.direction.toDouble();
+        return FractionalTranslation(
+          translation: Offset(direction * (1 - animation.value), 0),
+          child: child,
+        );
+      },
     );
   }
 }

@@ -20,8 +20,8 @@ enum OtpBoxesLook {
 
 /// Six boxes for a 6-digit code (Figma "Code input").
 ///
-/// One hidden text field takes the typing, so paste, autofill from SMS and
-/// deleting work as in any field. The boxes share the width of the screen
+/// One hidden text field takes the typing, so paste, one-time code autofill
+/// and deleting work as in any field. The boxes share the width of the screen
 /// up to 52 px each, so they fit small phones and do not stretch on tablets.
 class OtpCodeInput extends StatelessWidget {
   const OtpCodeInput({

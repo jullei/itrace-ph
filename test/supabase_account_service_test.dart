@@ -358,17 +358,6 @@ void main() {
       );
     });
 
-    test('SMS codes are not offered on this backend', () async {
-      expect(server.service.canSendSms, isFalse);
-      await expectLater(
-        server.service.sendRegistrationCode(
-          _details,
-          channel: CodeChannel.sms,
-        ),
-        throwsA(isA<AccountServiceFailure>()),
-      );
-    });
-
     test('a right code creates the account and signs out again', () async {
       server.auth['verify'] = (200, _session('ana.cruz@example.com'));
       expect(

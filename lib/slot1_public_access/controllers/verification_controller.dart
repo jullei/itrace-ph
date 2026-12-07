@@ -17,24 +17,26 @@ enum VerificationPurpose {
   passwordReset,
 }
 
-/// Handles the 6-digit code (Final Paper 2.3.1.4 and 3.3.2).
+/// Handles the 6-digit email verification code (Final Paper 2.3.1.5, 2.3.1.6,
+/// and 3.3.2).
 ///
 /// Each code is valid for five minutes. A new code can be requested one
-/// minute after the last one; a new code replaces the earlier one. For
-/// registration, switching between email and SMS also sends a new code.
-/// The timers here only show the user what the server enforces. Code
-/// lifetime and resend interval must be set in Supabase Auth (see
-/// supabase/README.md); the UI alone does not enforce them.
+/// minute after the last one; a new code replaces the earlier one.
+/// The client tracks expiration and cooldown for the UI and blocks local
+/// resend attempts. Supabase remains authoritative for both limits (see
+/// supabase/README.md).
 class VerificationController extends ChangeNotifier {
   VerificationController(
     this._navigator, {
     required this.purpose,
     required this.email,
-    this.contactNumber,
     this.details,
     AccountService? accounts,
   }) : _accounts = accounts ?? accountService {
-    _secondsSinceSent = details?.codeAgeSeconds ?? 0;
+    _codeAgeSeconds = details?.codeAgeSeconds ?? 0;
+    _resendSecondsRemaining = resendWaitSeconds - _codeAgeSeconds > 0
+        ? resendWaitSeconds - _codeAgeSeconds
+        : 0;
     code.addListener(_onCodeChanged);
     _startTicker();
   }
@@ -48,20 +50,20 @@ class VerificationController extends ChangeNotifier {
   final VerificationPurpose purpose;
   final String email;
 
-  /// The registered mobile number, for "Use SMS instead".
-  final String? contactNumber;
-
   /// The registration to create once the code is right.
   final RegistrationDetails? details;
 
   final TextEditingController code = TextEditingController();
 
-  CodeChannel _channel = CodeChannel.email;
-  int _secondsSinceSent = 0;
+  int _codeAgeSeconds = 0;
+  int _resendSecondsRemaining = 0;
   Timer? _ticker;
+  Timer? _resendFeedbackTimer;
   String? _codeError;
   BannerMessage? _notice;
   String? _waitMessage;
+  String? _resendFeedback;
+  bool _isResendFeedbackError = false;
   bool _isBusy = false;
   bool _isSending = false;
   bool _isDone = false;
@@ -69,22 +71,20 @@ class VerificationController extends ChangeNotifier {
   String _lastCode = '';
 
   bool get isRegistration => purpose == VerificationPurpose.registration;
-  CodeChannel get channel => _channel;
 
-  bool get isExpired => _secondsSinceSent >= codeLifetimeSeconds;
+  bool get isExpired => _codeAgeSeconds >= codeLifetimeSeconds;
 
   /// True during the one-minute wait after a code is sent.
-  bool get isWaitingToResend => _secondsSinceSent < resendWaitSeconds;
+  bool get isWaitingToResend => _resendSecondsRemaining > 0;
 
   /// "04:48".
   String get timeLeft => FormRules.minutesSeconds(
-    Duration(seconds: codeLifetimeSeconds - _secondsSinceSent),
+    Duration(seconds: codeLifetimeSeconds - _codeAgeSeconds),
   );
 
   /// "00:48".
-  String get resendTimeLeft => FormRules.minutesSeconds(
-    Duration(seconds: resendWaitSeconds - _secondsSinceSent),
-  );
+  String get resendTimeLeft =>
+      FormRules.minutesSeconds(Duration(seconds: _resendSecondsRemaining));
 
   /// Red text under the boxes, or null.
   String? get codeError => _codeError;
@@ -95,17 +95,14 @@ class VerificationController extends ChangeNotifier {
   /// "Please wait 42 seconds ...", or null.
   String? get waitMessage => _waitMessage;
 
-  /// "ga••••••.lim@gmail.com" or "+63 917 ••• 4567".
-  String get sentTo => _channel == CodeChannel.email
-      ? FormRules.maskEmail(email)
-      : FormRules.maskContactNumber(contactNumber ?? '');
+  String? get resendFeedback => _resendFeedback;
+  bool get isResendFeedbackError => _isResendFeedbackError;
+
+  /// "ga••••••.lim@gmail.com".
+  String get sentTo => FormRules.maskEmail(email);
 
   /// True while the code is being checked.
   bool get isBusy => _isBusy;
-
-  /// "Use SMS instead" is offered only when codes can be sent by SMS.
-  bool get canSwitchChannel =>
-      isRegistration && contactNumber != null && _accounts.canSendSms;
 
   /// Verify stays grey until at least one digit is typed (Figma 1.4.1).
   bool get canVerify => code.text.isNotEmpty && !_isBusy && !isExpired;
@@ -168,17 +165,25 @@ class VerificationController extends ChangeNotifier {
     }
   }
 
-  /// The Resend button. During the wait it only says how long to wait.
+  /// The Resend button. During the wait, it reports the cooldown without
+  /// sending another request.
   void resend() {
     if (isWaitingToResend) {
-      final int seconds = resendWaitSeconds - _secondsSinceSent;
-      _waitMessage =
-          'Please wait $seconds ${seconds == 1 ? 'second' : 'seconds'} '
-          'before requesting another code.';
+      if (isRegistration) {
+        _showResendFeedback(
+          'Please wait before requesting another code.',
+          isError: true,
+        );
+      } else {
+        final int seconds = _resendSecondsRemaining;
+        _waitMessage =
+            'Please wait $seconds ${seconds == 1 ? 'second' : 'seconds'} '
+            'before requesting another code.';
+      }
       _notify();
       return;
     }
-    _sendNewCode(newCodeNotice: true);
+    _sendNewCode(newCodeNotice: true, isResend: true);
   }
 
   /// "Send a new code" or "Request a new code" after the code expired.
@@ -186,47 +191,21 @@ class VerificationController extends ChangeNotifier {
     _sendNewCode(newCodeNotice: isRegistration);
   }
 
-  /// "Use SMS instead" or "Use email instead" (registration only). Available
-  /// once the one-minute wait ends.
-  void switchChannel() {
-    if (!canSwitchChannel || isWaitingToResend) return;
-    final CodeChannel next = _channel == CodeChannel.email
-        ? CodeChannel.sms
-        : CodeChannel.email;
-    _sendNewCode(
-      channel: next,
-      notice: next == CodeChannel.sms
-          ? const BannerMessage.info(
-              'A new code was sent by SMS. The earlier email code is no longer '
-              'valid.',
-            )
-          : const BannerMessage.info(
-              'A new code was sent by email. The earlier SMS code is no '
-              'longer valid.',
-            ),
-    );
-  }
-
-  /// Asks the server for a new code. On success the timers restart and,
-  /// with [newCodeNotice] or [notice], a blue banner says a new code was sent.
+  /// Asks the server for a new code. Success resets both timers; registration
+  /// resends use inline feedback, while other requests may show a banner.
   Future<void> _sendNewCode({
-    CodeChannel? channel,
     BannerMessage? notice,
     bool newCodeNotice = false,
+    bool isResend = false,
   }) async {
-    if (_isDone || _isSending) return;
-    final CodeChannel target = channel ?? _channel;
+    if (_isDone || _isSending || (isResend && isWaitingToResend)) return;
     _isSending = true;
     _notify();
     final CodeRequest answer;
     try {
       final RegistrationDetails? registration = details;
       answer = registration != null
-          ? await _accounts.sendRegistrationCode(
-              registration,
-              channel: target,
-              resend: target == CodeChannel.email,
-            )
+          ? await _accounts.sendRegistrationCode(registration, resend: true)
           : await _accounts.sendPasswordResetCode(email);
     } on AccountServiceOffline {
       _notice = const BannerMessage.danger(connectionProblemMessage);
@@ -242,27 +221,41 @@ class VerificationController extends ChangeNotifier {
 
     switch (answer) {
       case CodeTooSoon(:final seconds):
-        // The server's own wait: line the countdown up with it.
-        _secondsSinceSent = resendWaitSeconds - seconds;
-        if (_secondsSinceSent < 0) _secondsSinceSent = 0;
-        _waitMessage =
-            'Please wait $seconds ${seconds == 1 ? 'second' : 'seconds'} '
-            'before requesting another code.';
+        // The server's own wait: line the resend cooldown up with it.
+        _resendSecondsRemaining = seconds > 0 ? seconds : 0;
+        if (isRegistration && isResend) {
+          _showResendFeedback(
+            'Please wait before requesting another code.',
+            isError: true,
+          );
+        } else {
+          _waitMessage =
+              'Please wait $seconds ${seconds == 1 ? 'second' : 'seconds'} '
+              'before requesting another code.';
+        }
         _startTicker();
       case CodeSent():
-        _channel = target;
         code.clear();
         _codeError = null;
         _waitMessage = null;
-        _secondsSinceSent = 0;
-        _notice =
-            notice ??
-            (newCodeNotice
-                ? BannerMessage.info(
-                    'A new code was sent to $sentTo. The earlier code is no '
-                    'longer valid.',
-                  )
-                : null);
+        _codeAgeSeconds = 0;
+        _resendSecondsRemaining = resendWaitSeconds;
+        if (isRegistration && isResend) {
+          _notice = null;
+          _showResendFeedback(
+            'A new verification code has been sent to your email.',
+            isError: false,
+          );
+        } else {
+          _notice =
+              notice ??
+              (newCodeNotice
+                  ? BannerMessage.info(
+                      'A new code was sent to $sentTo. The earlier code is no '
+                      'longer valid.',
+                    )
+                  : null);
+        }
         _startTicker();
     }
     _notify();
@@ -274,13 +267,24 @@ class VerificationController extends ChangeNotifier {
   }
 
   void _tick() {
-    _secondsSinceSent++;
-    if (_secondsSinceSent >= resendWaitSeconds) _waitMessage = null;
+    if (_codeAgeSeconds < codeLifetimeSeconds) _codeAgeSeconds++;
+    if (_resendSecondsRemaining > 0) _resendSecondsRemaining--;
+    if (_resendSecondsRemaining == 0) _waitMessage = null;
     if (isExpired) {
       _ticker?.cancel();
       _codeError = null;
     }
     _notify();
+  }
+
+  void _showResendFeedback(String message, {required bool isError}) {
+    _resendFeedbackTimer?.cancel();
+    _resendFeedback = message;
+    _isResendFeedbackError = isError;
+    _resendFeedbackTimer = Timer(const Duration(seconds: 5), () {
+      _resendFeedback = null;
+      _notify();
+    });
   }
 
   /// Typing a digit clears the error. Moving the cursor does not.
@@ -299,6 +303,7 @@ class VerificationController extends ChangeNotifier {
   void dispose() {
     _isDisposed = true;
     _ticker?.cancel();
+    _resendFeedbackTimer?.cancel();
     code.removeListener(_onCodeChanged);
     code.dispose();
     super.dispose();

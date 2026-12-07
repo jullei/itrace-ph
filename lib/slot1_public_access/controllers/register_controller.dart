@@ -143,7 +143,14 @@ class RegisterController extends ChangeNotifier {
     _banner = null;
     _privacyError = null;
 
-    if (!_checkRequired() || !_checkFormats()) {
+    final bool requiredIsValid = _checkRequired();
+    final bool formatsAreValid = _checkFormats();
+    if (!requiredIsValid || !formatsAreValid) {
+      if (!requiredIsValid && !formatsAreValid) {
+        _banner = const BannerMessage.danger(
+          'Complete all required fields and correct the highlighted details.',
+        );
+      }
       notifyListeners();
       return true;
     }
@@ -248,6 +255,7 @@ class RegisterController extends ChangeNotifier {
 
   /// Figma 1.3.3, 1.3.4, 1.3.6, 1.3.7 and 1.3.8.
   bool _checkFormats() {
+    final Map<RegisterField, String> formatErrors = {};
     for (final (field, key) in [
       (firstName, RegisterField.firstName),
       (middleName, RegisterField.middleName),
@@ -255,32 +263,43 @@ class RegisterController extends ChangeNotifier {
     ]) {
       final String value = field.text.trim();
       if (value.isNotEmpty && !FormRules.isName(value)) {
-        _errors[key] = 'Use letters only.';
+        formatErrors[key] = 'Use letters only.';
       }
     }
-    if (!FormRules.isEmail(email.text.trim())) {
-      _errors[RegisterField.email] =
-          'Enter a valid email address, like name@gmail.com.';
+    final String emailValue = email.text.trim();
+    if (emailValue.isNotEmpty && !FormRules.isEmail(emailValue)) {
+      formatErrors[RegisterField.email] = 'Enter a valid email address.';
     }
-    if (!FormRules.isContactNumber(contactNumber.text)) {
-      _errors[RegisterField.contactNumber] =
+    if (contactNumber.text.trim().isNotEmpty &&
+        !FormRules.isContactNumber(contactNumber.text)) {
+      formatErrors[RegisterField.contactNumber] =
           'Contact number must be exactly 11 digits.';
     }
-    final String? passwordError = FormRules.passwordRuleError(password.text);
-    if (passwordError != null) _errors[RegisterField.password] = passwordError;
-    if (confirmPassword.text != password.text) {
-      _errors[RegisterField.confirmPassword] = 'Passwords do not match.';
+    if (password.text.isNotEmpty) {
+      final String? passwordError = FormRules.passwordRuleError(password.text);
+      if (passwordError != null) {
+        formatErrors[RegisterField.password] = passwordError;
+      }
+    }
+    if (confirmPassword.text.isNotEmpty &&
+        confirmPassword.text != password.text) {
+      formatErrors[RegisterField.confirmPassword] = 'Passwords do not match.';
     }
 
-    final (String, String)? birthdateProblem = _birthdateProblem();
+    final (String, String)? birthdateProblem = birthdate.text.trim().isEmpty
+        ? null
+        : _birthdateProblem();
     if (birthdateProblem != null) {
-      _errors[RegisterField.birthdate] = birthdateProblem.$2;
+      formatErrors[RegisterField.birthdate] = birthdateProblem.$2;
     }
 
-    if (_errors.isEmpty) return true;
+    if (formatErrors.isEmpty) return true;
+    _errors.addAll(formatErrors);
     // A birthdate problem alone has its own banner (Figma 1.3.6–1.3.8).
     _banner = BannerMessage.danger(
-      _errors.length == 1 && birthdateProblem != null
+      formatErrors.length == 1 &&
+              _errors.length == 1 &&
+              birthdateProblem != null
           ? birthdateProblem.$1
           : 'Some details are in the wrong format. Check the highlighted '
                 'fields.',

@@ -43,7 +43,7 @@ class ForgotPasswordController extends ChangeNotifier {
     if (typed.isEmpty) {
       _emailError = 'Enter your registered email address.';
     } else if (!FormRules.isEmail(typed)) {
-      _emailError = 'Enter a valid email address, like name@gmail.com.';
+      _emailError = 'Enter a valid email address.';
     }
     if (_emailError != null) {
       notifyListeners();

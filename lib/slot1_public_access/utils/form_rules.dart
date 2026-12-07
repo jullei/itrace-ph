@@ -76,13 +76,6 @@ abstract final class FormRules {
     return '$start••••••$end${value.substring(at)}';
   }
 
-  /// "09171234567" → "+63 917 ••• 4567", as in Figma.
-  static String maskContactNumber(String number) {
-    final String digits = number.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.length != 11 || !digits.startsWith('0')) return number;
-    return '+63 ${digits.substring(1, 4)} ••• ${digits.substring(7)}';
-  }
-
   /// "04:48" for 4 minutes 48 seconds. Never negative.
   static String minutesSeconds(Duration duration) {
     final int total = duration.isNegative ? 0 : duration.inSeconds;
