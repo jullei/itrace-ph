@@ -8,19 +8,32 @@ import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../controllers/incident_records_controller.dart';
 import '../models/incident_record.dart';
+import '../services/incident_record_source.dart';
 import 'widgets/back_to_home_title.dart';
+import 'widgets/refresh_gate.dart';
 import 'widgets/report_list_card.dart';
 import 'widgets/report_search_field.dart';
 
-/// Figma 5.10 Incident Records. Shows static sample data.
-class IncidentRecordsView extends StatefulWidget {
+/// Figma 5.10 Incident Records. Shows the officer's city records from the
+/// backend, or the static sample records when no backend is set.
+class IncidentRecordsView extends StatelessWidget {
   const IncidentRecordsView({super.key});
 
   @override
-  State<IncidentRecordsView> createState() => _IncidentRecordsViewState();
+  Widget build(BuildContext context) => RefreshGate(
+    sources: const [incidentRecordSource],
+    builder: (_) => const _IncidentRecordsBody(),
+  );
 }
 
-class _IncidentRecordsViewState extends State<IncidentRecordsView> {
+class _IncidentRecordsBody extends StatefulWidget {
+  const _IncidentRecordsBody();
+
+  @override
+  State<_IncidentRecordsBody> createState() => _IncidentRecordsBodyState();
+}
+
+class _IncidentRecordsBodyState extends State<_IncidentRecordsBody> {
   late final IncidentRecordsController _controller;
 
   @override

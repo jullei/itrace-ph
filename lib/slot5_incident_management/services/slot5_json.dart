@@ -1,8 +1,11 @@
 import '../../shared/models/report_status.dart';
 import '../models/dashboard_summary.dart';
 import '../models/evidence_file.dart';
+import '../models/incident_details.dart';
+import '../models/incident_record.dart';
 import '../models/incident_report.dart';
 import '../models/personnel_notification.dart';
+import '../models/progress_event.dart';
 import '../models/report_action_models.dart';
 import '../models/report_details.dart';
 
@@ -107,6 +110,10 @@ class Slot5Json {
             type: (e['file_type'] as String?) ?? '',
             uploadedLabel: dateLabel(e['uploaded_at']),
             addedAfterRequest: e['added_after_request'] == true,
+            storageKey: e['storage_key'] is String &&
+                    (e['storage_key'] as String).isNotEmpty
+                ? e['storage_key'] as String
+                : null,
           ),
     ];
     final String platform =
@@ -161,6 +168,61 @@ class Slot5Json {
     dateLabel: dateLabel(j['created_at']),
     timeLabel: timeLabel(j['created_at']),
   );
+
+  /// One row of GET /api/slot6/incident-records, or null for a row without an
+  /// INC- number or with a status personnel do not see.
+  static IncidentRecord? incidentRecord(Map<String, dynamic> j) {
+    final ReportStatus? status = ReportStatus.fromApi(j['status'] as String?);
+    final String number = (j['incident_no'] as String?) ?? '';
+    if (status == null || number.isEmpty) return null;
+    return IncidentRecord(
+      incidentNumber: number,
+      report: IncidentReport(
+        reference: (j['reference_no'] as String?) ?? '',
+        status: status,
+        title: (j['title'] as String?) ?? '',
+        category: _category(j),
+        dateLabel: dateLabel(j['recorded_at']),
+        reporterName: (j['reporter_name'] as String?) ?? '',
+        description: (j['description'] as String?) ?? '',
+        fileCount: (j['evidence_count'] as num?)?.toInt() ?? 0,
+      ),
+    );
+  }
+
+  /// The Incident Management details of a live record. The database keeps no
+  /// subcategory, tags or assignee for an incident yet, so the screen says so.
+  static IncidentDetails incidentDetails(String incidentNumber) =>
+      IncidentDetails(
+        incidentNumber: incidentNumber,
+        subcategory: 'Not recorded',
+        tags: 'None',
+        assigneeName: 'Not assigned yet',
+        assigneeUnit: '',
+        assignedLabel: '',
+        assignmentStatus: '',
+      );
+
+  /// One row of GET /reports/:id/history as a progress event. The history
+  /// does not say who acted, so the author is the role.
+  static ProgressEvent progressEvent(Map<String, dynamic> j) {
+    final ReportStatus? after = ReportStatus.fromApi(
+      j['status_after'] as String?,
+    );
+    final String type = ((j['event_type'] as String?) ?? '')
+        .replaceAll('_', ' ')
+        .trim();
+    final String title =
+        after?.label ??
+        (type.isEmpty ? 'Update' : '${type[0].toUpperCase()}${type.substring(1)}');
+    return ProgressEvent(
+      title: title,
+      description: (j['message'] as String?) ?? '',
+      author: 'Authorized personnel',
+      dateLabel: dateLabel(j['created_at']),
+      timeLabel: timeLabel(j['created_at']),
+    );
+  }
 
   static DateTime? dateTime(Object? iso) =>
       iso is String ? DateTime.tryParse(iso)?.toLocal() : null;
