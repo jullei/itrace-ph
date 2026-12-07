@@ -60,7 +60,7 @@ Reporting authorities listed in Reporting Guide Step 3 (official contact details
 | authorities | name | VARCHAR | 80 | No | No | - | No | - | Full name, e.g. PNP Anti-Cybercrime Group. |
 | authorities | short_name | VARCHAR | 20 | No | No | - | No | - | Short label used in the guide summary, e.g. PNP-ACG, BSP. |
 | authorities | description | VARCHAR | 120 | No | No | - | No | - | One-line description, e.g. Online scams and cybercrime. |
-| authorities | contact_details | VARCHAR | 255 | No | No | - | Yes | - | Official contact details shown in the app. Empty until the team supplies the official values. |
+| authorities | contact_details | VARCHAR | 255 | No | No | - | Yes | - | Official contact details shown in the app (phone, email or website), taken from each agency's official website, e.g. 0998-598-8116 · acg.pnp.gov.ph. |
 | authorities | sort_order | SMALLINT | - | No | No | - | No | - | Default display order (recommended ones are listed first by the app). |
 
 - **Primary key:** authority_id

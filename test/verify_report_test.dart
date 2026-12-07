@@ -244,7 +244,7 @@ void main() {
     testWidgets('Matches the Figma text', (tester) async {
       await openVerify(tester);
       for (final text in [
-        'Online selling scam',
+        'Paid ₱4,800 via e-wallet for a pre-loved camera.…',
         'ITP-2026-0124 · Gabrielle Lim · 4 evidence files',
         'Verification checklist',
         '0 of 5',

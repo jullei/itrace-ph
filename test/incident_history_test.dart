@@ -259,7 +259,7 @@ void main() {
       [for (final text in texts) text.data],
       [
         'Incident History',
-        'Identity theft',
+        'Someone opened a loan app account using my name…',
         'ITP-2026-0122 · Ana Reyes',
         for (final event in events) ...event,
       ],
@@ -346,7 +346,7 @@ void main() {
     final SemanticsHandle handle = tester.ensureSemantics();
     await openHistory(tester);
     final SemanticsNode header = tester.getSemantics(
-      find.text('Identity theft'),
+      find.text('Someone opened a loan app account using my name…'),
     );
     expect(header.label, contains('ITP-2026-0122 · Ana Reyes'));
     for (final event in events) {
