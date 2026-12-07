@@ -32,7 +32,6 @@ const List<IconData> _tabIcons = [
   Icons.fact_check_outlined,
   Icons.people_outline_rounded,
   Icons.manage_accounts_outlined,
-  Icons.shield_outlined,
 ];
 
 const List<IconData> _tabSelectedIcons = [
@@ -40,8 +39,17 @@ const List<IconData> _tabSelectedIcons = [
   Icons.fact_check_rounded,
   Icons.people_rounded,
   Icons.manage_accounts_rounded,
-  Icons.shield_rounded,
 ];
+
+/// The icon of [tab]. Account uses the officers' Access shield with the
+/// lock, so the account tab looks the same for every personnel role; it
+/// takes the bar's color like the other icons.
+Widget _tabIcon(AdminTab tab, {required bool selected}) {
+  if (tab == AdminTab.account) {
+    return const ImageIcon(AssetImage('assets/icons/nav_access.png'), size: 22);
+  }
+  return Icon(selected ? _tabSelectedIcons[tab.index] : _tabIcons[tab.index]);
+}
 
 /// The frame of every Admin screen.
 ///
@@ -333,8 +341,8 @@ class AdminBottomNav extends StatelessWidget {
             destinations: [
               for (final AdminTab tab in AdminTab.values)
                 NavigationDestination(
-                  icon: Icon(_tabIcons[tab.index]),
-                  selectedIcon: Icon(_tabSelectedIcons[tab.index]),
+                  icon: _tabIcon(tab, selected: false),
+                  selectedIcon: _tabIcon(tab, selected: true),
                   label: tab.label,
                 ),
             ],
@@ -366,8 +374,8 @@ class AdminRail extends StatelessWidget {
       items: [
         for (final AdminTab tab in AdminTab.values)
           AppRailItem(
-            icon: Icon(_tabIcons[tab.index]),
-            selectedIcon: Icon(_tabSelectedIcons[tab.index]),
+            icon: _tabIcon(tab, selected: false),
+            selectedIcon: _tabIcon(tab, selected: true),
             label: tab.label,
           ),
       ],

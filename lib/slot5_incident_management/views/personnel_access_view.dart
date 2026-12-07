@@ -67,13 +67,14 @@ class _PersonnelAccessViewState extends State<PersonnelAccessView> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            8,
+            PersonnelContentWidth.topPaddingOf(context, phone: 8),
             AppConstants.personnelPadding,
             16,
           ),
           child: PersonnelContentWidth(
+            wide: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -96,37 +97,62 @@ class _PersonnelAccessViewState extends State<PersonnelAccessView> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                if (profile == null)
-                  _buildSignedOut()
-                else ...[
-                  PersonnelAccountCard(account: profile.account),
-                  const SizedBox(height: 14),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      'My Access',
-                      style: AppTextStyles.itemTitle.copyWith(
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Set by Admin. You can’t change it here.',
-                    style: AppTextStyles.meta.copyWith(
-                      height: 15 / 12,
-                      color: AppColors.restrictedText,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  MyAccessCard(
-                    allowed: _controller.allowed,
-                    restricted: _controller.restricted,
-                  ),
-                ],
-                const SizedBox(height: 16),
-                // Figma: white with a Burgundy outline.
-                LogoutButton(onPressed: _logOut),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Figma: white with a Burgundy outline.
+                    final Widget logOut = LogoutButton(onPressed: _logOut);
+                    if (profile == null) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildSignedOut(),
+                          const SizedBox(height: 16),
+                          logOut,
+                        ],
+                      );
+                    }
+                    final Widget accessHeading = Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: _buildMyAccessHeading(),
+                    );
+                    // Wider pages (and text that is not very large): the
+                    // account in one row, then My Access with allowed and
+                    // restricted side by side, then Log out centered.
+                    final bool isWide =
+                        constraints.maxWidth >= 840 &&
+                        MediaQuery.textScalerOf(context).scale(1) <= 1.5;
+                    final Widget account = PersonnelAccountCard(
+                      account: profile.account,
+                      isHorizontal: isWide,
+                    );
+                    final Widget accessCard = MyAccessCard(
+                      allowed: _controller.allowed,
+                      restricted: _controller.restricted,
+                      isSideBySide: isWide,
+                    );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        account,
+                        SizedBox(height: isWide ? 24 : 14),
+                        accessHeading,
+                        accessCard,
+                        // Log out last, as in Figma. Wider pages: centered,
+                        // as wide as the Admin's buttons.
+                        SizedBox(height: isWide ? 24 : 16),
+                        if (isWide)
+                          Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 420),
+                              child: logOut,
+                            ),
+                          )
+                        else
+                          logOut,
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -134,6 +160,26 @@ class _PersonnelAccessViewState extends State<PersonnelAccessView> {
       ),
     );
   }
+
+  /// The My Access heading and its note.
+  List<Widget> _buildMyAccessHeading() => [
+    Semantics(
+      header: true,
+      child: Text(
+        'My Access',
+        style: AppTextStyles.itemTitle.copyWith(color: AppColors.textDark),
+      ),
+    ),
+    const SizedBox(height: 2),
+    Text(
+      'Set by Admin. You can’t change it here.',
+      style: AppTextStyles.meta.copyWith(
+        height: 15 / 12,
+        color: AppColors.restrictedText,
+      ),
+    ),
+    const SizedBox(height: 8),
+  ];
 
   /// Not in Figma: shown only if no one is signed in, for example when the
   /// page is opened directly.

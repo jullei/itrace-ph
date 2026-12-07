@@ -4,10 +4,18 @@ import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_constants.dart';
 import '../../shared/constants/personnel_sizes.dart';
 import '../../shared/constants/personnel_text_styles.dart';
+import '../../shared/models/report_status.dart';
+import '../../shared/utils/app_exception.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/personnel_top_bar.dart';
+import '../../shared/widgets/responsive_grid.dart';
+import '../../slot5_incident_management/models/incident_report.dart';
+import '../../slot5_incident_management/services/incident_report_source.dart';
+import '../../slot5_incident_management/services/refreshable.dart';
+import '../../slot5_incident_management/views/widgets/action_error_banner.dart';
+import '../../slot5_incident_management/views/widgets/report_list_card.dart';
 import '../controllers/related_incidents_controller.dart';
 import 'related_links_session_holder.dart';
 import 'widgets/link_summary_card.dart';
@@ -99,7 +107,7 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
               // at least half of the height.
               final double width = constraints.maxWidth.clamp(
                 0,
-                PersonnelSizes.maxContentWidth +
+                PersonnelContentWidth.maxWidthOf(context, wide: true) +
                     2 * AppConstants.personnelPadding,
               );
               final bool isBannerFixed =
@@ -130,6 +138,7 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
                         PersonnelSizes.space12,
                       ),
                       child: PersonnelContentWidth(
+                        wide: true,
                         child: UndoBanner(onUndo: _undo),
                       ),
                     ),
@@ -146,13 +155,14 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
   /// fixed, so it goes at the top of the page instead.
   Widget _buildPage({required bool inlineBanner}) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppConstants.personnelPadding,
-        8,
+        PersonnelContentWidth.topPaddingOf(context, phone: 8),
         AppConstants.personnelPadding,
         16,
       ),
       child: PersonnelContentWidth(
+        wide: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -171,7 +181,7 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
               ),
               const SizedBox(height: PersonnelSizes.space12),
             ],
-            if (!widget.hasReport)
+            if (!widget.hasReport) ...[
               Padding(
                 padding: const EdgeInsets.all(PersonnelSizes.space16),
                 child: Text(
@@ -182,8 +192,13 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
                     color: AppColors.textMuted,
                   ),
                 ),
-              )
-            else ...[
+              ),
+              // The officer's reports, so the tab is not empty: each opens
+              // its Related Incidents.
+              _ReportPicker(
+                onPick: (report) => controller.checkReport(report.reference),
+              ),
+            ] else ...[
               LinkSummaryCard(
                 headline: controller.headline,
                 check: controller.check,
@@ -202,9 +217,9 @@ class _RelatedIncidentsViewState extends State<RelatedIncidentsView>
   }
 
   Widget _buildCards() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ResponsiveGrid(
       spacing: PersonnelSizes.listGap,
+      minItemWidth: 360,
       children: [
         for (final suggestion in controller.visibleSuggestions)
           SuggestionCard(
@@ -251,6 +266,85 @@ class _SuggestionsHeading extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The officer's reports on the Related tab opened without a report. Each
+/// card opens Related Incidents for that report.
+class _ReportPicker extends StatefulWidget {
+  const _ReportPicker({required this.onPick});
+
+  final ValueChanged<IncidentReport> onPick;
+
+  @override
+  State<_ReportPicker> createState() => _ReportPickerState();
+}
+
+class _ReportPickerState extends State<_ReportPicker> {
+  bool _isLoading = incidentReportSource is Refreshable;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isLoading) _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    String? error;
+    try {
+      await refreshSource(incidentReportSource);
+    } on AppException catch (e) {
+      error = e.message;
+    } catch (_) {
+      error = 'Something went wrong. Please try again.';
+    }
+    if (!mounted) return;
+    setState(() {
+      _isLoading = false;
+      _error = error;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Padding(
+        padding: EdgeInsets.all(PersonnelSizes.space24),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final String? error = _error;
+    if (error != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ActionErrorBanner(message: error),
+          TextButton(onPressed: _load, child: const Text('Try again')),
+        ],
+      );
+    }
+    // A rejected report is closed, so it has nothing left to link.
+    final List<IncidentReport> reports = incidentReportSource.reports
+        .where((report) => report.status != ReportStatus.rejected)
+        .toList();
+    return ResponsiveGrid(
+      spacing: PersonnelSizes.listGap,
+      minItemWidth: 360,
+      children: [
+        for (final IncidentReport report in reports)
+          ReportListCard(
+            key: ValueKey(report.reference),
+            report: report,
+            actionLabel: 'Related Incidents',
+            onTap: () => widget.onPick(report),
+          ),
+      ],
     );
   }
 }

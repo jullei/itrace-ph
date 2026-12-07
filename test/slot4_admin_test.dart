@@ -94,6 +94,14 @@ void main() {
       expect(find.byType(AdminRail), findsOneWidget);
       expect(find.byType(AdminBottomNav), findsNothing);
       expect(find.text('iTracePH Admin'), findsOneWidget);
+      // Account has the officers' Access shield with the lock.
+      expect(
+        find.descendant(
+          of: find.byType(AdminRail),
+          matching: find.byType(ImageIcon),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('nothing pending (4.24)', (tester) async {
@@ -246,8 +254,9 @@ void main() {
       expect(find.text('Juan Dela Paz'), findsOneWidget);
       expect(
         find.text(
-          'Appeals and reactivation requests reach the Admin through the '
-          'support email.',
+          'Suspended users ask for reactivation by emailing '
+          'itraceph.support@gmail.com. Check that inbox before you '
+          'reactivate an account.',
         ),
         findsOneWidget,
       );
@@ -346,5 +355,24 @@ void main() {
       await tapText(tester, 'Confirm Logout');
       expect(find.byType(LoginView), findsOneWidget);
     });
+
+    for (final (String name, Size size) in [
+      ('phones', phone),
+      ('browsers', desktop),
+    ]) {
+      testWidgets('$name: Log out opens Log In, not Session expired', (
+        tester,
+      ) async {
+        await openAdmin(tester, size: size);
+        await openTab(tester, 'Account');
+        // Signed out, the server answers "not signed in" to the Dashboard,
+        // which reloads as Log out closes the Account tab above it.
+        admin.dashboardError = const AdminSessionExpired();
+        await tapText(tester, 'Log out');
+        await tapText(tester, 'Confirm Logout');
+        expect(find.byType(LoginView), findsOneWidget);
+        expect(find.byType(SessionExpiredView), findsNothing);
+      });
+    }
   });
 }

@@ -4,6 +4,7 @@ import '../../shared/constants/app_constants.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
 import '../../shared/widgets/personnel_scaffold.dart';
+import '../../shared/widgets/responsive_grid.dart';
 import '../../shared/widgets/section_heading.dart';
 import '../controllers/personnel_dashboard_controller.dart';
 import '../services/dashboard_source.dart';
@@ -51,13 +52,14 @@ class _PersonnelDashboardBodyState extends State<_PersonnelDashboardBody> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             AppConstants.personnelPadding,
-            8,
+            PersonnelContentWidth.topPaddingOf(context, phone: 8),
             AppConstants.personnelPadding,
             16,
           ),
           child: PersonnelContentWidth(
+            wide: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -87,9 +89,12 @@ class _PersonnelDashboardBodyState extends State<_PersonnelDashboardBody> {
     );
   }
 
+  /// Stacked on phones, two by two on wider windows.
   Widget _buildFunctions() {
-    return Column(
+    return ResponsiveGrid(
       spacing: 10,
+      minItemWidth: 340,
+      maxColumns: 2,
       children: [
         FunctionRow(
           title: 'View & Review Reports',
@@ -120,10 +125,10 @@ class _PersonnelDashboardBodyState extends State<_PersonnelDashboardBody> {
   }
 
   Widget _buildLatestReports() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ResponsiveGrid(
       // Figma: 10 px between the latest reports.
       spacing: 10,
+      minItemWidth: 360,
       children: [
         for (final report in _controller.latestReports)
           // Same card as 5.2.

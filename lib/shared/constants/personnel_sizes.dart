@@ -31,6 +31,10 @@ abstract final class PersonnelSizes {
   /// Widest the content of a personnel page gets, for landscape.
   static const double maxContentWidth = 600;
 
+  /// Widest a tab page (Home, Reports, Records, Related, Access) gets on a
+  /// tablet or in a browser: the same as the Admin pages.
+  static const double maxWideContentWidth = 1120;
+
   // Corners.
   static const double cardRadius = 14;
   static const double controlRadius = 12;
