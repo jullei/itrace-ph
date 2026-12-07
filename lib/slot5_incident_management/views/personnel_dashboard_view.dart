@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/constants/app_constants.dart';
 import '../../shared/widgets/personnel_bottom_nav.dart';
 import '../../shared/widgets/personnel_content_width.dart';
+import '../../shared/widgets/personnel_scaffold.dart';
 import '../../shared/widgets/section_heading.dart';
 import '../controllers/personnel_dashboard_controller.dart';
 import '../services/dashboard_source.dart';
@@ -44,11 +45,9 @@ class _PersonnelDashboardBodyState extends State<_PersonnelDashboardBody> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: PersonnelBottomNav(
-        selectedTab: PersonnelTab.home,
-        onSelect: _controller.openTab,
-      ),
+    return PersonnelScaffold(
+      selectedTab: PersonnelTab.home,
+      onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
