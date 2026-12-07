@@ -198,4 +198,6 @@ class HttpReportTimelineSource implements ReportTimelineSource {
   }
 }
 
-final ReportTimelineSource reportTimelineSource = SampleReportTimelineSource();
+final ReportTimelineSource reportTimelineSource = TrackingApi.isLive
+    ? HttpReportTimelineSource()
+    : SampleReportTimelineSource();

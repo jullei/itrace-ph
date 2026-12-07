@@ -90,6 +90,8 @@ class _ReportOutcomeViewState extends State<ReportOutcomeView> {
     );
     return TrackingBody(
       children: [
+        TrackingResponsiveColumns(
+          children: [
         TrackingCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +114,6 @@ class _ReportOutcomeViewState extends State<ReportOutcomeView> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
         TrackingCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,6 +132,8 @@ class _ReportOutcomeViewState extends State<ReportOutcomeView> {
               ),
             ],
           ),
+        ),
+          ],
         ),
       ],
     );

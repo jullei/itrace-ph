@@ -3,6 +3,7 @@ import '../models/evidence_request_context.dart';
 import '../models/evidence_sent.dart';
 import '../models/information_request.dart';
 import '../models/staged_evidence.dart';
+import 'evidence_storage.dart';
 import 'tracking_api.dart';
 
 abstract interface class EvidenceResponseSource {
@@ -50,7 +51,7 @@ class SampleEvidenceResponseSource implements EvidenceResponseSource {
       name: file.name,
       extension: file.extension,
       sizeBytes: file.sizeBytes,
-      uploadToken: 'sample-${file.name}',
+      storageKey: 'sample-${file.name}',
     );
   }
 
@@ -88,14 +89,16 @@ class HttpEvidenceResponseSource implements EvidenceResponseSource {
     EvidenceFile file, {
     required void Function(double) onProgress,
   }) async {
-    onProgress(
-      1,
-    ); // Storage is not configured in this repository; API records validated file metadata only.
+    // The file goes to Supabase Storage now; the API gets its storage path
+    // as storage_key when the user presses Submit.
+    onProgress(.1);
+    final String path = await EvidenceStorage.upload(file);
+    onProgress(1);
     return StagedEvidence(
       name: file.name,
       extension: file.extension,
       sizeBytes: file.sizeBytes,
-      uploadToken: null,
+      storageKey: path,
     );
   }
 
@@ -119,5 +122,6 @@ class HttpEvidenceResponseSource implements EvidenceResponseSource {
   }
 }
 
-final EvidenceResponseSource evidenceResponseSource =
-    SampleEvidenceResponseSource();
+final EvidenceResponseSource evidenceResponseSource = TrackingApi.isLive
+    ? HttpEvidenceResponseSource()
+    : SampleEvidenceResponseSource();

@@ -91,7 +91,9 @@ class HttpReporterNotificationSource implements ReporterNotificationSource {
 }
 
 final ReporterNotificationSource reporterNotificationSource =
-    SampleReporterNotificationSource();
+    TrackingApi.isLive
+    ? HttpReporterNotificationSource()
+    : SampleReporterNotificationSource();
 final List<ReporterNotification> _sampleItems = [
   ReporterNotification(
     id: 'sample-n1',
