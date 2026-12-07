@@ -4,6 +4,8 @@ Generated from the database itself (PostgreSQL 16.15) on Dec 6, 2026, after the 
 database exactly: 31 tables, 211 columns, 51 foreign keys, 60 CHECK rules, 43 triggers, 82 indexes and 11 views.
 Changed on Dec 6: reports.title (now generated from the description), reports.incident_platform (dropdown values),
 new reports.platform_other_text, reports.suspect_link and reports.amount_lost, evidence_access rules and the Limited Report View.
+Changed on Dec 7: new table unregistered_login_attempts (4 columns, 2 CHECK rules, its primary key index), so a wrong email locks
+after 3 failed log-ins like a wrong password (Final Paper 3.3.1). Added by the Supabase migration, not by scripts 01–10.
 
 ### A. Reference data
 
@@ -231,6 +233,20 @@ Signed-in sessions. A session expires 15 minutes after log in; Log out ends it s
 - **Unique:** uq_user_sessions_token (token_hash)
 - **Checks:** ck_user_sessions_end: `(((ended_at IS NULL) OR (ended_at >= created_at)))`; ck_user_sessions_timeout: `((expires_at = (created_at + '00:15:00')))`
 - **Other indexes:** ix_user_sessions_user
+
+#### unregistered_login_attempts
+
+Failed log-in attempts made with an email that has no account, so a wrong email counts like a wrong password: the 3rd failed attempt locks log in with that email for 15 minutes (Final Paper 3.3.1). Only the log-in functions use it; the app cannot read it.
+
+| Table Name | Column Name | Data Type | Length | Primary Key | Foreign Key | References | Nullable | Default Value | Description |
+|---|---|---|---|---|---|---|---|---|---|
+| unregistered_login_attempts | email | VARCHAR | 254 | Yes | No | - | No | - | Email typed at Log In, stored in lower case. No account uses it. |
+| unregistered_login_attempts | failed_attempts | SMALLINT | - | No | No | - | No | 0 | Consecutive failed attempts with this email (0 to 3). Starts again after a lock ends. |
+| unregistered_login_attempts | locked_until | TIMESTAMPTZ | - | No | No | - | Yes | - | Set to 15 minutes after the 3rd failed attempt; log in with this email is refused until then. |
+| unregistered_login_attempts | last_attempt_at | TIMESTAMPTZ | - | No | No | - | No | now() | When the last failed attempt with this email was made. |
+
+- **Primary key:** email
+- **Checks:** ck_ula_email: `((((email)::text = lower(btrim((email)::text))) AND ((email)::text <> ''::text)))`; ck_ula_failed_attempts: `(((failed_attempts >= 0) AND (failed_attempts <= 3)))`
 
 ### C. Reports and review
 
