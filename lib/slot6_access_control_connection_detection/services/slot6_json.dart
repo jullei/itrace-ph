@@ -1,3 +1,4 @@
+import '../../shared/models/report_status.dart';
 import '../models/access_log_entry.dart';
 import '../models/access_permission.dart';
 import '../models/case_report.dart';
@@ -9,6 +10,8 @@ import '../models/evidence_record.dart';
 import '../models/incident_case.dart';
 import '../models/link_check.dart';
 import '../models/match_confidence.dart';
+import '../models/report_access.dart';
+import '../models/reporter_view.dart';
 import '../models/related_suggestion.dart';
 import '../models/report_comparison.dart';
 
@@ -269,6 +272,49 @@ abstract final class Slot6Json {
               text: _text(e['message']).isEmpty ? null : _text(e['message']),
             ),
       ],
+    );
+  }
+
+  /// GET /reports/:ref/view -> Report Access (Figma 6.7 / 6.8). A report of
+  /// another city is the limited view: no reporter, so it is shown as hidden.
+  static ReportAccess? reportAccess(Map<String, dynamic> j) {
+    final Object? raw = j['report'];
+    if (raw is! Map<String, dynamic>) return null;
+    final ReportStatus? status = ReportStatus.fromApi(_text(raw['status']));
+    if (status == null) return null;
+    final bool limited = j['scope'] == 'limited';
+    final List<EvidenceItem> evidence = [
+      for (final Object? e in (j['evidence'] as List? ?? const []))
+        if (e is Map<String, dynamic>)
+          EvidenceItem(
+            fileName: _text(e['file_name']),
+            shortLabel: _text(e['file_name']).replaceFirst(
+              RegExp(r'\.[^.]+$'),
+              '',
+            ),
+            kind: _text(e['file_type']).toUpperCase() == 'PDF'
+                ? EvidenceKind.document
+                : EvidenceKind.image,
+            storageKey: _text(e['storage_key']).isEmpty
+                ? null
+                : _text(e['storage_key']),
+          ),
+    ];
+    return ReportAccess(
+      reference: _text(raw['reference_no']),
+      title: _text(raw['title']),
+      date: _date(raw['date']),
+      status: status,
+      account: _text(raw['account']),
+      description: _text(raw['description']),
+      reporter: limited
+          ? const HiddenReporter()
+          : VisibleReporter(
+              name: _text(raw['reporter_name']),
+              phone: _text(raw['reporter_phone']),
+            ),
+      fileCount: (raw['file_count'] as num?)?.toInt() ?? evidence.length,
+      evidence: evidence,
     );
   }
 }

@@ -195,3 +195,21 @@ test('Incident Records: own city only, filter by status, details by INC number',
   assert.equal((await call('GET', `/incident-records/${rec.incident_no}`, 's6-reyes')).status, 200);
   assert.equal((await call('GET', `/incident-records/${rec.incident_no}`, 's6-makati')).status, 404);
 });
+
+test('Report Access: full view in own city, limited view elsewhere, nothing for other statuses', async () => {
+  const own = await call('GET', `/reports/${await refOf(R2)}/view`, 's6-reyes');
+  assert.equal(own.status, 200);
+  assert.equal(own.json.scope, 'full');
+  assert.ok('reporter_name' in own.json.report);
+
+  const other = await call('GET', `/reports/${await refOf(R7)}/view`, 's6-reyes');
+  assert.equal(other.status, 200);
+  assert.equal(other.json.scope, 'limited');
+  assert.equal(other.json.report.reporter_name, undefined);
+  assert.equal(other.json.report.reporter_phone, undefined);
+  assert.deepEqual(other.json.evidence, []);
+
+  // R1 is Under Review in Quezon City: Makati may not see that it exists.
+  assert.equal((await call('GET', `/reports/${await refOf(R1)}/view`, 's6-makati')).status, 404);
+  assert.equal((await call('GET', '/reports/not-a-ref/view', 's6-reyes')).status, 400);
+});

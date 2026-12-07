@@ -4,6 +4,7 @@ const connections = require('../controllers/connectionController');
 const cases = require('../controllers/caseController');
 const accessLogs = require('../controllers/accessLogController');
 const records = require('../controllers/recordController');
+const reportViews = require('../controllers/reportViewController');
 
 router.use(requireOfficer);                      // every Slot 6 route needs a valid session token
 
@@ -20,7 +21,8 @@ router.get('/cases/:caseNo', cases.details);
 router.get('/cases/:caseNo/eligible', cases.eligible);
 router.post('/cases/:caseNo/reports', cases.add);
 
-// Access Log and Incident Records
+// Report Access, Access Log and Incident Records
+router.get('/reports/:ref/view', reportViews.view);
 router.get('/reports/:ref/access-log', accessLogs.list);
 router.get('/incident-records', records.list);
 router.get('/incident-records/:incidentNo', records.details);
