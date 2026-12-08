@@ -7,11 +7,9 @@ import 'package:itraceph/slot1_public_access/views/guide_view.dart';
 import 'package:itraceph/slot1_public_access/views/login_view.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
 import 'package:itraceph/slot1_public_access/views/register_view.dart';
-import 'package:itraceph/slot1_public_access/views/widgets/alert_filter_chip.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/auth_page.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/form_parts.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
-import 'package:itraceph/slot1_public_access/views/widgets/scam_alert_card.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/segmented_tabs.dart';
 
 import 'slot1_test_helpers.dart';
@@ -26,11 +24,6 @@ Finder segment(String label) => find.descendant(
   matching: find.text(label),
 );
 
-List<String?> alertReferences(WidgetTester tester) => tester
-    .widgetList<ScamAlertCard>(find.byType(ScamAlertCard))
-    .map((card) => card.alert.reference)
-    .toList();
-
 List<double> guideCardHeights(WidgetTester tester) => [
   for (
     int index = 0;
@@ -42,7 +35,7 @@ List<double> guideCardHeights(WidgetTester tester) => [
 
 void main() {
   group('Explore (Figma 1.6)', () {
-    testWidgets('Scam Alerts lists the four alerts in Figma order', (
+    testWidgets('Explore has only the Safety Tips and About tabs', (
       tester,
     ) async {
       await openRoutes(tester, [
@@ -50,16 +43,9 @@ void main() {
         AppRoutes.scamAlerts,
       ]);
       expect(find.text('Explore'), findsWidgets);
-      expect(alertReferences(tester), [
-        'ITP-2026-0120',
-        'ITP-2026-0132',
-        'ITP-2026-0116',
-        'ITP-2026-0108',
-      ]);
-      expect(
-        find.text('ITP-2026-0120 · Updated Nov 18, 2026 · 128 reports'),
-        findsOneWidget,
-      );
+      expect(segment('Safety Tips'), findsOneWidget);
+      expect(segment('About'), findsOneWidget);
+      expect(segment('Scam Alerts'), findsNothing);
       expect(
         tester
             .widget<PublicBottomNav>(find.byType(PublicBottomNav))
@@ -68,37 +54,11 @@ void main() {
       );
     });
 
-    final Map<String, String> filters = {
-      'Phishing': 'ITP-2026-0120',
-      'Shopping': 'ITP-2026-0132',
-      'E-wallet': 'ITP-2026-0116',
-    };
-    filters.forEach((chip, reference) {
-      testWidgets('The $chip chip shows only its alert', (tester) async {
-        await openRoutes(tester, [AppRoutes.scamAlerts]);
-        // The test font is wider than Inter, so the chip row scrolls here.
-        final Finder target = find.widgetWithText(AlertFilterChip, chip);
-        await tester.ensureVisible(target);
-        await tester.pumpAndSettle();
-        await tester.tap(target);
-        await tester.pumpAndSettle();
-        expect(alertReferences(tester), [reference]);
-      });
-    });
-
-    testWidgets('The tabs switch to Safety Tips and About', (tester) async {
+    testWidgets('The tabs switch between Safety Tips and About', (
+      tester,
+    ) async {
       await openRoutes(tester, [AppRoutes.scamAlerts]);
 
-      await tester.tap(segment('Safety Tips'));
-      await tester.pump(const Duration(milliseconds: 60));
-      expect(
-        find.descendant(
-          of: find.byType(TabPageSwitcher).first,
-          matching: find.byType(FadeTransition),
-        ),
-        findsWidgets,
-      );
-      await tester.pumpAndSettle();
       for (final text in [
         'Simple habits that keep you and your money safe online.',
         'Verify suspicious transactions',
@@ -139,23 +99,8 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Wide Explore uses the rail and balanced alert cards', (
-      tester,
-    ) async {
-      await openRoutes(tester, [
-        AppRoutes.scamAlerts,
-      ], size: const Size(1280, 900));
-      expect(find.byType(PublicRail), findsOneWidget);
-      expect(find.byType(PublicBottomNav), findsNothing);
-      expect(
-        tester.getSize(find.byType(ScamAlertCard).first).width,
-        lessThan(600),
-      );
-      expect(tester.takeException(), isNull);
-    });
-
     final Map<String, ExploreTab> routes = {
-      AppRoutes.scamAlerts: ExploreTab.scamAlerts,
+      AppRoutes.scamAlerts: ExploreTab.safetyTips,
       AppRoutes.safetyTips: ExploreTab.safetyTips,
       AppRoutes.about: ExploreTab.about,
     };
@@ -296,7 +241,7 @@ void main() {
   });
 
   for (final (route, tab) in [
-    (AppRoutes.scamAlerts, 'Safety Tips'),
+    (AppRoutes.scamAlerts, 'About'),
     (AppRoutes.publicGuide, 'File a report'),
   ]) {
     testWidgets('$route tabs fade on desktop', (tester) async {

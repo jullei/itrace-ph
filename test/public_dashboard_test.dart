@@ -41,8 +41,7 @@ void main() {
     ),
     'Report now': (find.text('Report now'), find.byType(LoginView)),
     'Track a report': (find.text('Track a report'), find.byType(LoginView)),
-    'Scam Alerts tile': (find.text('Scam Alerts'), find.byType(ExploreView)),
-    'See all': (find.text('See all'), find.byType(ExploreView)),
+    'Safety Tips tile': (find.text('Safety Tips'), find.byType(ExploreView)),
     'Explore tab': (inNav('Explore'), find.byType(ExploreView)),
     'Guide tab': (inNav('Guide'), find.byType(GuideView)),
     'Log in tab': (inNav('Log in'), find.byType(LoginView)),
@@ -79,7 +78,6 @@ void main() {
       'About',
       'Track a report',
       'Log in to follow each report from Submitted to Resolved.',
-      'Latest scam alerts',
       'Log in to report an incident and track its status.',
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
@@ -87,7 +85,7 @@ void main() {
   });
 
   group('Explore tiles', () {
-    final Finder tile = find.widgetWithText(ExploreTile, 'Scam Alerts');
+    final Finder tile = find.widgetWithText(ExploreTile, 'Safety Tips');
     Finder inTile(Finder matching) =>
         find.descendant(of: tile, matching: matching);
 
@@ -97,7 +95,7 @@ void main() {
       await openDashboard(tester);
       final Rect card = tester.getRect(tile);
       final Rect icon = tester.getRect(inTile(find.byType(IconTile)));
-      final Finder label = inTile(find.text('Scam Alerts'));
+      final Finder label = inTile(find.text('Safety Tips'));
 
       expect(icon.size, const Size.square(36));
       expect(icon.left - card.left, closeTo(AppSpacing.sm, 0.01));
@@ -113,7 +111,7 @@ void main() {
       await openDashboard(tester, size: const Size(900, 900));
       final Rect card = tester.getRect(tile);
       final Rect icon = tester.getRect(inTile(find.byType(IconTile)));
-      final Finder label = inTile(find.text('Scam Alerts'));
+      final Finder label = inTile(find.text('Safety Tips'));
 
       expect(icon.size, const Size.square(AppSizes.iconTile));
       expect(icon.center.dx, closeTo(card.center.dx, 0.5));
@@ -122,22 +120,13 @@ void main() {
     });
   });
 
-  testWidgets('Shows the two most recently updated alerts, newest first', (
+  testWidgets('Guest Home does not list the latest scam alerts', (
     tester,
   ) async {
     await openDashboard(tester);
-    final List<ScamAlertCard> cards = tester
-        .widgetList<ScamAlertCard>(find.byType(ScamAlertCard))
-        .toList();
-    expect(cards.map((card) => card.alert.reference), [
-      'ITP-2026-0132',
-      'ITP-2026-0120',
-    ]);
-    expect(find.text('Fake seller after payment'), findsOneWidget);
-    expect(
-      find.text('ITP-2026-0132 · Updated 12 min ago · 94 reports'),
-      findsOneWidget,
-    );
+    expect(find.text('Latest scam alerts'), findsNothing);
+    expect(find.text('See all'), findsNothing);
+    expect(find.byType(ScamAlertCard), findsNothing);
   });
 
   testWidgets('Tablet uses the navigation rail instead of the bottom bar', (
@@ -155,8 +144,8 @@ void main() {
     await openDashboard(tester, size: const Size(1280, 900));
     expect(find.byType(PublicRail), findsOneWidget);
     expect(
-      tester.getSize(find.byType(ScamAlertCard).first).width,
-      lessThan(600),
+      find.text('Log in to report an incident and track its status.'),
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });
