@@ -157,6 +157,8 @@ class _EvidenceAccessViewState extends State<EvidenceAccessView> {
 
     return PersonnelScaffold(
       selectedTab: PersonnelTab.reports,
+      // The highlighted Reports tab goes back to the list of reports.
+      isSelectedTappable: true,
       onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
