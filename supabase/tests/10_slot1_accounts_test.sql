@@ -193,6 +193,30 @@ SELECT pg_temp.ok('a correct password signs in with the role, name, email and ci
         END $d$ $q$) = 'ok');
 SELECT pg_temp.ok('a correct password resets the count',
     (SELECT failed_login_attempts = 0 AND locked_until IS NULL FROM users WHERE email = 'ana.cruz@example.com'));
+
+-- A verified password recovery updates encrypted_password only after Auth
+-- accepts the code and saves the new password.
+SELECT account_record_failed_sign_in('ana.cruz@example.com');
+SELECT account_record_failed_sign_in('ana.cruz@example.com');
+SELECT account_record_failed_sign_in('ana.cruz@example.com');
+SELECT pg_temp.ok('the Reporting User is locked before recovery',
+    (SELECT failed_login_attempts = 3 AND locked_until > now()
+       FROM users WHERE email = 'ana.cruz@example.com'));
+UPDATE auth.users
+   SET encrypted_password = encrypted_password
+ WHERE email = 'ana.cruz@example.com';
+SELECT pg_temp.ok('an unchanged password does not clear an active lock',
+    (SELECT failed_login_attempts = 3 AND locked_until > now()
+       FROM users WHERE email = 'ana.cruz@example.com'));
+UPDATE auth.users
+   SET encrypted_password = extensions.crypt('Recovery#2026', extensions.gen_salt('bf'))
+ WHERE email = 'ana.cruz@example.com';
+SELECT pg_temp.ok('a successful Reporting User password update clears the lock and counter',
+    (SELECT failed_login_attempts = 0 AND locked_until IS NULL
+            AND password_hash = auth_user.encrypted_password
+       FROM users JOIN auth.users auth_user ON auth_user.id = users.user_id
+      WHERE users.email = 'ana.cruz@example.com'));
+
 SELECT pg_temp.ok('a suspended account is told so after the correct password',
     pg_temp.try_as('authenticated', '00000000-0000-0000-0000-000000000102', $q$
         DO $d$ BEGIN
@@ -203,7 +227,7 @@ SELECT pg_temp.ok('a suspended account reads nothing',
 SELECT pg_temp.ok('unknown email gets the same answer as a first wrong password',
     account_record_failed_sign_in('nobody@example.com') = '{"status":"incorrect","attempts_left":2}'::jsonb);
 
--- 8. Access rules.
+-- 9. Access rules.
 SELECT pg_temp.ok('guest reads the 17 cities',
     pg_temp.count_as('anon', NULL, 'SELECT * FROM cities') = 17);
 SELECT pg_temp.ok('guest reads the categories and safety tips',

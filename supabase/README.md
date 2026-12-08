@@ -100,6 +100,7 @@ Add Officer page (Slot 4) is built, it replaces this for officers.
 | Registration fields checked on the server (names, 18+, 11-digit mobile, city, privacy terms) | `fn_registration_city`, run at sign-up |
 | "Already registered" / "restricted" email | `account_email_status` |
 | 3 wrong tries (wrong password, or an email with no account) → 15-minute lock; checked before the password | `account_sign_in_check`, `account_record_failed_sign_in`, `account_record_sign_in`, table `unregistered_login_attempts` |
+| A successful Reporting User password recovery clears the lock and failed-login count; unsuccessful recovery leaves them unchanged | `trg_auth_user_lockout_reset` on `auth.users` |
 | Suspended accounts refused | `account_record_sign_in`, and `fn_account_usable()` in every access rule |
 | Role decides the dashboard | `users.role`, returned by `account_record_sign_in`. Set when the account is created (Create Account → Reporting User; the Admin → officers), never read from the email's text |
 | The signed-in person's own name, initials and email on their screens | `account_record_sign_in` also returns the name (first name + surname, or the full name the Admin entered), email and city; the app makes the initials (Abby Chu → AC) |
@@ -483,7 +484,7 @@ sudo -u postgres bash supabase/tests/run_local.sh
 Needs a local PostgreSQL 16+. It builds a throw-away database with a small
 stand-in for Supabase's `auth` schema and roles (`tests/00_local_supabase_stub.sql`,
 never run on Supabase), applies every migration and runs the checks:
-`10_slot1_accounts_test.sql` (49 checks), `20_personnel_setup_test.sql`
+`10_slot1_accounts_test.sql` (52 checks), `20_personnel_setup_test.sql`
 (11 checks), `30_backend_sessions_test.sql` (10 checks),
 `40_reporting_user_reports_test.sql` (34 checks),
 `50_evidence_storage_test.sql` (18 checks),
