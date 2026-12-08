@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itraceph/app/app_routes.dart';
+import 'package:itraceph/shared/constants/app_spacing.dart';
 import 'package:itraceph/slot1_public_access/views/explore_view.dart';
 import 'package:itraceph/slot1_public_access/views/guide_view.dart';
 import 'package:itraceph/slot1_public_access/views/login_view.dart';
 import 'package:itraceph/slot1_public_access/views/public_dashboard_view.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/dashboard_header.dart';
+import 'package:itraceph/slot1_public_access/views/widgets/explore_tile.dart';
+import 'package:itraceph/slot1_public_access/views/widgets/form_parts.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/public_bottom_nav.dart';
 import 'package:itraceph/slot1_public_access/views/widgets/scam_alert_card.dart';
 
@@ -81,6 +84,42 @@ void main() {
     ]) {
       expect(find.text(text), findsWidgets, reason: text);
     }
+  });
+
+  group('Explore tiles', () {
+    final Finder tile = find.widgetWithText(ExploreTile, 'Scam Alerts');
+    Finder inTile(Finder matching) =>
+        find.descendant(of: tile, matching: matching);
+
+    testWidgets('Phones: icon at the top left, label under it (Figma 1.1.3)', (
+      tester,
+    ) async {
+      await openDashboard(tester);
+      final Rect card = tester.getRect(tile);
+      final Rect icon = tester.getRect(inTile(find.byType(IconTile)));
+      final Finder label = inTile(find.text('Scam Alerts'));
+
+      expect(icon.size, const Size.square(36));
+      expect(icon.left - card.left, closeTo(AppSpacing.sm, 0.01));
+      expect(icon.top - card.top, closeTo(AppSpacing.sm, 0.01));
+      expect(tester.getRect(label).left, closeTo(icon.left, 0.01));
+      expect(tester.getRect(label).top, greaterThan(icon.bottom));
+      expect(tester.widget<Text>(label).style!.fontSize, 13);
+    });
+
+    testWidgets('Wider windows: icon and label in the middle of the tile', (
+      tester,
+    ) async {
+      await openDashboard(tester, size: const Size(900, 900));
+      final Rect card = tester.getRect(tile);
+      final Rect icon = tester.getRect(inTile(find.byType(IconTile)));
+      final Finder label = inTile(find.text('Scam Alerts'));
+
+      expect(icon.size, const Size.square(AppSizes.iconTile));
+      expect(icon.center.dx, closeTo(card.center.dx, 0.5));
+      expect(tester.getRect(label).center.dx, closeTo(card.center.dx, 0.5));
+      expect(tester.widget<Text>(label).style!.fontSize, 14);
+    });
   });
 
   testWidgets('Shows the two most recently updated alerts, newest first', (
