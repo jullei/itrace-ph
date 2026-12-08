@@ -43,6 +43,8 @@ dependencies:
   url_launcher: ^6.3.3
   file_picker: ^13.5.0
   image_picker: ^1.2.4
+  # Live browser camera for "Take a photo" on web (getUserMedia).
+  camera: ^0.11.0
   app_settings: ^9.1.0
 
 dev_dependencies:

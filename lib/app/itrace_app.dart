@@ -5,6 +5,7 @@ import '../shared/session/personnel_session.dart';
 import '../shared/session/personnel_session_scope.dart';
 import '../slot6_access_control_connection_detection/controllers/related_links_scope.dart';
 import '../slot6_access_control_connection_detection/controllers/related_links_session.dart';
+import 'app_navigator.dart';
 import 'app_router.dart';
 import 'app_routes.dart';
 import 'app_theme.dart';
@@ -34,6 +35,7 @@ class _ITraceAppState extends State<ITraceApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: appNavigatorKey,
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
