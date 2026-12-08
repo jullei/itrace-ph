@@ -61,13 +61,13 @@ void main() {
     );
   });
 
-  testWidgets('Header shows Anonymous and Verified, not the officer pill', (
+  testWidgets('Header shows Confidential and Verified, not the officer pill', (
     tester,
   ) async {
     await open68(tester);
     expect(find.text('Fake loan app: upfront fee'), findsOneWidget);
     expect(find.text('ITP-2026-0131 · Nov 12'), findsOneWidget);
-    expect(find.widgetWithText(InfoPill, 'Anonymous'), findsOneWidget);
+    expect(find.widgetWithText(InfoPill, 'Confidential'), findsOneWidget);
     final StatusPill status = tester.widget(find.byType(StatusPill));
     expect(status.status, ReportStatus.verified);
     expect(find.byType(TagPill), findsNothing);
@@ -75,9 +75,12 @@ void main() {
 
   testWidgets('The notice and the hidden and protected rows', (tester) async {
     await open68(tester);
-    expect(find.text('Reporter chose to stay anonymous'), findsOneWidget);
+    expect(find.text('Restricted cross-city view'), findsOneWidget);
     expect(
-      find.text('Identity and contact details are hidden from your role.'),
+      find.text(
+        'The Reporting User\u2019s registered personal information '
+        'is hidden.',
+      ),
       findsOneWidget,
     );
     expect(find.text('REPORTER · OFFICER VIEW'), findsOneWidget);
@@ -118,10 +121,11 @@ void main() {
       'Report Details',
       'Fake loan app: upfront fee',
       'ITP-2026-0131 · Nov 12',
-      'Anonymous',
+      'Confidential',
       'Verified',
-      'Reporter chose to stay anonymous',
-      'Identity and contact details are hidden from your role.',
+      'Restricted cross-city view',
+      'The Reporting User\u2019s registered personal information '
+          'is hidden.',
       'REPORTER · OFFICER VIEW',
       'Name',
       'Reporter ID',
