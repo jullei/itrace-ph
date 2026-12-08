@@ -14,8 +14,11 @@ import 'package:itraceph/slot5_incident_management/views/incident_reports_view.d
 import 'package:itraceph/slot5_incident_management/views/internal_notes_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
 import 'package:itraceph/slot5_incident_management/views/progress_monitoring_view.dart';
+import 'package:itraceph/slot5_incident_management/views/record_details_view.dart';
 import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
 import 'package:itraceph/slot5_incident_management/views/verify_report_view.dart';
+
+import 'earlier_management_helpers.dart';
 
 /// The Home icon's tap area in the top bar.
 final Finder home = find.ancestor(
@@ -97,17 +100,25 @@ final Map<Type, (Future<void> Function(WidgetTester), Type)> screens = {
     },
     ReportDetailView,
   ),
-  IncidentManagementView: (
+  // Figma 5.20, what "Open record" opens.
+  RecordDetailsView: (
     (tester) async {
       await doubleTap(tester, inNav('Records'));
       await doubleTap(tester, find.text('Open record').at(1));
     },
     IncidentRecordsView,
   ),
+  IncidentManagementView: (
+    (tester) async {
+      await doubleTap(tester, inNav('Records'));
+      await openEarlierManagement(tester);
+    },
+    IncidentRecordsView,
+  ),
   InternalNotesView: (
     (tester) async {
       await doubleTap(tester, inNav('Records'));
-      await doubleTap(tester, find.text('Open record').at(1));
+      await openEarlierManagement(tester);
       await doubleTap(tester, find.text('Internal notes'));
     },
     IncidentManagementView,
@@ -115,7 +126,7 @@ final Map<Type, (Future<void> Function(WidgetTester), Type)> screens = {
   ProgressMonitoringView: (
     (tester) async {
       await doubleTap(tester, inNav('Records'));
-      await doubleTap(tester, find.text('Open record').at(1));
+      await openEarlierManagement(tester);
       await doubleTap(tester, find.text('Monitor progress'));
     },
     IncidentManagementView,
@@ -123,7 +134,7 @@ final Map<Type, (Future<void> Function(WidgetTester), Type)> screens = {
   IncidentHistoryView: (
     (tester) async {
       await doubleTap(tester, inNav('Records'));
-      await doubleTap(tester, find.text('Open record').at(1));
+      await openEarlierManagement(tester);
       await doubleTap(tester, find.text('Incident history'));
     },
     IncidentManagementView,
@@ -314,7 +325,7 @@ void main() {
   testWidgets('Large text keeps the bar tidy: 320 at 2x', (tester) async {
     await openDashboard(tester, size: const Size(320, 568), textScale: 2);
     await doubleTap(tester, inNav('Records'));
-    await doubleTap(tester, find.text('Open record').at(1));
+    await openEarlierManagement(tester);
     await doubleTap(tester, find.text('Monitor progress'));
     expect(tester.takeException(), isNull);
     final Rect title = tester.getRect(

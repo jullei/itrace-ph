@@ -18,10 +18,11 @@ import 'package:itraceph/slot5_incident_management/views/widgets/categorization_
 import 'package:itraceph/slot5_incident_management/views/widgets/checklist_row.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/incident_summary_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/labelled_box.dart';
-import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/small_button.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_access_view.dart';
+
+import 'earlier_management_helpers.dart';
 
 const String demoNote = 'Demo only. Changes cannot be made or saved.';
 
@@ -53,13 +54,6 @@ final Finder backArrow = find.ancestor(
 Finder inNav(String label) => find.descendant(
   of: find.byType(PersonnelBottomNav),
   matching: find.text(label),
-);
-
-Finder openRecordOf(String number) => find.descendant(
-  of: find.byWidgetPredicate(
-    (widget) => widget is ReportListCard && widget.incidentNumber == number,
-  ),
-  matching: find.text('Open record'),
 );
 
 Future<void> openRoute(
@@ -109,7 +103,8 @@ Future<void> openDashboard(
   textScale: textScale,
 );
 
-/// Opens INC-00122 the way a user does: from the records.
+/// Opens INC-00122 above the records. Incident Records itself now opens
+/// Record Details (Figma 5.20), so this earlier screen is opened by route.
 Future<void> openIncident(
   WidgetTester tester, {
   Size size = const Size(390, 844),
@@ -117,7 +112,7 @@ Future<void> openIncident(
 }) async {
   await openDashboard(tester, size: size, textScale: textScale);
   await doubleTap(tester, inNav('Records'));
-  await doubleTap(tester, openRecordOf('INC-00122'));
+  await openEarlierManagement(tester);
   expect(screen, findsOneWidget);
 }
 
@@ -146,7 +141,7 @@ double contrast(Color a, Color b) {
 
 void main() {
   group('Opening', () {
-    testWidgets('From its record once, and both back actions keep the search', (
+    testWidgets('Above the records, both back actions keep the search', (
       tester,
     ) async {
       await openDashboard(tester);
@@ -155,7 +150,7 @@ void main() {
       await tester.pumpAndSettle();
 
       for (final bool useArrow in [true, false]) {
-        await doubleTap(tester, openRecordOf('INC-00122'));
+        await openEarlierManagement(tester);
         expect(screen, findsOneWidget);
         if (useArrow) {
           await tester.tap(backArrow);
@@ -175,7 +170,10 @@ void main() {
       for (final record in sampleIncidentRecords) {
         if (record.incidentNumber == 'INC-00122') continue;
 
-        await doubleTap(tester, openRecordOf(record.incidentNumber));
+        await openEarlierManagement(
+          tester,
+          incidentNumber: record.incidentNumber,
+        );
         expect(screen, findsNothing);
         expect(find.text('Not implemented yet'), findsOneWidget);
         await back(tester);
