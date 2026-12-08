@@ -76,7 +76,7 @@ class ReportHeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<Widget> pills = report.isAnonymous
         ? [
-            const InfoPill(label: 'Anonymous'),
+            const InfoPill(label: 'Confidential'),
             StatusPill(status: report.status),
           ]
         : [

@@ -117,7 +117,7 @@ void main() {
       );
       await back(tester);
       expect(find.byType(ReportAccessView), findsOneWidget);
-      expect(find.text('Reporter chose to stay anonymous'), findsOneWidget);
+      expect(find.text('Restricted cross-city view'), findsOneWidget);
     });
 
     // The Access tab now goes to PersonnelAccessView (5.12). Double-tapping
