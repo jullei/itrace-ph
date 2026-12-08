@@ -678,12 +678,12 @@ void main() {
       });
     }
 
-    testWidgets('Reports is selected and stays here', (tester) async {
+    testWidgets('Reports is selected and returns to the list', (tester) async {
       await openVerify(tester);
       await tapOnce(tester, find.text(labels.first));
       await doubleTap(tester, inNav('Reports'));
-      expect(screen, findsOneWidget);
-      expect(checkedLabels(tester), [labels.first]);
+      expect(find.byType(IncidentReportsView), findsOneWidget);
+      expect(screen, findsNothing);
     });
   });
 
