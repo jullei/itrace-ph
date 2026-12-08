@@ -64,6 +64,35 @@ Future<bool?> showSubmitConfirmSheet(BuildContext context) {
   );
 }
 
+/// "Delete this draft?" Delete -> true, Keep draft or dismissed -> false.
+Future<bool> confirmDeleteDraft(BuildContext context) async {
+  final bool? delete = await showFlowSheet<bool>(
+    context,
+    Builder(
+      builder: (sheet) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SheetMessage(
+            icon: Icons.delete_outline,
+            title: 'Delete this draft?',
+            message: 'This draft will be permanently deleted.',
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: AppButton(label: 'Delete draft', onPressed: () => Navigator.of(sheet).pop(true)),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: AppButton.outlined(label: 'Keep draft', onPressed: () => Navigator.of(sheet).pop(false)),
+          ),
+        ],
+      ),
+    ),
+  );
+  return delete == true;
+}
+
 /// Back on the first step: keep what was typed? true = save as draft, false = discard, null = stay.
 Future<bool?> confirmLeave(BuildContext context) {
   return showFlowSheet<bool>(
