@@ -304,12 +304,14 @@ class _ReportFlowViewState extends State<ReportFlowView> {
       mainAxisSize: MainAxisSize.min,
       children: [
         ...buttons,
+        // A report that is already saved as a draft can be deleted here.
+        if (_c.hasSavedDraft && (_c.step == ReportStep.details || _c.step == ReportStep.review)) ...[
+          const SizedBox(height: AppSpacing.xs),
+          AppButton.outlined(label: 'Delete draft', onPressed: _c.isBusy ? null : _deleteDraft),
+        ],
         // The wireframe shows "Save as draft" only on Details and Review.
         if (_c.step == ReportStep.details || _c.step == ReportStep.review)
           LinkButton(label: 'Save as draft', onPressed: _c.isBusy ? null : _saveDraftAndClose),
-        // A report that is already saved as a draft can be deleted here.
-        if (_c.hasSavedDraft && (_c.step == ReportStep.details || _c.step == ReportStep.review))
-          LinkButton(label: 'Delete draft', onPressed: _c.isBusy ? null : _deleteDraft),
       ],
     );
     return Container(
