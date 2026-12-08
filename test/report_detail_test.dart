@@ -518,7 +518,7 @@ void main() {
       });
     });
 
-    testWidgets('Reports is selected and stays here', (tester) async {
+    testWidgets('Reports is selected and returns to the list', (tester) async {
       await openDetailFromList(tester);
       expect(
         tester
@@ -527,7 +527,8 @@ void main() {
         PersonnelTab.reports,
       );
       await doubleTap(tester, inNav('Reports'));
-      expect(detail, findsOneWidget);
+      expect(find.byType(IncidentReportsView), findsOneWidget);
+      expect(detail, findsNothing);
     });
   });
 
