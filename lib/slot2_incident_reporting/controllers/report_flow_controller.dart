@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../shared/models/report_form_request.dart';
 import '../../shared/utils/app_exception.dart';
+import '../../shared/utils/ph_phone.dart';
 import '../models/report_form_models.dart';
 import '../services/evidence_picker.dart';
 import '../services/slot2_api.dart';
@@ -180,7 +181,8 @@ class ReportFlowController extends ChangeNotifier {
     cityId = _int(r['city_id']);
     platform = r['incident_platform'] as String?;
     platformOther.text = _text(r['platform_other_text']);
-    contact.text = _text(r['suspect_contact_number']);
+    // Stored as digits; shown the way it is typed, as 0917 000 0000.
+    contact.text = PhPhone.format(_text(r['suspect_contact_number']));
     final String wallet = _text(r['ewallet_provider']);
     if (wallet.isNotEmpty) {
       if (choices.ewallets.contains(wallet)) {
@@ -248,10 +250,8 @@ class ReportFlowController extends ChangeNotifier {
     if (isOtherEwallet && ewalletOther.text.trim().isEmpty) {
       e['ewalletOther'] = 'Enter the e-wallet name, or choose No e-wallet used.';
     }
-    final String digits = contact.text.replaceAll(RegExp(r'\D'), '');
-    if (digits.isNotEmpty && (digits.length < 7 || digits.length > 15)) {
-      e['suspectContact'] = 'Enter 7 to 15 digits.';
-    }
+    final String? contactError = PhPhone.error(contact.text);
+    if (contactError != null) e['suspectContact'] = contactError;
     if (amount.text.trim().isNotEmpty && _amountValue() == null) {
       e['amountLost'] = 'Enter a valid amount.';
     }
@@ -273,7 +273,8 @@ class ReportFlowController extends ChangeNotifier {
     'cityId': cityId,
     'platform': platform,
     'platformOther': isOtherPlatform ? platformOther.text : null,
-    'suspectContact': contact.text,
+    // One stored form (09171234567), so Related Incidents can match it.
+    'suspectContact': PhPhone.normalize(contact.text) ?? contact.text,
     'ewallet': isOtherEwallet ? ewalletOther.text : ewallet,
     'suspectName': suspectName.text,
     'suspectLink': suspectLink.text,

@@ -28,6 +28,8 @@ import 'package:itraceph/slot6_access_control_connection_detection/views/widgets
 import 'package:itraceph/slot6_access_control_connection_detection/views/widgets/no_links_card.dart';
 import 'package:itraceph/slot6_access_control_connection_detection/views/widgets/suggestion_card.dart';
 
+import 'earlier_management_helpers.dart';
+
 final Finder screen = find.byType(RelatedIncidentsView);
 
 Finder inNav(String label) => find.descendant(
@@ -257,12 +259,12 @@ void main() {
       },
       '5.6 Incident Management': (tester) async {
         await doubleTap(tester, inNav('Records'));
-        await doubleTap(tester, find.text('Open record').at(1));
+        await openEarlierManagement(tester);
         expect(find.byType(IncidentManagementView), findsOneWidget);
       },
       '5.9 Incident History': (tester) async {
         await doubleTap(tester, inNav('Records'));
-        await doubleTap(tester, find.text('Open record').at(1));
+        await openEarlierManagement(tester);
         await doubleTap(tester, find.text('Incident history'));
         expect(find.byType(IncidentHistoryView), findsOneWidget);
       },

@@ -33,7 +33,7 @@ class PermissionsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CardLabel('Who can open this evidence · Dimmed = fixed'),
+          const CardLabel('Who can open this evidence'),
           const SizedBox(height: PersonnelSizes.space4),
           for (int i = 0; i < permissions.length; i++) ...[
             if (i > 0) const Divider(height: 1, color: AppColors.softGrey),
@@ -66,6 +66,16 @@ class _PermissionRow extends StatelessWidget {
     final bool isFixed = permission.isFixed;
     final VoidCallback? onTap = isFixed ? null : onToggle;
 
+    // Figma 5.13: "Fixed" beside a switch that the role sets. With very
+    // large text there is no room beside the switch, so it goes under the
+    // name, where every word still fits whole.
+    final bool isFixedLabelBelow =
+        isFixed && MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    final Widget fixedLabel = Text(
+      'Fixed',
+      style: PersonnelTextStyles.meta.copyWith(color: AppColors.textMuted),
+    );
+
     final Widget text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -80,6 +90,7 @@ class _PermissionRow extends StatelessWidget {
           permission.scope,
           style: PersonnelTextStyles.meta.copyWith(color: AppColors.textMuted),
         ),
+        if (isFixedLabelBelow) fixedLabel,
       ],
     );
 
@@ -105,6 +116,10 @@ class _PermissionRow extends StatelessWidget {
               children: [
                 Expanded(child: text),
                 const SizedBox(width: PersonnelSizes.space12),
+                if (isFixed && !isFixedLabelBelow) ...[
+                  fixedLabel,
+                  const SizedBox(width: PersonnelSizes.space8),
+                ],
                 AccessSwitch(isOn: isOn, isFixed: isFixed),
               ],
             ),

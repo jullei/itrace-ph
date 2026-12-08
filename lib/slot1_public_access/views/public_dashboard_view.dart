@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/constants/app_spacing.dart';
+import '../../shared/widgets/app_rail.dart';
 import '../controllers/public_dashboard_controller.dart';
 import 'widgets/auth_page.dart';
 import 'widgets/dashboard_header.dart';
@@ -142,12 +143,15 @@ class _PublicDashboardViewState extends State<PublicDashboardView> {
   }
 
   Widget _exploreTiles() {
-    // Equal heights even if a label wraps with large text. The gap matches
-    // the one above "Track a report".
+    // Equal heights even if a label wraps with large text. Phones keep
+    // Figma's 8 px between the tiles; on wider windows the gap matches the
+    // one above "Track a report".
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpacing.sm,
+        spacing: AppBreakpoints.isWide(context)
+            ? AppSpacing.sm
+            : AppSpacing.xs,
         children: [
           Expanded(
             child: ExploreTile(
