@@ -11,6 +11,7 @@ import 'package:itraceph/slot5_incident_management/views/evidence_review_view.da
 import 'package:itraceph/slot5_incident_management/views/incident_records_view.dart';
 import 'package:itraceph/slot5_incident_management/views/incident_reports_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_dashboard_view.dart';
+import 'package:itraceph/slot5_incident_management/views/record_details_view.dart';
 import 'package:itraceph/slot5_incident_management/views/report_detail_view.dart';
 import 'package:itraceph/slot5_incident_management/views/verify_report_view.dart';
 import 'package:itraceph/slot5_incident_management/views/widgets/report_list_card.dart';
@@ -30,7 +31,9 @@ const List<String> allNumbers = [
 final Finder records = find.byType(IncidentRecordsView);
 final Finder searchField = find.byType(TextField);
 final Finder empty = find.text('No records found');
-final Finder placeholder = find.widgetWithText(AppBar, 'Incident Management');
+
+/// Figma 5.20, the page that "Open record" opens.
+final Finder recordDetails = find.byType(RecordDetailsView);
 
 Finder inNav(String label) => find.descendant(
   of: find.byType(PersonnelBottomNav),
@@ -227,20 +230,18 @@ void main() {
     });
 
     for (int i = 0; i < allNumbers.length; i++) {
-      // This record has a real screen, tested separately.
-      if (allNumbers[i] == 'INC-00122') continue;
-
-      testWidgets('Open record opens the placeholder once: ${allNumbers[i]}', (
+      testWidgets('Open record opens Record Details once: ${allNumbers[i]}', (
         tester,
       ) async {
         await openRecords(tester);
         await doubleTap(tester, find.text('Open record').at(i));
-        expect(placeholder, findsOneWidget);
-        expect(find.text('Not implemented yet'), findsOneWidget);
+        expect(recordDetails, findsOneWidget);
         expect(
-          ModalRoute.of(
-            tester.element(find.text('Not implemented yet')),
-          )!.settings.arguments,
+          tester.widget<RecordDetailsView>(recordDetails).record.incidentNumber,
+          allNumbers[i],
+        );
+        expect(
+          ModalRoute.of(tester.element(recordDetails))!.settings.arguments,
           allNumbers[i],
         );
         await back(tester);
@@ -254,7 +255,7 @@ void main() {
       await openRecords(tester);
       await search(tester, 'crypto');
       await doubleTap(tester, find.text('Open record').first);
-      expect(placeholder, findsOneWidget);
+      expect(recordDetails, findsOneWidget);
       await back(tester);
       expect(find.text('crypto'), findsOneWidget);
       expectResults(tester, ['INC-00121']);
@@ -317,11 +318,9 @@ void main() {
         await tester.tapAt(point);
         await tester.tapAt(point);
         await tester.pumpAndSettle();
-        expect(placeholder, findsOneWidget);
+        expect(recordDetails, findsOneWidget);
         expect(
-          ModalRoute.of(
-            tester.element(find.text('Not implemented yet')),
-          )!.settings.arguments,
+          ModalRoute.of(tester.element(recordDetails))!.settings.arguments,
           allNumbers.first,
         );
         await back(tester);
@@ -553,7 +552,7 @@ void main() {
       expect(tester.getRect(last).bottom, lessThanOrEqualTo(640 - 300));
       await tester.tap(last);
       await tester.pumpAndSettle();
-      expect(placeholder, findsOneWidget);
+      expect(recordDetails, findsOneWidget);
     });
 
     const Map<String, (Size, double)> screens = {

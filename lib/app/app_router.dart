@@ -37,6 +37,7 @@ import '../slot4_dashboards_reporting_guide_settings/views/reporting_guide_view.
 import '../slot4_dashboards_reporting_guide_settings/views/reporting_user_dashboard_view.dart';
 import '../slot4_dashboards_reporting_guide_settings/views/session_expired_view.dart';
 import '../slot5_incident_management/models/incident_details.dart';
+import '../slot5_incident_management/models/incident_record.dart';
 import '../slot5_incident_management/models/progress_event.dart';
 import '../slot5_incident_management/models/report_details.dart';
 import '../slot5_incident_management/services/incident_record_source.dart';
@@ -49,6 +50,7 @@ import '../slot5_incident_management/views/incident_reports_view.dart';
 import '../slot5_incident_management/views/internal_notes_view.dart';
 import '../slot5_incident_management/views/personnel_dashboard_view.dart';
 import '../slot5_incident_management/views/progress_monitoring_view.dart';
+import '../slot5_incident_management/views/record_details_view.dart';
 import '../slot5_incident_management/views/report_detail_view.dart';
 import '../slot5_incident_management/views/personnel_access_view.dart';
 import '../slot5_incident_management/views/personnel_notifications_view.dart';
@@ -232,6 +234,8 @@ abstract final class AppRouter {
         return _tabPage(const IncidentReportsView(), settings);
       case AppRoutes.incidentRecords:
         return _tabPage(const IncidentRecordsView(), settings);
+      case AppRoutes.recordDetails:
+        return _page(_recordDetails(settings.arguments), settings);
       case AppRoutes.reportDetail:
         return _page(_reportDetail(settings.arguments), settings);
       case AppRoutes.evidenceReview:
@@ -408,6 +412,18 @@ abstract final class AppRouter {
         : VerifyReportView(details: details);
   }
 
+  /// Figma 5.20, opened from Incident Records with a record's INC- number.
+  static Widget _recordDetails(Object? incidentNumber) {
+    final IncidentRecord? record = incidentNumber is String
+        ? incidentRecordSource.find(incidentNumber)
+        : null;
+    return record == null
+        ? _placeholder(PlaceholderPages.recordDetails)
+        : RecordDetailsView(record: record);
+  }
+
+  /// The earlier management screen, from the first wireframes. Incident
+  /// Records no longer opens it: "Open record" shows Record Details (5.20).
   /// Records without sample details, and 5.5's Proceed, keep a placeholder.
   static Widget _incidentManagement(Object? incidentNumber) {
     final IncidentDetails? details = incidentNumber is String

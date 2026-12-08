@@ -1,13 +1,14 @@
-import 'package:flutter/cupertino.dart' show CupertinoPicker;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_text_styles.dart';
+import '../../shared/utils/ph_mobile_spacing_formatter.dart';
 import '../../shared/utils/ph_phone.dart';
 import '../controllers/report_flow_controller.dart';
 import '../models/report_form_models.dart';
+import 'widgets/date_time_sheet.dart';
 import 'widgets/flow_widgets.dart';
 
 /// Step 1 of 3: What happened? (Figma Slot 2, Incident details.)
@@ -16,32 +17,14 @@ class DetailsStep extends StatelessWidget {
 
   final ReportFlowController controller;
 
+  /// One sheet for the calendar and the time. The box shows the result the
+  /// same way as before: "Nov 21, 2026 · 8:15 PM".
   Future<void> _pickDateTime(BuildContext context) async {
-    final DateTime now = DateTime.now();
-    final DateTime initial = controller.incidentAt ?? now;
-    final DateTime? date = await showDatePicker(
-      context: context,
-      initialDate: initial.isAfter(now) ? now : initial,
-      firstDate: DateTime(now.year - 5),
-      lastDate: now,
+    final DateTime? picked = await showIncidentDateTimeSheet(
+      context,
+      initial: controller.incidentAt,
     );
-    if (date == null || !context.mounted) return;
-    final TimeOfDay? time = await showModalBottomSheet<TimeOfDay>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: AppColors.pureWhite,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => _TimeSheet(initial: TimeOfDay.fromDateTime(initial)),
-    );
-    if (time == null) return;
-    DateTime picked = DateTime(date.year, date.month, date.day, time.hour, time.minute);
-    // "Cannot be in the future": a later time today is set to right now.
-    if (picked.isAfter(now)) {
-      picked = DateTime(now.year, now.month, now.day, now.hour, now.minute);
-    }
+    if (picked == null) return;
     controller.update(() => controller.incidentAt = picked);
     controller.clearError('incidentAt');
   }
@@ -194,8 +177,10 @@ class DetailsStep extends StatelessWidget {
           helper: 'Adding a contact number helps find related reports.',
           error: err['suspectContact'],
           // Only what a phone number can hold: digits, +, -, spaces, brackets.
+          // A mobile number gets its spaces while it is typed: 0917 000 0000.
           formatters: [
             FilteringTextInputFormatter.allow(PhPhone.allowedCharacters),
+            PhMobileSpacingFormatter(),
             LengthLimitingTextInputFormatter(PhPhone.maxTypedLength),
           ],
           onChanged: () => c.clearError('suspectContact'),
@@ -298,269 +283,6 @@ class _TypeChip extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Time entry: scroll the wheels or type the hour and minute. The two stay
-/// in sync, so typing moves the wheels and scrolling fills in the boxes.
-class _TimeSheet extends StatefulWidget {
-  const _TimeSheet({required this.initial});
-
-  final TimeOfDay initial;
-
-  @override
-  State<_TimeSheet> createState() => _TimeSheetState();
-}
-
-class _TimeSheetState extends State<_TimeSheet> {
-  static const double _itemExtent = 40;
-  static const double _wheelHeight = 150;
-
-  late final TextEditingController _hour;
-  late final TextEditingController _minute;
-  late final FixedExtentScrollController _hourWheel;
-  late final FixedExtentScrollController _minuteWheel;
-  late final FixedExtentScrollController _periodWheel;
-  final FocusNode _minuteFocus = FocusNode();
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    final int h12 = widget.initial.hourOfPeriod == 0 ? 12 : widget.initial.hourOfPeriod;
-    final int minute = widget.initial.minute;
-    _hour = TextEditingController(text: h12.toString());
-    _minute = TextEditingController(text: minute.toString().padLeft(2, '0'));
-    _hourWheel = FixedExtentScrollController(initialItem: h12 - 1);
-    _minuteWheel = FixedExtentScrollController(initialItem: minute);
-    _periodWheel = FixedExtentScrollController(
-      initialItem: widget.initial.period == DayPeriod.pm ? 1 : 0,
-    );
-  }
-
-  @override
-  void dispose() {
-    _hour.dispose();
-    _minute.dispose();
-    _hourWheel.dispose();
-    _minuteWheel.dispose();
-    _periodWheel.dispose();
-    _minuteFocus.dispose();
-    super.dispose();
-  }
-
-  void _clearError() {
-    if (_error != null) setState(() => _error = null);
-  }
-
-  // Typing -> wheels.
-  void _hourTyped(String v) {
-    _clearError();
-    final int? h = int.tryParse(v);
-    if (h != null && h >= 1 && h <= 12 && _hourWheel.hasClients) {
-      _hourWheel.animateToItem(
-        h - 1,
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
-      );
-    }
-    // Jump to minutes once the hour can't get any longer.
-    if (v.length == 2 || (h != null && h > 1)) {
-      _minuteFocus.requestFocus();
-      _minute.selection = TextSelection(baseOffset: 0, extentOffset: _minute.text.length);
-    }
-  }
-
-  void _minuteTyped(String v) {
-    _clearError();
-    final int? m = int.tryParse(v);
-    if (m != null && m >= 0 && m <= 59 && _minuteWheel.hasClients) {
-      _minuteWheel.animateToItem(
-        m,
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
-      );
-    }
-  }
-
-  // Wheels -> typing. Skipped when the box already holds the same number,
-  // so scrolling never rewrites what the person is in the middle of typing.
-  void _hourScrolled(int index) {
-    _clearError();
-    if (int.tryParse(_hour.text) != index + 1) _hour.text = '${index + 1}';
-  }
-
-  void _minuteScrolled(int index) {
-    _clearError();
-    if (int.tryParse(_minute.text) != index) {
-      _minute.text = index.toString().padLeft(2, '0');
-    }
-  }
-
-  void _done() {
-    final int? h = int.tryParse(_hour.text);
-    final int? m = int.tryParse(_minute.text);
-    if (h == null || h < 1 || h > 12) {
-      setState(() => _error = 'Enter an hour from 1 to 12.');
-      return;
-    }
-    if (m == null || m < 0 || m > 59) {
-      setState(() => _error = 'Enter minutes from 00 to 59.');
-      return;
-    }
-    final bool pm = _periodWheel.selectedItem == 1;
-    Navigator.of(context).pop(TimeOfDay(hour: (h % 12) + (pm ? 12 : 0), minute: m));
-  }
-
-  Widget _numberField({
-    required TextEditingController controller,
-    required String label,
-    required ValueChanged<String> onChanged,
-    FocusNode? focusNode,
-    TextInputAction action = TextInputAction.next,
-  }) {
-    return SizedBox(
-      width: 84,
-      child: TextField(
-        controller: controller,
-        focusNode: focusNode,
-        textAlign: TextAlign.center,
-        keyboardType: TextInputType.number,
-        textInputAction: action,
-        inputFormatters: [
-          FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter(2),
-        ],
-        style: AppTextStyles.heading.copyWith(color: AppColors.textDark),
-        onTap: () => controller.selection =
-            TextSelection(baseOffset: 0, extentOffset: controller.text.length),
-        onChanged: onChanged,
-        onSubmitted: (_) => action == TextInputAction.done ? _done() : null,
-        decoration: InputDecoration(
-          labelText: label,
-          filled: true,
-          fillColor: AppColors.pureWhite,
-          contentPadding: const EdgeInsets.symmetric(vertical: 12),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppRadii.md),
-            borderSide: const BorderSide(color: AppColors.paleBlush, width: 1.266),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppRadii.md),
-            borderSide: const BorderSide(color: AppColors.burgundy, width: 1.5),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _wheel({
-    required FixedExtentScrollController controller,
-    required List<String> labels,
-    required ValueChanged<int> onChanged,
-    double width = 72,
-  }) {
-    return SizedBox(
-      width: width,
-      height: _wheelHeight,
-      child: CupertinoPicker(
-        scrollController: controller,
-        itemExtent: _itemExtent,
-        diameterRatio: 1.4,
-        squeeze: 1.1,
-        useMagnifier: false,
-        selectionOverlay: IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.paleBlush.withAlpha(110),
-              borderRadius: BorderRadius.circular(AppRadii.sm),
-            ),
-          ),
-        ),
-        onSelectedItemChanged: onChanged,
-        children: [
-          for (final String l in labels)
-            Center(
-              child: Text(l, style: AppTextStyles.heading.copyWith(color: AppColors.textDark)),
-            ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.md + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Time of incident', style: AppTextStyles.title.copyWith(color: AppColors.textDark)),
-            const SizedBox(height: 4),
-            Text(
-              'Scroll the wheels or tap a box to type.',
-              style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _numberField(controller: _hour, label: 'Hour', onChanged: _hourTyped),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Text(':', style: AppTextStyles.heading.copyWith(color: AppColors.textDark)),
-                ),
-                _numberField(
-                  controller: _minute,
-                  label: 'Minute',
-                  focusNode: _minuteFocus,
-                  action: TextInputAction.done,
-                  onChanged: _minuteTyped,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _wheel(
-                  controller: _hourWheel,
-                  labels: [for (int h = 1; h <= 12; h++) '$h'],
-                  onChanged: _hourScrolled,
-                ),
-                _wheel(
-                  controller: _minuteWheel,
-                  labels: [for (int m = 0; m < 60; m++) m.toString().padLeft(2, '0')],
-                  onChanged: _minuteScrolled,
-                ),
-                _wheel(
-                  controller: _periodWheel,
-                  labels: const ['AM', 'PM'],
-                  onChanged: (_) => _clearError(),
-                ),
-              ],
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.small.copyWith(color: AppColors.burgundy),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            FilledButton(onPressed: _done, child: const Text('Done')),
-          ],
         ),
       ),
     );

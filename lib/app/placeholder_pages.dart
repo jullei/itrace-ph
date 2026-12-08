@@ -71,6 +71,10 @@ abstract final class PlaceholderPages {
     'Incident Management',
     reason: 'No details for this incident.',
   );
+  static const recordDetails = PlaceholderPage(
+    'Record Details',
+    reason: 'No record with this number.',
+  );
   static const internalNotes = PlaceholderPage(
     'Internal Notes',
     reason: 'No details for this incident.',

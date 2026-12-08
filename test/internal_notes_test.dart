@@ -16,6 +16,8 @@ import 'package:itraceph/slot5_incident_management/views/widgets/bottom_action_b
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_access_view.dart';
 
+import 'earlier_management_helpers.dart';
+
 const String demoNote =
     'Demo only. Notes cannot be written or saved, and this page is not '
     'protected yet.';
@@ -90,7 +92,7 @@ Future<void> openNotes(
     textScale: textScale,
   );
   await doubleTap(tester, inNav('Records'));
-  await doubleTap(tester, find.text('Open record').at(1));
+  await openEarlierManagement(tester);
   expect(find.byType(IncidentManagementView), findsOneWidget);
   await doubleTap(tester, find.text('Internal notes'));
   expect(screen, findsOneWidget);

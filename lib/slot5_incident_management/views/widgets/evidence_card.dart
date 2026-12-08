@@ -8,13 +8,16 @@ import 'shadow_card.dart';
 
 /// Figma 5.3 evidence card: "EVIDENCE (n)", the links "Manage Access" and
 /// "Review All", and 75 x 40 thumbnails. A PDF shows a tint tile with "PDF".
+///
+/// Without [onManageAccess] only "Review All" shows, as on the read-only
+/// Record Details (Figma 5.20).
 class EvidenceCard extends StatelessWidget {
   const EvidenceCard({
     super.key,
     required this.count,
     required this.files,
-    required this.onManageAccess,
     required this.onReviewAll,
+    this.onManageAccess,
   });
 
   /// Shown in the heading. The number of files the report has.
@@ -22,7 +25,9 @@ class EvidenceCard extends StatelessWidget {
 
   /// The files to draw thumbnails for.
   final List<EvidenceFile> files;
-  final VoidCallback onManageAccess;
+
+  /// Null on a read-only page: no "Manage Access" link.
+  final VoidCallback? onManageAccess;
   final VoidCallback onReviewAll;
 
   static const double thumbnailWidth = 75;
@@ -30,6 +35,7 @@ class EvidenceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final VoidCallback? onManageAccess = this.onManageAccess;
     final TextStyle link = AppTextStyles.actionLink.copyWith(
       fontSize: 13,
       fontWeight: FontWeight.w700,
@@ -60,11 +66,12 @@ class EvidenceCard extends StatelessWidget {
               Wrap(
                 spacing: 16,
                 children: [
-                  _Link(
-                    label: 'Manage Access',
-                    style: link,
-                    onTap: onManageAccess,
-                  ),
+                  if (onManageAccess != null)
+                    _Link(
+                      label: 'Manage Access',
+                      style: link,
+                      onTap: onManageAccess,
+                    ),
                   _Link(label: 'Review All', style: link, onTap: onReviewAll),
                 ],
               ),
