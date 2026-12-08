@@ -301,10 +301,8 @@ void main() {
       final SemanticsHandle handle = tester.ensureSemantics();
       await pump610(tester);
       expect(find.text('WHO CAN OPEN THIS EVIDENCE'), findsOneWidget);
-      expect(
-        find.text('Dimmed switches are set by role and cannot be changed.'),
-        findsOneWidget,
-      );
+      // Figma 5.13: "Fixed" beside the two switches that the role sets.
+      expect(find.text('Fixed'), findsNWidgets(2));
 
       for (final (name, scope, fixed) in [
         ('Reporter', 'Own report only', true),
@@ -330,6 +328,11 @@ void main() {
         final AccessSwitch toggle = switchIn(tester, name);
         expect(toggle.isOn, isTrue);
         expect(toggle.isFixed, fixed);
+        expect(
+          find.descendant(of: row, matching: find.text('Fixed')),
+          fixed ? findsOneWidget : findsNothing,
+          reason: name,
+        );
       }
       handle.dispose();
     });
@@ -543,7 +546,7 @@ void main() {
         '340 KB · PDF',
         'Open',
         'WHO CAN OPEN THIS EVIDENCE',
-        'Dimmed switches are set by role and cannot be changed.',
+        'Fixed',
         'Reporter',
         'Own report only',
         'J. Reyes',
