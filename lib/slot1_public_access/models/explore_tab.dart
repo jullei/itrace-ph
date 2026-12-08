@@ -1,6 +1,5 @@
-/// The three tabs of the Explore page (Figma 1.6).
+/// The two tabs of the Explore page (Figma 1.6).
 enum ExploreTab {
-  scamAlerts('Scam Alerts'),
   safetyTips('Safety Tips'),
   about('About');
 

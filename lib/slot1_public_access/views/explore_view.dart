@@ -4,27 +4,21 @@ import '../../shared/constants/app_colors.dart';
 import '../../shared/constants/app_spacing.dart';
 import '../../shared/constants/app_type.dart';
 import '../controllers/explore_controller.dart';
-import '../models/scam_alert.dart';
 import '../models/explore_tab.dart';
-import '../models/scam_alert_filter.dart';
 import 'widgets/about_intro_card.dart';
-import 'widgets/alert_filter_chip.dart';
 import 'widgets/auth_page.dart';
 import 'widgets/info_row.dart';
 import 'widgets/notice_banner.dart';
 import 'widgets/public_bottom_nav.dart';
 import 'widgets/safety_tip_row.dart';
-import 'widgets/scam_alert_card.dart';
-import 'widgets/scam_alert_feed_state.dart';
 import 'widgets/segmented_tabs.dart';
 
-/// Figma 1.6 Explore: Scam Alerts and Updates, Safety Tips and About
-/// iTracePH, as three tabs of one page. Tab pages slide horizontally; filters
-/// fade between their results.
+/// Figma 1.6 Explore: Safety Tips and About iTracePH, as two tabs of one
+/// page. Tab pages slide horizontally.
 class ExploreView extends StatefulWidget {
   const ExploreView({
     super.key,
-    this.initialTab = ExploreTab.scamAlerts,
+    this.initialTab = ExploreTab.safetyTips,
     this.signedIn = false,
   });
 
@@ -92,7 +86,6 @@ class _ExploreViewState extends State<ExploreView> {
             child: KeyedSubtree(
               key: ValueKey<ExploreTab>(_controller.tab),
               child: switch (_controller.tab) {
-                ExploreTab.scamAlerts => _scamAlerts(),
                 ExploreTab.safetyTips => _safetyTips(),
                 ExploreTab.about => _about(),
               },
@@ -101,80 +94,6 @@ class _ExploreViewState extends State<ExploreView> {
         ],
       ),
     );
-  }
-
-  /// Figma 1.6.1.
-  Widget _scamAlerts() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.sm,
-      children: [
-        // Chips wrap onto a second line if large text needs the room.
-        Wrap(
-          spacing: AppSpacing.xs - 2,
-          runSpacing: AppSpacing.xs - 2,
-          children: [
-            for (final filter in ScamAlertFilter.values)
-              AlertFilterChip(
-                label: filter.label,
-                isSelected: filter == _controller.filter,
-                onTap: () => _controller.selectFilter(filter),
-              ),
-          ],
-        ),
-        FadeSwitcher(
-          child: Column(
-            key: ValueKey<ScamAlertFilter>(_controller.filter),
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.sm,
-            children: _alertResults(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  List<Widget> _alertResults() {
-    if (_controller.isLoadingAlerts || _controller.alertError != null) {
-      return [
-        ScamAlertFeedState(
-          isLoading: _controller.isLoadingAlerts,
-          error: _controller.alertError,
-          isEmpty: false,
-          emptyMessage: '',
-          onRetry: _controller.retryAlerts,
-        ),
-      ];
-    }
-
-    if (!_controller.hasAlerts) {
-      return [
-        const ScamAlertFeedState(
-          isLoading: false,
-          error: null,
-          isEmpty: true,
-          emptyMessage: 'There are no published scam alerts yet.',
-        ),
-      ];
-    }
-
-    final List<ScamAlert> alerts = _controller.visibleAlerts;
-    if (alerts.isEmpty) {
-      return [
-        const ScamAlertFeedState(
-          isLoading: false,
-          error: null,
-          isEmpty: true,
-          emptyMessage: 'No alerts match this filter.',
-        ),
-      ];
-    }
-
-    return [
-      _responsiveCards([
-        for (final alert in alerts) ScamAlertCard(alert: alert),
-      ]),
-    ];
   }
 
   Widget _responsiveCards(List<Widget> children) {
