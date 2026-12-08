@@ -79,6 +79,8 @@ class _ReportAccessViewState extends State<ReportAccessView> {
     return PersonnelScaffold(
       // Figma 6.7 and 6.8 select Reports, as 5.3 Report Detail does.
       selectedTab: PersonnelTab.reports,
+      // The highlighted Reports tab goes back to the list of reports.
+      isSelectedTappable: true,
       onSelect: _controller.openTab,
       body: SafeArea(
         bottom: false,
