@@ -13,7 +13,7 @@ final class VisibleReporter extends ReporterView {
   final String phone;
 }
 
-/// A reporter who chose to stay anonymous (Figma 6.8).
+/// A reporter hidden from this officer: another city's report (hi-fi 5.11).
 ///
 /// It has no name, ID, phone or email on purpose: there is nothing to hide
 /// in the screen, so nothing can leak from it.
