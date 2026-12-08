@@ -1,9 +1,13 @@
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../app/app_navigator.dart';
 import '../models/report_form_models.dart';
+import '../views/web_camera_capture_screen.dart';
 
 /// Thrown when the phone's camera or photo/file permission is off.
 class PickerPermissionDenied implements Exception {
@@ -25,12 +29,31 @@ class DeviceEvidencePicker implements EvidencePicker {
 
   @override
   Future<List<PickedEvidence>> takePhoto() async {
+    // Browsers (laptop or phone): open the live camera inside the app.
+    // image_picker's web camera is only a hint that desktop ignores.
+    if (kIsWeb) return _takePhotoOnWeb();
     try {
       final XFile? f = await _images.pickImage(source: ImageSource.camera);
       return f == null ? const [] : [await _read(f)];
     } on PlatformException catch (e) {
       throw _denied(e, camera: true);
     }
+  }
+
+  Future<List<PickedEvidence>> _takePhotoOnWeb() async {
+    final NavigatorState? nav = appNavigatorKey.currentState;
+    if (nav == null) return const [];
+    final Object? result = await nav.push<Object>(
+      MaterialPageRoute<Object>(
+        fullscreenDialog: true,
+        builder: (_) => const WebCameraCaptureScreen(),
+      ),
+    );
+    if (result is PickedEvidence) return [result];
+    if (result == WebCameraCaptureScreen.denied) {
+      throw const PickerPermissionDenied(camera: true);
+    }
+    return const [];
   }
 
   @override
