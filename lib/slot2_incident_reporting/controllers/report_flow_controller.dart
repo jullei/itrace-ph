@@ -523,6 +523,29 @@ class ReportFlowController extends ChangeNotifier {
     }
   }
 
+  /// True when this report already exists on the server as a draft.
+  bool get hasSavedDraft => draftId != null;
+
+  /// "Delete draft": removes the saved draft for good. Returns false (with
+  /// [submitError] set) when it could not be deleted.
+  Future<bool> deleteDraft() async {
+    final String? id = draftId;
+    if (id == null || isBusy) return false;
+    isBusy = true;
+    submitError = null;
+    _notify();
+    try {
+      await Slot2Api.deleteDraft(id);
+      return true;
+    } catch (_) {
+      submitError = 'Unable to delete this draft. Check your connection and try again.';
+      return false;
+    } finally {
+      isBusy = false;
+      _notify();
+    }
+  }
+
   // ---- navigation --------------------------------------------------------
 
   /// Back arrow. Returns false when the flow should close.
