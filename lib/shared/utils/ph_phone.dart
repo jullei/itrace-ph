@@ -20,10 +20,6 @@ abstract final class PhPhone {
   /// Room for "+63 (02) 8123 4567" and similar.
   static const int maxTypedLength = 20;
 
-  static const String mobileHint = '0917 123 4567';
-  static const String help =
-      'Mobile, like 0917 123 4567, or landline, like (02) 8123 4567.';
-
   /// The digits to store, or null when [input] is not a valid number. An
   /// empty box is valid (the field is optional) and gives null too.
   static String? normalize(String input) =>
@@ -54,7 +50,7 @@ abstract final class PhPhone {
     if (digits.startsWith('09')) {
       return digits.length == 11
           ? (digits, null)
-          : (null, 'A mobile number has 11 digits, like 0917 123 4567.');
+          : (null, 'A mobile number has 11 digits, like 0917 000 0000.');
     }
     if (digits.startsWith('0')) {
       return digits.length == 9 || digits.length == 10
@@ -64,7 +60,7 @@ abstract final class PhPhone {
     if (digits.length == 7 || digits.length == 8) return (digits, null);
     return (
       null,
-      'Enter a mobile number, like 0917 123 4567, or a landline, like '
+      'Enter a mobile number, like 0917 000 0000, or a landline, like '
           '(02) 8123 4567.',
     );
   }

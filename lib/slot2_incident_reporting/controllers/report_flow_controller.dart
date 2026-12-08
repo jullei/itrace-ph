@@ -54,12 +54,7 @@ class ReportFlowController extends ChangeNotifier {
   // Step 1 values.
   int? categoryId;
   final TextEditingController categoryOther = TextEditingController();
-  /// The date and the time are picked separately; [incidentAt] is set once
-  /// both are there. It is kept in local time and sent in UTC, so the
-  /// server stores the moment that was picked.
   DateTime? incidentAt;
-  DateTime? incidentDate;
-  TimeOfDay? incidentTime;
   final TextEditingController description = TextEditingController();
   int? cityId;
   String? platform;
@@ -182,15 +177,11 @@ class ReportFlowController extends ChangeNotifier {
     categoryId = _int(r['category_id']);
     categoryOther.text = _text(r['category_other_text']);
     incidentAt = DateTime.tryParse(_text(r['incident_at']))?.toLocal();
-    if (incidentAt != null) {
-      incidentDate = DateUtils.dateOnly(incidentAt!);
-      incidentTime = TimeOfDay.fromDateTime(incidentAt!);
-    }
     description.text = _text(r['description']);
     cityId = _int(r['city_id']);
     platform = r['incident_platform'] as String?;
     platformOther.text = _text(r['platform_other_text']);
-    // Stored as digits; shown the way it is typed, as 0917 123 4567.
+    // Stored as digits; shown the way it is typed, as 0917 000 0000.
     contact.text = PhPhone.format(_text(r['suspect_contact_number']));
     final String wallet = _text(r['ewallet_provider']);
     if (wallet.isNotEmpty) {
@@ -236,32 +227,6 @@ class ReportFlowController extends ChangeNotifier {
     }
   }
 
-  /// Sets the day it happened. The time stays if it was picked already.
-  void setIncidentDate(DateTime date) {
-    update(() {
-      incidentDate = DateUtils.dateOnly(date);
-      _combineIncidentAt();
-    });
-    clearError('incidentAt');
-  }
-
-  /// Sets the time it happened.
-  void setIncidentTime(TimeOfDay time) {
-    update(() {
-      incidentTime = time;
-      _combineIncidentAt();
-    });
-    clearError('incidentAt');
-  }
-
-  void _combineIncidentAt() {
-    final DateTime? date = incidentDate;
-    final TimeOfDay? time = incidentTime;
-    incidentAt = date == null || time == null
-        ? null
-        : DateTime(date.year, date.month, date.day, time.hour, time.minute);
-  }
-
   /// Early version of the server's rules. Returns the errors found.
   Map<String, String> validateDetails() {
     final Map<String, String> e = {};
@@ -270,16 +235,10 @@ class ReportFlowController extends ChangeNotifier {
     } else if (isOtherCategory && categoryOther.text.trim().isEmpty) {
       e['categoryOther'] = 'Enter the incident type.';
     }
-    if (incidentDate == null && incidentTime == null) {
+    if (incidentAt == null) {
       e['incidentAt'] = 'Tell us when it happened.';
-    } else if (incidentDate == null) {
-      e['incidentAt'] = 'Choose the date it happened.';
-    } else if (incidentTime == null) {
-      e['incidentAt'] = 'Choose the time it happened.';
     } else if (incidentAt!.isAfter(DateTime.now().add(const Duration(minutes: 5)))) {
-      e['incidentAt'] = DateUtils.isSameDay(incidentAt, DateTime.now())
-          ? 'The time cannot be later than now.'
-          : 'The date cannot be in the future.';
+      e['incidentAt'] = 'The date cannot be in the future.';
     }
     if (description.text.trim().length < descriptionMin) {
       e['description'] = 'Add at least $descriptionMin characters.';
