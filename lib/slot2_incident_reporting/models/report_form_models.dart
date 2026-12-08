@@ -127,6 +127,9 @@ abstract final class ReportDates {
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ];
 
+  /// "Nov" for month 11.
+  static String monthName(int month) => _months[month - 1];
+
   /// "Nov 21, 2026".
   static String date(DateTime d) => '${_months[d.month - 1]} ${d.day}, ${d.year}';
 

@@ -93,6 +93,7 @@ abstract final class AppRoutes {
   static const String progressMonitoring = '/progress-monitoring';
   static const String incidentHistory = '/incident-history';
   static const String incidentRecords = '/incident-records';
+  static const String recordDetails = '/record-details';
   static const String personnelAccess = '/personnel-access';
 
   // Slot 6.

@@ -1,4 +1,5 @@
 import '../../shared/models/report_status.dart';
+import '../../shared/utils/ph_phone.dart';
 import '../models/access_log_entry.dart';
 import '../models/access_permission.dart';
 import '../models/case_report.dart';
@@ -83,7 +84,8 @@ abstract final class Slot6Json {
     final Map<String, dynamic> basis = _map(j['basis']);
     final Map<String, dynamic> link = _map(j['link']);
     final String state = _text(link['state']);
-    final String contact = _text(basis['value']);
+    // Stored as digits; shown as 0917 123 4567, like everywhere else.
+    final String contact = PhPhone.format(_text(basis['value']));
 
     final DateTime da = _date(a['incident_at']);
     final DateTime db = _date(b['incident_at']);

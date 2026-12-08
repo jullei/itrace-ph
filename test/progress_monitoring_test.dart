@@ -24,6 +24,8 @@ import 'package:itraceph/slot5_incident_management/views/widgets/progress_timeli
 import 'package:itraceph/slot6_access_control_connection_detection/views/related_incidents_view.dart';
 import 'package:itraceph/slot5_incident_management/views/personnel_access_view.dart';
 
+import 'earlier_management_helpers.dart';
+
 const String demoNote = 'Demo only. Progress cannot be updated or saved.';
 
 /// The four Figma events, newest first.
@@ -127,7 +129,7 @@ Future<void> openProgress(
     textScale: textScale,
   );
   await doubleTap(tester, inNav('Records'));
-  await doubleTap(tester, find.text('Open record').at(1));
+  await openEarlierManagement(tester);
   expect(find.byType(IncidentManagementView), findsOneWidget);
   await doubleTap(tester, find.text('Monitor progress'));
   expect(screen, findsOneWidget);

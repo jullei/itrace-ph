@@ -43,8 +43,7 @@ class IncidentRecordsController extends ChangeNotifier {
   /// Search Verified reports in every city (live only).
   Future<void> openSearchAllCities() => _pages.open(AppRoutes.searchReports);
 
-  Future<void> openRecord(IncidentRecord record) => _pages.open(
-    AppRoutes.incidentManagement,
-    arguments: record.incidentNumber,
-  );
+  /// "Open record": the read-only Record Details (Figma 5.20).
+  Future<void> openRecord(IncidentRecord record) =>
+      _pages.open(AppRoutes.recordDetails, arguments: record.incidentNumber);
 }

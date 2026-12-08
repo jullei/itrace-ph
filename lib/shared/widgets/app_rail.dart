@@ -81,8 +81,9 @@ class AppRail extends StatelessWidget {
           : NavigationRailLabelType.all,
       selectedIndex: selectedIndex,
       onDestinationSelected: onSelected,
-      selectedIconTheme: const IconThemeData(color: AppColors.burgundy),
-      unselectedIconTheme: const IconThemeData(color: AppColors.textMuted),
+      // 22 px, as on the bottom bars, so every role's icons are one size.
+      selectedIconTheme: const IconThemeData(color: AppColors.burgundy, size: 22),
+      unselectedIconTheme: const IconThemeData(color: AppColors.textMuted, size: 22),
       // Deep Burgundy keeps the label readable on the Pale Blush highlight
       // (6.2:1), as on the bottom bars.
       selectedLabelTextStyle: AppType.label.copyWith(
