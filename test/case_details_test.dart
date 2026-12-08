@@ -77,14 +77,14 @@ void main() {
       final SemanticsHandle handle = tester.ensureSemantics();
       await openCaseAfterLink(tester);
       final Finder tiles = find.byType(CaseStatTiles);
-      for (final text in ['3', 'Reports', '1', 'Anonymous', '9 days']) {
+      for (final text in ['3', 'Reports', '9 days']) {
         expect(
           find.descendant(of: tiles, matching: find.text(text)),
           findsOneWidget,
           reason: text,
         );
       }
-      for (final label in ['3 Reports', '1 Anonymous', '9 days Date span']) {
+      for (final label in ['3 Reports', '9 days Date span']) {
         expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
       }
       handle.dispose();
@@ -343,7 +343,7 @@ void main() {
     expect(rowOf('ITP-2026-0131'), findsNothing);
     expect(find.byType(GroupedReportRow), findsNWidgets(2));
     final Finder tiles = find.byType(CaseStatTiles);
-    for (final text in ['2', '0', '7 days']) {
+    for (final text in ['2', '7 days']) {
       expect(find.descendant(of: tiles, matching: find.text(text)), findsOne);
     }
     expect(find.text('SHARED IN ALL 2 REPORTS'), findsOneWidget);

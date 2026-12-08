@@ -14,7 +14,7 @@ import '../models/evidence_item.dart';
 import '../services/slot6_live.dart';
 import '../models/report_access.dart';
 import 'widgets/access_note_card.dart';
-import 'widgets/anonymous_notice.dart';
+import 'widgets/cross_city_notice.dart';
 import 'widgets/evidence_viewer_card.dart';
 import 'widgets/incident_details_card.dart';
 import 'widgets/report_header_card.dart';
@@ -134,7 +134,7 @@ class _ReportAccessViewState extends State<ReportAccessView> {
   /// Figma 6.8, in order. Its "reporter's own view" panel is a designer's
   /// comparison and is not part of the officer's screen.
   List<Widget> _anonymousSections(ReportAccess report) => [
-    const AnonymousNotice(),
+    const CrossCityNotice(),
     ReporterCard(reporter: report.reporter),
     IncidentDetailsCard(report: report, label: 'Incident details · Visible'),
     ViewEvidenceButton(

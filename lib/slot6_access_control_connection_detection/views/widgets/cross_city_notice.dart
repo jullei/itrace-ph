@@ -4,9 +4,9 @@ import '../../../shared/constants/app_colors.dart';
 import '../../../shared/constants/personnel_sizes.dart';
 import '../../../shared/constants/personnel_text_styles.dart';
 
-/// Figma 6.8's Cream notice that the reporter stays anonymous.
-class AnonymousNotice extends StatelessWidget {
-  const AnonymousNotice({super.key});
+/// Cream notice that another city's report hides the reporter (hi-fi 5.11).
+class CrossCityNotice extends StatelessWidget {
+  const CrossCityNotice({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class AnonymousNotice extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Reporter chose to stay anonymous',
+            'Restricted cross-city view',
             style: PersonnelTextStyles.action.copyWith(
               color: AppColors.textDark,
               fontWeight: FontWeight.w700,
@@ -29,7 +29,8 @@ class AnonymousNotice extends StatelessWidget {
           ),
           const SizedBox(height: PersonnelSizes.space4),
           Text(
-            'Identity and contact details are hidden from your role.',
+            'The Reporting User\u2019s registered personal information '
+            'is hidden.',
             style: PersonnelTextStyles.meta.copyWith(
               color: AppColors.textMuted,
             ),

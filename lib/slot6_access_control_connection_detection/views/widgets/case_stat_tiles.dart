@@ -6,7 +6,7 @@ import '../../../shared/constants/personnel_sizes.dart';
 import '../../../shared/constants/personnel_text_styles.dart';
 import '../../models/incident_case.dart';
 
-/// The case's three numbers, as in Figma 6.6: reports, anonymous reports
+/// The case's numbers: how many reports it groups,
 /// and date span. All are worked out from the reports.
 class CaseStatTiles extends StatelessWidget {
   const CaseStatTiles({super.key, required this.incidentCase});
@@ -30,13 +30,6 @@ class CaseStatTiles extends StatelessWidget {
       label: 'Reports',
       fill: AppColors.pureWhite,
       valueColor: AppColors.textDark,
-      valueSize: 20,
-    ),
-    _Stat(
-      value: '${incidentCase.anonymousCount}',
-      label: 'Anonymous',
-      fill: AppColors.cream,
-      valueColor: AppColors.burgundy,
       valueSize: 20,
     ),
     _Stat(
