@@ -576,7 +576,7 @@ void main() {
       expectOnlyDashboard();
     });
 
-    testWidgets('Reports is selected and stays here', (tester) async {
+    testWidgets('Reports is selected and returns to the list', (tester) async {
       await openReview(tester);
       expect(
         tester
@@ -585,7 +585,8 @@ void main() {
         PersonnelTab.reports,
       );
       await doubleTap(tester, inNav('Reports'));
-      expect(review, findsOneWidget);
+      expect(find.byType(IncidentReportsView), findsOneWidget);
+      expect(review, findsNothing);
     });
   });
 
