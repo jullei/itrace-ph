@@ -309,9 +309,7 @@ class _ReportFlowViewState extends State<ReportFlowView> {
           const SizedBox(height: AppSpacing.xs),
           AppButton.outlined(label: 'Delete draft', onPressed: _c.isBusy ? null : _deleteDraft),
         ],
-        // The wireframe shows "Save as draft" only on Details and Review.
-        if (_c.step == ReportStep.details || _c.step == ReportStep.review)
-          LinkButton(label: 'Save as draft', onPressed: _c.isBusy ? null : _saveDraftAndClose),
+        // No "Save as draft" link here: Back already offers it ("Leave this report?").
       ],
     );
     return Container(
