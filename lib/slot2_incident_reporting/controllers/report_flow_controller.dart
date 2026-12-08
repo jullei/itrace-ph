@@ -81,6 +81,10 @@ class ReportFlowController extends ChangeNotifier {
 
   // Saving and submitting.
   String? draftId;
+
+  /// True when the form was opened from a draft saved earlier (My Reports >
+  /// Drafts). "Leave without saving" must then keep that draft as it was.
+  bool _openedSavedDraft = false;
   bool isBusy = false;
   String? submitError;
   SubmissionResult? result;
@@ -174,6 +178,7 @@ class ReportFlowController extends ChangeNotifier {
     final Map<String, dynamic> r =
         (json['report'] as Map?)?.cast<String, dynamic>() ?? const {};
     draftId = r['report_id'] as String?;
+    _openedSavedDraft = draftId != null;
     categoryId = _int(r['category_id']);
     categoryOther.text = _text(r['category_other_text']);
     incidentAt = DateTime.tryParse(_text(r['incident_at']))?.toLocal();
@@ -505,14 +510,39 @@ class ReportFlowController extends ChangeNotifier {
       description.text.trim().isEmpty &&
       evidence.isEmpty;
 
-  /// Leave without saving: a draft already created on the server is deleted.
+  /// Leave without saving: a draft created during this visit is deleted. A
+  /// draft that was saved before this visit stays as it was saved; only the
+  /// edits made now are dropped.
   Future<void> discard() async {
     final String? id = draftId;
-    if (id == null) return;
+    if (id == null || _openedSavedDraft) return;
     try {
       await Slot2Api.deleteDraft(id);
     } catch (_) {
       // Offline: the draft stays in My Reports > Drafts and can be deleted there.
+    }
+  }
+
+  /// True when this report already exists on the server as a draft.
+  bool get hasSavedDraft => draftId != null;
+
+  /// "Delete draft": removes the saved draft for good. Returns false (with
+  /// [submitError] set) when it could not be deleted.
+  Future<bool> deleteDraft() async {
+    final String? id = draftId;
+    if (id == null || isBusy) return false;
+    isBusy = true;
+    submitError = null;
+    _notify();
+    try {
+      await Slot2Api.deleteDraft(id);
+      return true;
+    } catch (_) {
+      submitError = 'Unable to delete this draft. Check your connection and try again.';
+      return false;
+    } finally {
+      isBusy = false;
+      _notify();
     }
   }
 
